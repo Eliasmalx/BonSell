@@ -1,0 +1,35 @@
+# Bonaire Classifieds — Agent Instructions
+
+## Project
+Mobile classifieds marketplace for Bonaire (Caribbean Netherlands), Milanuncios-style.
+Small market (~25k people), tourism/diving economy, currency USD.
+Product scope and categories: see `docs/product-spec.md`.
+
+## Language rules
+- Talk to the user in **Spanish**.
+- Code, comments, commits, filenames and docs in **English**.
+- UI text always goes through i18n (en, nl, es first; papiamento later). Never hard-code user-facing strings.
+
+## Stack (defaults — ask before changing)
+- Expo (React Native) + TypeScript strict + Expo Router
+- Supabase: Postgres, Auth, Storage, Realtime, Row Level Security
+- TanStack Query for server state, i18next for translations
+- Tests: Jest + React Native Testing Library
+
+## Commands (available once the project is scaffolded)
+- `npm run start` — Expo dev server
+- `npm run lint` / `npm run typecheck` / `npm test`
+
+## Rules
+- Never invent requirements, APIs, env values or table names. If something is ambiguous, ask.
+- For changes touching 3+ files, propose a short plan first and wait for approval.
+- Never read, print or commit `.env` or secrets. Use `.env.example` for names only.
+- Database changes only through migrations in `supabase/migrations/`. Every table has RLS enabled.
+- Prices are stored as integer cents in USD.
+- Privacy (GDPR applies): collect the minimum personal data; never expose phone/email publicly unless the user opts in.
+- Prefer small, reviewable commits. Run lint, typecheck and tests before declaring work done.
+
+## Skills and agents
+- Skills in `.opencode/skills/`: expo-react-native, supabase-rls-migrations, i18n-multilingual, listing-safety.
+- Subagents: `@reviewer` (read-only code review), `@db-architect` (schema and RLS design).
+- Commands: `/new-feature`, `/review`, `/add-migration`.
