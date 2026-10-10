@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, TextStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, TextStyle, View } from 'react-native';
+import { ReactNode } from 'react';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -10,6 +11,7 @@ type ThemedButtonProps = {
   fullWidth?: boolean;
   variant?: 'primary' | 'secondary' | 'outline';
   style?: TextStyle;
+  icon?: ReactNode;
 };
 
 export function ThemedButton({
@@ -19,6 +21,7 @@ export function ThemedButton({
   fullWidth = false,
   variant = 'primary',
   style,
+  icon,
 }: ThemedButtonProps) {
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
 
@@ -54,6 +57,7 @@ export function ThemedButton({
         disabled && styles.disabled,
       ]}
     >
+      {icon && <View style={styles.iconContainer}>{icon}</View>}
       <Text style={[styles.text, { color: textColor }, style]}>{title}</Text>
     </Pressable>
   );
@@ -68,6 +72,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     minHeight: 48,
+    flexDirection: 'row',
+    gap: Spacing.two,
   },
   fullWidth: {
     width: '100%',
@@ -78,5 +84,8 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 16,
     fontWeight: '600',
+  },
+  iconContainer: {
+    flex: 0,
   },
 });

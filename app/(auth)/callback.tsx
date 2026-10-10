@@ -28,7 +28,10 @@ export default function CallbackScreen() {
       }
       const { error } = await supabase.auth.exchangeCodeForSession(code as string);
       if (!error) {
-        await refreshSession();
+        // @ts-ignore
+        setTimeout(() => {
+          refreshSession();
+        }, 0);
         router.replace('/(tabs)' as any);
       } else {
         router.replace('/auth/signin?error=callback_failed' as any);
