@@ -1,0 +1,55 @@
+{
+  "common": {
+    "appName": "BonSell",
+    "loading": "Laden...",
+    "error": "Er ging iets mis",
+    "retry": "Opnieuw proberen",
+    "empty": "Nog niets hier",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "delete": "Verwijderen"
+  },
+  "tabs": {
+    "home": "Start",
+    "publish": "Plaatsen",
+    "favorites": "Favorieten",
+    "chat": "Chat",
+    "profile": "Profiel"
+  },
+  "home": {
+    "title": "BonSell",
+    "welcome": "Koop en verkoop op Bonaire",
+    "empty": {
+      "title": "Nog geen advertenties",
+      "description": "Nieuwe advertenties verschijnen hier."
+    }
+  },
+  "publish": {
+    "title": "Plaatsen",
+    "placeholder": {
+      "title": "Advertentie aanmaken",
+      "description": "Het formulier komt binnenkort beschikbaar."
+    }
+  },
+  "favorites": {
+    "title": "Favorieten",
+    "empty": {
+      "title": "Nog geen favorieten",
+      "description": "Bewaar advertenties om ze hier later terug te vinden."
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": {
+      "title": "Nog geen gesprekken",
+      "description": "Je berichten met kopers en verkopers verschijnen hier."
+    }
+  },
+  "profile": {
+    "title": "Profiel",
+    "placeholder": {
+      "title": "Je profiel",
+      "description": "Inloggen en profielinstellingen komen binnenkort beschikbaar."
+    }
+  }
+}

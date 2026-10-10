@@ -1,0 +1,9 @@
+node_modules
+dist
+.expo
+web-build
+assets
+package-lock.json
+.opencode
+AGENTS.md
+docs

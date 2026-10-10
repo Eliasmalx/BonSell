@@ -1,0 +1,55 @@
+{
+  "common": {
+    "appName": "BonSell",
+    "loading": "Cargando...",
+    "error": "Algo salió mal",
+    "retry": "Reintentar",
+    "empty": "Aún no hay nada",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar"
+  },
+  "tabs": {
+    "home": "Inicio",
+    "publish": "Publicar",
+    "favorites": "Favoritos",
+    "chat": "Chat",
+    "profile": "Perfil"
+  },
+  "home": {
+    "title": "BonSell",
+    "welcome": "Compra y vende en Bonaire",
+    "empty": {
+      "title": "Aún no hay anuncios",
+      "description": "Los nuevos anuncios aparecerán aquí."
+    }
+  },
+  "publish": {
+    "title": "Publicar",
+    "placeholder": {
+      "title": "Crear un anuncio",
+      "description": "El formulario estará disponible pronto."
+    }
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "empty": {
+      "title": "Aún no tienes favoritos",
+      "description": "Guarda anuncios para encontrarlos aquí más tarde."
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": {
+      "title": "Aún no hay conversaciones",
+      "description": "Tus mensajes con compradores y vendedores aparecerán aquí."
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "placeholder": {
+      "title": "Tu perfil",
+      "description": "El inicio de sesión y los ajustes del perfil estarán disponibles pronto."
+    }
+  }
+}

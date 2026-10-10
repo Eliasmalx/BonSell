@@ -23,8 +23,8 @@
     },
     "supabase": {
       "type": "remote",
-      "url": "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true",
-      "enabled": false
+      "url": "https://mcp.supabase.com/mcp?project_ref=cNomsVnvexuxsEwsdSkt&read_only=true",
+      "enabled": true
     }
   }
 }
