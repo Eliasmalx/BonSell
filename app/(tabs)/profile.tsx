@@ -1,18 +1,167 @@
 import { useTranslation } from 'react-i18next';
+import { StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Linking } from 'react-native';
 
 import { Screen } from '@/components/screen';
-import { EmptyState } from '@/components/states';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { ThemedButton } from '@/components/themed-button';
+import { LoadingState } from '@/components/states';
+import { Spacing, Radius } from '@/constants/theme';
+import { useAuth } from '@/lib/auth-provider';
+import { getSupabase } from '@/lib/supabase';
+import { router } from 'expo-router';
+import { useState } from 'react';
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
+  const { user, signOut, refreshSession } = useAuth();
+  const supabase = getSupabase();
+  const [loading, setLoading] = useState(false);
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+  const [avatarLoading, setAvatarLoading] = useState(false);
+
+  const handleEditProfile = () => {
+    router.push('/profile/edit' as any);
+  };
+
+  const handleSettings = () => {
+    router.push('/profile/settings' as any);
+  };
+
+  const handleSignOut = () => {
+    Alert.alert(
+      t('auth.signout.confirm'),
+      '',
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('auth.signout.confirm'), style: 'destructive', onPress: async () => {
+          await signOut();
+          router.replace('/(auth)/signin' as any);
+        }},
+      ]
+    );
+  };
+
+  const handleMyListings = () => {
+    router.push('/profile/my-listings' as any);
+  };
 
   return (
     <Screen title={t('profile.title')}>
-      <EmptyState
-        icon="person-outline"
-        title={t('profile.placeholder.title')}
-        description={t('profile.placeholder.description')}
-      />
+      <ThemedView style={styles.container}>
+        {/* Avatar section */}
+        <ThemedView style={styles.avatarSection}>
+          <ThemedView style={styles.avatarWrapper}>
+            {user?.user_metadata?.avatar_url ? (
+              <ThemedView style={styles.avatar}>
+                <ThemedText style={{ fontSize: 48, color: '#fff' }}>
+                  {user.user_metadata.avatar_url.startsWith('http') ? '🖼️' : user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
+                </ThemedText>
+              </ThemedView>
+            ) : (
+              <ThemedView style={[styles.avatar, styles.avatarPlaceholder]}>
+                <ThemedText style={{ fontSize: 48, fontWeight: '600' }}>
+                  {user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
+                </ThemedText>
+              </ThemedView>
+            )}
+          </ThemedView>
+        </ThemedView>
+
+        {/* Name and email */}
+        <ThemedView style={styles.infoSection}>
+          <ThemedText variant="title" style={styles.name}>
+            {user?.user_metadata?.full_name || user?.email || t('common.appName')}
+          </ThemedText>
+          <ThemedText variant="muted">{user?.email || ''}</ThemedText>
+        </ThemedView>
+
+        {/* Action buttons */}
+        <ThemedView style={styles.actionsSection}>
+          <ThemedButton
+            title={t('profile.myListings')}
+            onPress={handleMyListings}
+            variant="outline"
+            fullWidth
+          />
+          <ThemedButton
+            title={t('profile.edit')}
+            onPress={handleEditProfile}
+            variant="outline"
+            fullWidth
+          />
+        </ThemedView>
+
+        {/* Settings & Logout */}
+        <ThemedView style={styles.settingsSection}>
+          <ThemedButton
+            title={t('profile.settings')}
+            onPress={() => router.push('/profile/settings' as any)}
+            variant="outline"
+            fullWidth
+          />
+          <ThemedButton
+            title={t('profile.logout')}
+            onPress={handleSignOut}
+            variant="secondary"
+            fullWidth
+          />
+        </ThemedView>
+      </ThemedView>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    gap: Spacing.four,
+    paddingTop: Spacing.two,
+  },
+  avatarSection: {
+    alignItems: 'center',
+    marginTop: Spacing.two,
+  },
+  avatarWrapper: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  avatar: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 50,
+    backgroundColor: '#007AFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarPlaceholder: {
+    backgroundColor: '#E0E0E0',
+  },
+  infoSection: {
+    alignItems: 'center',
+    gap: Spacing.half,
+    marginTop: Spacing.two,
+  },
+  name: {
+    textAlign: 'center',
+  },
+  actionsSection: {
+    gap: Spacing.two,
+    marginTop: Spacing.two,
+  },
+  settingsSection: {
+    gap: Spacing.two,
+    marginTop: Spacing.four,
+    paddingTop: Spacing.four,
+    borderTopWidth: 1,
+  },
+});

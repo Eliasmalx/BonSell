@@ -16,6 +16,61 @@
     "chat": "Chat",
     "profile": "Profiel"
   },
+  "auth": {
+    "signin": {
+      "title": "Inloggen",
+      "subtitle": "Voer je e-mail in om een magic link te ontvangen",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "je@voorbeeld.com",
+      "sendLink": "Verzend magic link",
+      "error": "Kon geen link verzenden. Probeer opnieuw."
+    },
+    "callback": {
+      "title": "Aan het inloggen...",
+      "success": "Welkom terug!",
+      "error": "Inloggen mislukt. Probeer opnieuw."
+    },
+    "onboarding": {
+      "title": "Welkom bij BonSell",
+      "subtitle": "Completeer je profiel om te starten",
+      "displayName": "Weergavenaam",
+      "displayNamePlaceholder": "Je naam",
+      "area": "Je buurt",
+      "areaPlaceholder": "Selecteer je buurt",
+      "bio": "Bio (optioneel)",
+      "bioPlaceholder": "Vertel anderen iets over jezelf",
+      "phone": "Telefoon (optioneel)",
+      "phonePlaceholder": "+599 123 4567",
+      "phoneRevealed": "Toon mijn WhatsApp-nummer op advertenties",
+      "avatar": "Profiel",
+      "skip": "Nu overslaan",
+      "save": "Opslaan & verder",
+      "error": "Kon profiel niet opslaan. Probeer opnieuw."
+    },
+    "signout": {
+      "confirm": "Weet je zeker dat je wilt uitloggen?"
+    }
+  },
+  "profile": {
+    "title": "Profiel",
+    "edit": "Profiel bewerken",
+    "settings": "Instellingen",
+    "myListings": "Mijn advertenties",
+    "favorites": "Favorieten",
+    "savedSearches": "Opgeslagen zoekopdrachten",
+    "logout": "Uitloggen",
+    "avatar": "Profiel",
+    "changeAvatar": "Foto wijzigen",
+    "removeAvatar": "Foto verwijderen",
+    "phoneRevealed": "WhatsApp-nummer tonen",
+    "phoneRevealedDesc": "Laat kopers je WhatsApp-nummer zien op je advertenties",
+    "editProfile": "Profiel bewerken",
+    "displayName": "Weergavenaam",
+    "area": "Buurt",
+    "bio": "Bio",
+    "save": "Wijzigingen opslaan",
+    "cancel": "Annuleren"
+  },
   "home": {
     "title": "BonSell",
     "welcome": "Koop en verkoop op Bonaire",
@@ -27,7 +82,7 @@
   "publish": {
     "title": "Plaatsen",
     "placeholder": {
-      "title": "Advertentie aanmaken",
+      "title": "Een advertentie plaatsen",
       "description": "Het formulier komt binnenkort beschikbaar."
     }
   },

@@ -8,6 +8,33 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
+import { AuthProvider, useAuth } from '@/lib/auth-provider';
+
+const publicRoutes = ['/(auth)/signin', '/(auth)/callback', '/(auth)/onboarding'];
+
+function AuthStack() {
+  const { loading, user } = useAuth();
+
+  if (loading) {
+    return null;
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      {user ? (
+        <>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </>
+      ) : (
+        <>
+          <Stack.Screen name="(auth)/signin" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)/callback" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)/onboarding" options={{ headerShown: false }} />
+        </>
+      )}
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const scheme = useColorScheme();
@@ -17,7 +44,9 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider>
           <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
-            <Stack screenOptions={{ headerShown: false }} />
+            <AuthProvider>
+              <AuthStack />
+            </AuthProvider>
             <StatusBar style="auto" />
           </ThemeProvider>
         </SafeAreaProvider>

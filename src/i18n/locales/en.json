@@ -16,6 +16,61 @@
     "chat": "Chat",
     "profile": "Profile"
   },
+  "auth": {
+    "signin": {
+      "title": "Sign in",
+      "subtitle": "Enter your email to receive a magic link",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "sendLink": "Send magic link",
+      "error": "Could not send link. Please try again."
+    },
+    "callback": {
+      "title": "Signing in...",
+      "success": "Welcome back!",
+      "error": "Sign in failed. Please try again."
+    },
+    "onboarding": {
+      "title": "Welcome to BonSell",
+      "subtitle": "Complete your profile to start",
+      "displayName": "Display name",
+      "displayNamePlaceholder": "Your name",
+      "area": "Your area",
+      "areaPlaceholder": "Select your area",
+      "bio": "Bio (optional)",
+      "bioPlaceholder": "Tell others about yourself",
+      "phone": "Phone (optional)",
+      "phonePlaceholder": "+599 123 4567",
+      "phoneRevealed": "Show my WhatsApp number on listings",
+      "avatar": "Profile photo",
+      "skip": "Skip for now",
+      "save": "Save & continue",
+      "error": "Could not save profile. Please try again."
+    },
+    "signout": {
+      "confirm": "Are you sure you want to sign out?"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "edit": "Edit profile",
+    "settings": "Settings",
+    "myListings": "My listings",
+    "favorites": "Favorites",
+    "savedSearches": "Saved searches",
+    "logout": "Sign out",
+    "avatar": "Profile photo",
+    "changeAvatar": "Change photo",
+    "removeAvatar": "Remove photo",
+    "phoneRevealed": "Show WhatsApp number",
+    "phoneRevealedDesc": "Allow buyers to see your WhatsApp number on your listings",
+    "editProfile": "Edit profile",
+    "displayName": "Display name",
+    "area": "Area",
+    "bio": "Bio",
+    "save": "Save changes",
+    "cancel": "Cancel"
+  },
   "home": {
     "title": "BonSell",
     "welcome": "Buy and sell in Bonaire",

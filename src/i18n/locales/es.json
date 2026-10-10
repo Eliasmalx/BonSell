@@ -16,6 +16,61 @@
     "chat": "Chat",
     "profile": "Perfil"
   },
+  "auth": {
+    "signin": {
+      "title": "Iniciar sesión",
+      "subtitle": "Ingresa tu email para recibir un enlace mágico",
+      "emailLabel": "Email",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "sendLink": "Enviar enlace mágico",
+      "error": "No se pudo enviar el enlace. Inténtalo de nuevo."
+    },
+    "callback": {
+      "title": "Iniciando sesión...",
+      "success": "¡Bienvenido de nuevo!",
+      "error": "Error al iniciar sesión. Inténtalo de nuevo."
+    },
+    "onboarding": {
+      "title": "Bienvenido a BonSell",
+      "subtitle": "Completa tu perfil para empezar",
+      "displayName": "Nombre visible",
+      "displayNamePlaceholder": "Tu nombre",
+      "area": "Tu zona",
+      "areaPlaceholder": "Selecciona tu zona",
+      "bio": "Bio (opcional)",
+      "bioPlaceholder": "Cuéntale a otros sobre ti",
+      "phone": "Teléfono (opcional)",
+      "phonePlaceholder": "+599 123 4567",
+      "phoneRevealed": "Mostrar mi WhatsApp en anuncios",
+      "avatar": "Foto de perfil",
+      "skip": "Saltar por ahora",
+      "save": "Guardar y continuar",
+      "error": "No se pudo guardar el perfil. Inténtalo de nuevo."
+    },
+    "signout": {
+      "confirm": "¿Seguro que quieres cerrar sesión?"
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "edit": "Editar perfil",
+    "settings": "Ajustes",
+    "myListings": "Mis anuncios",
+    "favorites": "Favoritos",
+    "savedSearches": "Búsquedas guardadas",
+    "logout": "Cerrar sesión",
+    "avatar": "Foto de perfil",
+    "changeAvatar": "Cambiar foto",
+    "removeAvatar": "Eliminar foto",
+    "phoneRevealed": "Mostrar WhatsApp",
+    "phoneRevealedDesc": "Permitir que compradores vean tu WhatsApp en tus anuncios",
+    "editProfile": "Editar perfil",
+    "displayName": "Nombre visible",
+    "area": "Zona",
+    "bio": "Bio",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar"
+  },
   "home": {
     "title": "BonSell",
     "welcome": "Compra y vende en Bonaire",
