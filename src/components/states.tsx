@@ -35,6 +35,7 @@ function StateMessage({ icon, title, description, actionLabel, onAction }: State
       {actionLabel && onAction ? (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={actionLabel}
           onPress={onAction}
           style={({ pressed }) => [
             styles.button,

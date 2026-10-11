@@ -12,6 +12,7 @@ type ThemedButtonProps = {
   variant?: 'primary' | 'secondary' | 'outline';
   style?: TextStyle;
   icon?: ReactNode;
+  accessibilityLabel?: string;
 };
 
 export function ThemedButton({
@@ -22,6 +23,7 @@ export function ThemedButton({
   variant = 'primary',
   style,
   icon,
+  accessibilityLabel,
 }: ThemedButtonProps) {
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
 
@@ -50,6 +52,7 @@ export function ThemedButton({
       onPress={disabled ? undefined : onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || title}
       style={[
         styles.container,
         { backgroundColor, borderColor },

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, Text, Dimensions, Alert, Pressable } from 'react-native';
+import { StyleSheet, View, Text, Dimensions, Pressable, RefreshControl } from 'react-native';
 import { useState, useCallback, useEffect } from 'react';
 import { FlashList } from '@shopify/flash-list';
 
@@ -62,6 +62,7 @@ export default function HomeScreen() {
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(0);
 
@@ -73,10 +74,11 @@ export default function HomeScreen() {
     maxPrice: '',
   });
 
-  const fetchListings = useCallback(async (pageNum = 0, append = false) => {
+  const fetchListings = useCallback(async (pageNum = 0, append = false, isRefresh = false) => {
     if (!supabase) return;
-    if (pageNum === 0) setLoading(true);
-    else setLoadingMore(true);
+    if (pageNum === 0 && !isRefresh) setLoading(true);
+    if (pageNum > 0) setLoadingMore(true);
+    if (isRefresh) setRefreshing(true);
 
     try {
       let query = supabase
@@ -141,6 +143,7 @@ export default function HomeScreen() {
     } finally {
       setLoading(false);
       setLoadingMore(false);
+      setRefreshing(false);
     }
   }, [filters, supabase]);
 
@@ -165,8 +168,18 @@ export default function HomeScreen() {
     }
   };
 
+  const onRefresh = () => {
+    fetchListings(0, false, true);
+  };
+
   const renderItem = ({ item }: { item: any }) => (
-    <Pressable key={item.id} style={styles.card} onPress={() => router.push(`/listing/${item.id}` as any)}>
+    <Pressable
+      key={item.id}
+      style={styles.card}
+      onPress={() => router.push(`/listing/${item.id}` as any)}
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
+    >
       <Image
         source={{ uri: item.images[0] || 'https://via.placeholder.com/200' }}
         style={styles.cardImage}
@@ -175,11 +188,11 @@ export default function HomeScreen() {
       <View style={styles.cardContent}>
         <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
         <Text style={styles.cardPrice}>
-          {item.price_cents === 0 ? 'Gratis' : `$${(item.price_cents / 100).toFixed(2)}`}
+          {item.price_cents === 0 ? t('listing.free') : `$${(item.price_cents / 100).toFixed(2)}`}
         </Text>
         <View style={styles.cardMeta}>
-          {item.categories && <Text style={styles.cardMetaText}>{item.categories.slug}</Text>}
-          {item.areas && <Text style={styles.cardMetaText}>{item.areas.slug}</Text>}
+          {item.categories && <Text style={styles.cardMetaText}>{String(item.categories.slug)}</Text>}
+          {item.areas && <Text style={styles.cardMetaText}>{String(item.areas.slug)}</Text>}
         </View>
       </View>
     </Pressable>
@@ -194,7 +207,6 @@ export default function HomeScreen() {
             placeholder={t('home.searchPlaceholder')}
             value={filters.query}
             onChangeText={(text) => handleFilterChange({ query: text })}
-            onSubmitEditing={() => {}}
             style={styles.searchInput}
           />
           <ThemedButton
@@ -202,66 +214,7 @@ export default function HomeScreen() {
             onPress={() => handleFilterChange({ query: filters.query })}
             variant="outline"
             style={styles.searchBtn}
-          />
-        </ThemedView>
-
-        {/* Filters */}
-        <ThemedView style={styles.filtersScroll}>
-          <ThemedView style={styles.filterGroup}>
-            <ThemedText variant="label" style={styles.filterLabel}>Categoría</ThemedText>
-            <select
-              value={filters.categoryId || ''}
-              onChange={(e) => handleFilterChange({ categoryId: e.target.value || null })}
-              style={styles.filterSelect}
-            >
-              <option value="">{t('home.allCategories')}</option>
-              {categoryOptions.map((c) => (
-                <option key={c.id} value={c.id}>{c.label}</option>
-              ))}
-            </select>
-          </ThemedView>
-
-          <ThemedView style={styles.filterGroup}>
-            <ThemedText variant="label" style={styles.filterLabel}>Área</ThemedText>
-            <select
-              value={filters.areaId || ''}
-              onChange={(e) => handleFilterChange({ areaId: e.target.value || null })}
-              style={styles.filterSelect}
-            >
-              <option value="">{t('home.allAreas')}</option>
-              {areaOptions.map((a) => (
-                <option key={a.id} value={a.id}>{a.label}</option>
-              ))}
-            </select>
-          </ThemedView>
-
-          <ThemedView style={styles.filterGroup}>
-            <ThemedText variant="label" style={styles.filterLabel}>Precio min</ThemedText>
-            <ThemedTextInput
-              placeholder="0"
-              value={filters.minPrice}
-              onChangeText={(text) => handleFilterChange({ minPrice: text })}
-              keyboardType="numeric"
-              style={styles.priceInput}
-            />
-          </ThemedView>
-
-          <ThemedView style={styles.filterGroup}>
-            <ThemedText variant="label" style={styles.filterLabel}>Precio máx</ThemedText>
-            <ThemedTextInput
-              placeholder="50000"
-              value={filters.maxPrice}
-              onChangeText={(text) => handleFilterChange({ maxPrice: text })}
-              keyboardType="numeric"
-              style={styles.priceInput}
-            />
-          </ThemedView>
-
-          <ThemedButton
-            title="Limpiar filtros"
-            onPress={() => handleFilterChange({ query: '', categoryId: null, areaId: null, minPrice: '', maxPrice: '' })}
-            variant="outline"
-            fullWidth
+            accessibilityLabel="Search"
           />
         </ThemedView>
 
@@ -284,6 +237,7 @@ export default function HomeScreen() {
             columnWidth={ITEM_WIDTH}
             onEndReached={loadMore}
             onEndReachedThreshold={0.5}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             ListEmptyComponent={
               <EmptyState
                 title={t('home.empty.title')}

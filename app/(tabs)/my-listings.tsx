@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, FlatList, Alert, View, Text, Image, Pressable } from 'react-native';
-import { useEffect, useState } from 'react';
+import { StyleSheet, FlatList, Alert, View, Text, Image, Pressable, RefreshControl } from 'react-native';
+import { useEffect, useState, useCallback } from 'react';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -20,55 +20,61 @@ export default function MyListingsScreen() {
   const { user } = useAuth();
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchListings = useCallback(async (isRefresh = false) => {
+    if (!supabase || !user) return;
+    if (!isRefresh) setLoading(true);
+    if (isRefresh) setRefreshing(true);
+
+    try {
+      const { data, error } = await supabase
+        .from('listings')
+        .select(`
+          id,
+          title,
+          price_cents,
+          status,
+          created_at,
+          listing_images (storage_path)
+        `)
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const listingsWithImages = await Promise.all(
+        (data || []).map(async (listing) => {
+          const imageUrls = await Promise.all(
+            (listing.listing_images || []).map(async (img) => {
+              const { data } = supabase.storage
+                .from('listing-images')
+                .getPublicUrl(img.storage_path);
+              return data.publicUrl;
+            })
+          );
+          return { ...listing, images: imageUrls };
+        })
+      );
+
+      setListings(listingsWithImages);
+    } catch (err) {
+      console.error('Fetch my listings error:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [supabase, user]);
 
   useEffect(() => {
-    const fetchListings = async () => {
-      if (!supabase || !user) return;
-      setLoading(true);
-      try {
-        const { data, error } = await supabase
-          .from('listings')
-          .select(`
-            id,
-            title,
-            price_cents,
-            status,
-            created_at,
-            listing_images (storage_path)
-          `)
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false });
-
-        if (error) throw error;
-
-        const listingsWithImages = await Promise.all(
-          (data || []).map(async (listing) => {
-            const imageUrls = await Promise.all(
-              (listing.listing_images || []).map(async (img) => {
-                const { data } = supabase.storage
-                  .from('listing-images')
-                  .getPublicUrl(img.storage_path);
-                return data.publicUrl;
-              })
-            );
-            return { ...listing, images: imageUrls };
-          })
-        );
-
-        setListings(listingsWithImages);
-      } catch (err) {
-        console.error('Fetch my listings error:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchListings();
-  }, [supabase, user]);
+  }, [fetchListings]);
 
   if (!supabase || !user) {
     return null;
   }
+
+  const onRefresh = () => fetchListings(true);
 
   const formatPrice = (cents: number) => {
     if (cents === 0) return t('listing.free');
@@ -76,7 +82,13 @@ export default function MyListingsScreen() {
   };
 
   const renderItem = ({ item }: { item: any }) => (
-    <Pressable key={item.id} style={styles.item} onPress={() => router.push(`/listing/${item.id}` as any)}>
+    <Pressable
+      key={item.id}
+      style={styles.item}
+      onPress={() => router.push(`/listing/${item.id}` as any)}
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
+    >
       <Image
         source={{ uri: item.images[0] || 'https://via.placeholder.com/100' }}
         style={styles.itemImage}
@@ -94,6 +106,7 @@ export default function MyListingsScreen() {
           onPress={() => router.push(`/profile/edit/${item.id}` as any)}
           variant="outline"
           style={styles.actionBtn}
+          accessibilityLabel={`${t('listing.edit')} ${item.title}`}
         />
         <ThemedButton
           title={t('listing.delete')}
@@ -110,6 +123,7 @@ export default function MyListingsScreen() {
           )}
           variant="secondary"
           style={styles.actionBtn}
+          accessibilityLabel={`${t('listing.delete')} ${item.title}`}
         />
       </View>
     </Pressable>
@@ -137,6 +151,7 @@ export default function MyListingsScreen() {
             renderItem={renderItem}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.list}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           />
         )}
       </ThemedView>
