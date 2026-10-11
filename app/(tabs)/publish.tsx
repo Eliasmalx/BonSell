@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Platform, Image, Pressable } from 'react-native';
-import { Alert, Keyboard } from 'react-native';
+import { StyleSheet, Image, Pressable, Switch, Alert, Keyboard } from 'react-native';
 import { useState, useCallback } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
@@ -10,6 +9,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
+import { ThemedSelect } from '@/components/themed-select';
+import { AreaPicker } from '@/components/area-picker';
 import { LoadingState } from '@/components/states';
 import { Spacing, Radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
@@ -18,7 +19,6 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 const MAX_IMAGES = 8;
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const COMPRESSION_QUALITY = 0.7;
 const MAX_DIMENSION = 1600;
 
@@ -34,17 +34,6 @@ const categoryOptions = [
   { id: 9, label: 'Pets', slug: 'pets' },
   { id: 10, label: 'Flea Market & Free', slug: 'flea-market-free' },
   { id: 11, label: 'Events & Community', slug: 'events-community' },
-];
-
-const areaOptions = [
-  { id: 1, label: 'Kralendijk' },
-  { id: 2, label: 'Rincon' },
-  { id: 3, label: 'Playa' },
-  { id: 4, label: 'Hato' },
-  { id: 5, label: 'Antriol' },
-  { id: 6, label: 'Nikiboko' },
-  { id: 7, label: 'Sorobon' },
-  { id: 8, label: 'Belnem' },
 ];
 
 const conditionOptions = [
@@ -103,7 +92,7 @@ export default function PublishScreen() {
           })
         );
         setImages((prev) => [...prev, ...compressed]);
-      } catch (err) {
+      } catch {
         Alert.alert(t('common.error'), t('publish.imageCompressError'));
       } finally {
         setUploading(false);
@@ -116,6 +105,7 @@ export default function PublishScreen() {
   }, []);
 
   const handleSubmit = useCallback(async () => {
+    if (!supabase) return;
     if (!title.trim()) {
       setError(t('publish.titleRequired'));
       return;
@@ -248,52 +238,30 @@ export default function PublishScreen() {
         <ThemedText variant="label" style={styles.label}>
           {t('publish.categoryLabel')}
         </ThemedText>
-        <select
-          value={categoryId || ''}
-          onChange={(e) => setCategoryId(e.target.value)}
-          style={styles.select}
-        >
-          <option value="">{t('publish.categoryPlaceholder')}</option>
-          {categoryOptions.map((c) => (
-            <option key={c.id} value={String(c.id)}>{c.label}</option>
-          ))}
-        </select>
+        <ThemedSelect
+          value={categoryId}
+          onChange={setCategoryId}
+          accessibilityLabel={t('publish.categoryLabel')}
+          options={categoryOptions.map((c) => ({ value: String(c.id), label: c.label }))}
+        />
 
         <ThemedText variant="label" style={styles.label}>
           {t('publish.areaLabel')}
         </ThemedText>
-        <select
-          value={areaId || ''}
-          onChange={(e) => setAreaId(e.target.value)}
-          style={styles.select}
-        >
-          <option value="">{t('publish.areaPlaceholder')}</option>
-          {areaOptions.map((a) => (
-            <option key={a.id} value={String(a.id)}>{a.label}</option>
-          ))}
-        </select>
+        <AreaPicker value={areaId} onChange={setAreaId} />
 
         <ThemedText variant="label" style={styles.label}>
           {t('publish.conditionLabel')}
         </ThemedText>
-        <select
-          value={condition || ''}
-          onChange={(e) => setCondition(e.target.value)}
-          style={styles.select}
-        >
-          <option value="">{t('publish.conditionPlaceholder')}</option>
-          {conditionOptions.map((c) => (
-            <option key={c.value} value={c.value}>{c.label}</option>
-          ))}
-        </select>
+        <ThemedSelect
+          value={condition}
+          onChange={setCondition}
+          accessibilityLabel={t('publish.conditionLabel')}
+          options={conditionOptions}
+        />
 
         <ThemedView style={styles.checkboxRow}>
-          <input
-            type="checkbox"
-            checked={isNegotiable}
-            onChange={(e) => setIsNegotiable(e.target.checked)}
-            style={styles.checkbox}
-          />
+          <Switch value={isNegotiable} onValueChange={setIsNegotiable} accessibilityState={{ checked: isNegotiable }} />
           <ThemedText variant="muted">{t('publish.negotiableLabel')}</ThemedText>
         </ThemedView>
 
@@ -363,24 +331,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.four,
     marginBottom: Spacing.two,
   },
-  select: {
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 16,
-    borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: '#fff',
-    color: '#000',
-  },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginTop: 8,
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
   },
   imagesGrid: {
     flexDirection: 'row',

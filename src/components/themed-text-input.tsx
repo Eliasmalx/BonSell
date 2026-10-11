@@ -28,11 +28,15 @@ export function ThemedTextInput({
         {...props}
         style={[
           styles.input,
-          { borderColor: error ? theme.danger : theme.border },
+          {
+            borderColor: error ? theme.danger : theme.border,
+            backgroundColor: theme.backgroundElement,
+            color: theme.text,
+          },
           style,
         ]}
       />
-      {error ? <ThemedText variant="muted" style={styles.errorText}>{error}</ThemedText> : null}
+      {error ? <ThemedText variant="muted" style={[styles.errorText, { color: theme.danger }]}>{error}</ThemedText> : null}
     </>
   );
 }
@@ -42,16 +46,13 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.half,
   },
   input: {
-    backgroundColor: Colors.light.backgroundElement,
     borderWidth: 1,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     fontSize: 16,
-    color: Colors.light.text,
   },
   errorText: {
     marginTop: Spacing.half,
-    color: Colors.light.danger,
   },
 });

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
-import { Alert } from 'react-native';
+import { StyleSheet, Alert, Switch } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -69,15 +68,11 @@ export default function SettingsScreen() {
               {t('profile.phoneRevealedDesc') || 'Permitir que compradores vean tu WhatsApp en tus anuncios'}
             </ThemedText>
           </ThemedView>
-          <input
-            type="checkbox"
-            checked={phoneRevealed}
-            onChange={(e) => {
-              setPhoneRevealed(e.target.checked);
-              // toggle would call handleTogglePhoneRevealed
-            }}
+          <Switch
+            value={phoneRevealed}
+            onValueChange={handleTogglePhoneRevealed}
             disabled={loading}
-            style={styles.checkbox}
+            accessibilityState={{ checked: phoneRevealed }}
           />
         </ThemedView>
 
@@ -132,10 +127,6 @@ const styles = StyleSheet.create({
   settingInfo: {
     flex: 1,
     gap: 4,
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
   },
   divider: {
     height: 1,

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
-import { Alert, Linking } from 'react-native';
+import { StyleSheet, Alert, Linking, Switch } from 'react-native';
 import { useState } from 'react';
 
 import { Screen } from '@/components/screen';
@@ -8,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
+import { AreaPicker } from '@/components/area-picker';
 import { LoadingState } from '@/components/states';
 import { Spacing, Radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
@@ -26,17 +26,6 @@ export default function EditProfileScreen() {
   const [bio, setBio] = useState(user?.user_metadata?.bio || '');
   const [phone, setPhone] = useState('');
   const [phoneRevealed, setPhoneRevealed] = useState(false);
-
-  const areaOptions = [
-    { id: 1, label: 'Kralendijk' },
-    { id: 2, label: 'Rincon' },
-    { id: 3, label: 'Playa' },
-    { id: 4, label: 'Hato' },
-    { id: 5, label: 'Antriol' },
-    { id: 6, label: 'Nikiboko' },
-    { id: 7, label: 'Sorobon' },
-    { id: 8, label: 'Belnem' },
-  ];
 
   const handleSave = async () => {
     if (!displayName.trim()) return;
@@ -99,18 +88,7 @@ export default function EditProfileScreen() {
         <ThemedText variant="label" style={styles.label}>
           Tu zona
         </ThemedText>
-        <select
-          value={areaId || ''}
-          onChange={(e) => setAreaId(e.target.value)}
-          style={styles.select}
-        >
-          <option value="">Selecciona tu zona</option>
-          {areaOptions.map((a) => (
-            <option key={a.id} value={String(a.id)}>
-              {a.label}
-            </option>
-          ))}
-        </select>
+        <AreaPicker value={areaId} onChange={setAreaId} />
 
         <ThemedTextInput
           label="Bio"
@@ -131,12 +109,7 @@ export default function EditProfileScreen() {
           keyboardType="phone-pad"
         />
         <ThemedView style={styles.checkboxRow}>
-          <input
-            type="checkbox"
-            checked={phoneRevealed}
-            onChange={(e) => setPhoneRevealed(e.target.checked)}
-            style={styles.checkbox}
-          />
+          <Switch value={phoneRevealed} onValueChange={setPhoneRevealed} accessibilityState={{ checked: phoneRevealed }} />
           <ThemedText variant="muted">Mostrar mi WhatsApp en anuncios</ThemedText>
         </ThemedView>
 
@@ -176,24 +149,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.four,
     marginBottom: Spacing.half,
   },
-  select: {
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 16,
-    borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: '#fff',
-    color: '#000',
-  },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginTop: 8,
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
   },
   error: {
     textAlign: 'center',

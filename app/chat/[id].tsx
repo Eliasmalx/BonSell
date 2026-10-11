@@ -8,7 +8,8 @@ import { Screen } from '@/components/screen';
 import { LoadingState } from '@/components/states';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
-import { Spacing, Radius } from '@/constants/theme';
+import { Colors, Spacing, Radius } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
 
@@ -17,6 +18,7 @@ export default function ChatThread() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState('');
@@ -57,8 +59,17 @@ export default function ChatThread() {
   const renderItem = ({ item }: { item: any }) => {
     const mine = item.sender_id === user?.id;
     return (
-      <View style={[styles.msg, mine ? styles.mine : styles.their]}>
-        <Text style={styles.body}>{item.body}</Text>
+      <View
+        style={[
+          styles.msg,
+          mine
+            ? [styles.mine, { backgroundColor: theme.primary }]
+            : [styles.their, { backgroundColor: theme.backgroundElement }],
+        ]}
+      >
+        <Text style={[styles.body, { color: mine ? theme.primaryContrast : theme.text }]}>
+          {item.body}
+        </Text>
       </View>
     );
   };
@@ -84,9 +95,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { padding: Spacing.four, gap: Spacing.two },
   msg: { maxWidth: '80%', borderRadius: Radius.md, padding: Spacing.two },
-  mine: { alignSelf: 'flex-end', backgroundColor: '#007AFF' },
-  their: { alignSelf: 'flex-start', backgroundColor: '#f0f0f0' },
-  body: { color: '#fff' },
+  mine: { alignSelf: 'flex-end' },
+  their: { alignSelf: 'flex-start' },
+  body: {},
   inputRow: { flexDirection: 'row', padding: Spacing.two, gap: Spacing.two },
   input: { flex: 1 },
 });

@@ -8,6 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
+import { ThemedSelect } from '@/components/themed-select';
 import { Spacing } from '@/constants/theme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
@@ -54,9 +55,7 @@ export default function ReportScreen() {
     <Screen title={t('listing.report') || 'Report'}>
       <ThemedView style={styles.container}>
         <ThemedText variant="label">{t('report.reason') || 'Reason'}</ThemedText>
-        <select value={reason} onChange={(e) => setReason(e.target.value)} style={styles.select}>
-          {reasons.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-        </select>
+        <ThemedSelect value={reason} onChange={setReason} options={reasons.map((r) => ({ value: r.value, label: r.label }))} />
         <ThemedTextInput
           label={t('report.details') || 'Details'}
           placeholder={t('report.detailsPlaceholder') || 'Additional info...'}
@@ -73,5 +72,4 @@ export default function ReportScreen() {
 
 const styles = StyleSheet.create({
   container: { gap: Spacing.three, paddingTop: Spacing.two },
-  select: { padding: 10, borderWidth: 1, borderRadius: 8 },
 });
