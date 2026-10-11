@@ -12,21 +12,35 @@ import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
 
 function AuthGate({ children }: { children: React.ReactNode }) {
-  const { loading, user } = useAuth();
+  const { loading, user, onboardingCompleted } = useAuth();
   const router = useRouter();
   const segments = useSegments();
 
   useEffect(() => {
     if (loading) return;
     const inAuth = segments[0] === '(auth)';
+    const inOnboarding = inAuth && segments[1] === 'onboarding';
     const isAuthenticated = !!user;
 
-    if (!isAuthenticated && !inAuth) {
-      router.replace('/(auth)/signin');
-    } else if (isAuthenticated && inAuth) {
+    if (!isAuthenticated) {
+      if (!inAuth || inOnboarding) {
+        router.replace('/(auth)/signin');
+      }
+      return;
+    }
+
+    // Force onboarding on the first sign in.
+    if (!onboardingCompleted) {
+      if (!inOnboarding) {
+        router.replace('/(auth)/onboarding');
+      }
+      return;
+    }
+
+    if (inAuth) {
       router.replace('/(tabs)');
     }
-  }, [loading, user, segments, router]);
+  }, [loading, user, onboardingCompleted, segments, router]);
 
   if (loading) {
     return null;

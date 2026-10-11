@@ -1,18 +1,92 @@
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, FlatList, View, Text, Image, Pressable } from 'react-native';
+import { useEffect, useState } from 'react';
 
 import { Screen } from '@/components/screen';
+import { ThemedView } from '@/components/themed-view';
+import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
+import { Spacing, Radius } from '@/constants/theme';
+import { useSupabase } from '@/lib/supabase';
+import { useAuth } from '@/lib/auth-provider';
+import { router } from 'expo-router';
 
 export default function FavoritesScreen() {
+  const supabase = useSupabase();
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const [favorites, setFavorites] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!supabase || !user) return;
+    const fetchFavs = async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('favorites')
+        .select(`
+          listing_id,
+          listings:listing_id (
+            id, title, price_cents, status, created_at,
+            categories (slug),
+            areas (slug),
+            listing_images (storage_path)
+          )
+        `)
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+      if (!error && data) {
+        const items = await Promise.all(
+          data.map(async (f) => {
+            const listing = f.listings as any;
+            const img = listing?.listing_images?.[0];
+            let url = null;
+            if (img) {
+              const { data: d } = supabase.storage.from('listing-images').getPublicUrl(img.storage_path);
+              url = d.publicUrl;
+            }
+            return { ...listing, image: url };
+          })
+        );
+        setFavorites(items.filter((i) => i.status === 'active'));
+      }
+      setLoading(false);
+    };
+    fetchFavs();
+  }, [supabase, user]);
+
+  if (!supabase || !user) return null;
+
+  const renderItem = ({ item }: { item: any }) => (
+    <Pressable style={styles.card} onPress={() => router.push(`/listing/${item.id}` as any)}>
+      <Image source={{ uri: item.image || 'https://via.placeholder.com/150' }} style={styles.img} />
+      <View style={styles.content}>
+        <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
+        <Text style={styles.price}>${(item.price_cents / 100).toFixed(2)}</Text>
+      </View>
+    </Pressable>
+  );
+
+  if (loading) {
+    return <Screen title={t('favorites.title')}><LoadingState message={t('common.loading')} /></Screen>;
+  }
 
   return (
     <Screen title={t('favorites.title')}>
-      <EmptyState
-        icon="heart-outline"
-        title={t('favorites.empty.title')}
-        description={t('favorites.empty.description')}
-      />
+      {favorites.length === 0 ? (
+        <EmptyState icon="heart-outline" title={t('favorites.empty.title')} description={t('favorites.empty.description')} />
+      ) : (
+        <FlatList data={favorites} renderItem={renderItem} keyExtractor={(i) => i.id} contentContainerStyle={styles.list} />
+      )}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  list: { padding: Spacing.four, gap: Spacing.two },
+  card: { flexDirection: 'row', borderRadius: Radius.md, overflow: 'hidden', backgroundColor: '#fff' },
+  img: { width: 100, height: 100 },
+  content: { flex: 1, padding: Spacing.two },
+  title: { fontWeight: '600', marginBottom: 4 },
+  price: { color: '#007AFF', fontWeight: '600' },
+});

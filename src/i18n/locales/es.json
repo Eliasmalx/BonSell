@@ -7,7 +7,10 @@
     "empty": "Aún no hay nada",
     "cancel": "Cancelar",
     "save": "Guardar",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "success": "Éxito",
+    "info": "Información",
+    "unknown": "Desconocido"
   },
   "tabs": {
     "home": "Inicio",
@@ -49,7 +52,9 @@
     },
     "signout": {
       "confirm": "¿Seguro que quieres cerrar sesión?"
-    }
+    },
+    "required": "Inicio de sesión requerido",
+    "loginRequired": "Por favor inicia sesión para continuar"
   },
   "profile": {
     "title": "Perfil",
@@ -58,32 +63,17 @@
     "myListings": "Mis anuncios",
     "favorites": "Favoritos",
     "savedSearches": "Búsquedas guardadas",
-    "logout": "Cerrar sesión",
-    "avatar": "Foto de perfil",
-    "changeAvatar": "Cambiar foto",
-    "removeAvatar": "Eliminar foto",
-    "phoneRevealed": "Mostrar WhatsApp",
-    "phoneRevealedDesc": "Permitir que compradores vean tu WhatsApp en tus anuncios",
-    "editProfile": "Editar perfil",
-    "displayName": "Nombre visible",
-    "area": "Zona",
-    "bio": "Bio",
-    "save": "Guardar cambios",
-    "cancel": "Cancelar"
+    "logout": "Cerrar sesión"
   },
   "home": {
     "title": "BonSell",
     "welcome": "Compra y vende en Bonaire",
+    "searchPlaceholder": "Buscar anuncios...",
+    "allCategories": "Todas las categorías",
+    "allAreas": "Todas las zonas",
     "empty": {
       "title": "Aún no hay anuncios",
       "description": "Los nuevos anuncios aparecerán aquí."
-    }
-  },
-  "publish": {
-    "title": "Publicar",
-    "placeholder": {
-      "title": "Crear un anuncio",
-      "description": "El formulario estará disponible pronto."
     }
   },
   "favorites": {
@@ -98,13 +88,49 @@
     "empty": {
       "title": "Aún no hay conversaciones",
       "description": "Tus mensajes con compradores y vendedores aparecerán aquí."
+    },
+    "typeMessage": "Escribe un mensaje...",
+    "send": "Enviar"
+  },
+  "listing": {
+    "favorite": "Favorito",
+    "unfavorite": "Quitar favorito",
+    "contact": "Contactar por WhatsApp",
+    "noContact": "Contacto del vendedor no disponible",
+    "report": "Reportar",
+    "reported": "Reportado",
+    "deleteConfirm": "¿Eliminar este anuncio?",
+    "free": "Gratis",
+    "negotiable": "Negociable",
+    "description": "Descripción",
+    "noDescription": "Sin descripción",
+    "sellerInfo": "Información del vendedor",
+    "status": {
+      "label": "Estado",
+      "active": "Activo",
+      "paused": "Pausado",
+      "sold": "Vendido"
     }
   },
-  "profile": {
-    "title": "Perfil",
-    "placeholder": {
-      "title": "Tu perfil",
-      "description": "El inicio de sesión y los ajustes del perfil estarán disponibles pronto."
+  "publish": {
+    "title": "Publicar",
+    "titleLabel": "Título",
+    "titlePlaceholder": "¿Qué vendes?",
+    "categoryLabel": "Categoría",
+    "areaLabel": "Zona",
+    "priceLabel": "Precio",
+    "descriptionLabel": "Descripción",
+    "publish": "Publicar",
+    "created": "Anuncio creado"
+  },
+  "report": {
+    "reason": "Motivo",
+    "details": "Detalles"
+  },
+  "myListings": {
+    "empty": {
+      "title": "Aún no hay anuncios",
+      "description": "Crea tu primer anuncio para empezar"
     }
   }
 }

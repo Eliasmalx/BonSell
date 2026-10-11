@@ -20,6 +20,9 @@ export function getSupabase(): SupabaseClient {
       storage: AsyncStorage,
       autoRefreshToken: true,
       persistSession: true,
+      // The magic-link callback exchanges a code for a session, which requires
+      // the PKCE flow and a stored code verifier.
+      flowType: 'pkce',
       detectSessionInUrl: false,
     },
   });

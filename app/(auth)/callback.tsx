@@ -1,44 +1,51 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { LoadingState } from '@/components/states';
-import { ErrorState } from '@/components/states';
+import { ErrorState, LoadingState } from '@/components/states';
 import { Spacing } from '@/constants/theme';
-import { useAuth } from '@/lib/auth-provider';
 import { getSupabase } from '@/lib/supabase';
-import { router } from 'expo-router';
 
 export default function CallbackScreen() {
   const { t } = useTranslation();
-  const { refreshSession } = useAuth();
   const supabase = getSupabase();
-  const { code } = useLocalSearchParams();
+  const { code, error: errorParam } = useLocalSearchParams<{ code?: string; error?: string }>();
+  const hasCode = Boolean(code) && !errorParam;
+  const [exchangeFailed, setExchangeFailed] = useState(false);
 
   useEffect(() => {
-    const handleCallback = async () => {
-      if (!code) {
-        router.replace('/auth/signin?error=callback_failed' as any);
-        return;
-      }
-      const { error } = await supabase.auth.exchangeCodeForSession(code as string);
-      if (!error) {
-        // @ts-ignore
-        setTimeout(() => {
-          refreshSession();
-        }, 0);
-        router.replace('/(tabs)' as any);
-      } else {
-        router.replace('/auth/signin?error=callback_failed' as any);
-      }
+    if (!hasCode) return;
+
+    let active = true;
+    supabase.auth.exchangeCodeForSession(code as string).then(({ error }) => {
+      if (!active) return;
+      // On success the AuthGate redirects to onboarding or the app.
+      if (error) setExchangeFailed(true);
+    });
+
+    return () => {
+      active = false;
     };
-    handleCallback();
-  }, [code]);
+  }, [code, hasCode, supabase]);
+
+  const failed = !hasCode || exchangeFailed;
+
+  if (failed) {
+    return (
+      <Screen>
+        <ThemedView style={styles.container}>
+          <ErrorState
+            title={t('auth.callback.error')}
+            actionLabel={t('common.retry')}
+            onAction={() => router.replace('/(auth)/signin')}
+          />
+        </ThemedView>
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

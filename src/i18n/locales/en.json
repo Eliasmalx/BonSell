@@ -7,7 +7,10 @@
     "empty": "Nothing here yet",
     "cancel": "Cancel",
     "save": "Save",
-    "delete": "Delete"
+    "delete": "Delete",
+    "success": "Success",
+    "info": "Info",
+    "unknown": "Unknown"
   },
   "tabs": {
     "home": "Home",
@@ -49,7 +52,9 @@
     },
     "signout": {
       "confirm": "Are you sure you want to sign out?"
-    }
+    },
+    "required": "Sign in required",
+    "loginRequired": "Please sign in to continue"
   },
   "profile": {
     "title": "Profile",
@@ -74,6 +79,9 @@
   "home": {
     "title": "BonSell",
     "welcome": "Buy and sell in Bonaire",
+    "searchPlaceholder": "Search listings...",
+    "allCategories": "All categories",
+    "allAreas": "All areas",
     "empty": {
       "title": "No listings yet",
       "description": "New listings will appear here."
@@ -81,10 +89,60 @@
   },
   "publish": {
     "title": "Publish",
-    "placeholder": {
-      "title": "Create a listing",
-      "description": "The listing form will be available soon."
-    }
+    "titleLabel": "Title",
+    "titlePlaceholder": "What are you selling?",
+    "titleRequired": "Title is required",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Describe your item...",
+    "priceLabel": "Price (USD cents)",
+    "pricePlaceholder": "500",
+    "priceRequired": "Valid price is required",
+    "categoryLabel": "Category",
+    "categoryPlaceholder": "Select a category",
+    "categoryRequired": "Category is required",
+    "areaLabel": "Area",
+    "areaPlaceholder": "Select an area",
+    "areaRequired": "Area is required",
+    "conditionLabel": "Condition",
+    "conditionPlaceholder": "Select condition",
+    "negotiableLabel": "Price negotiable",
+    "negotiableYes": "Negotiable",
+    "negotiableNo": "Not negotiable",
+    "photosLabel": "Photos",
+    "addPhotos": "Add photos",
+    "maxImagesTitle": "Too many images",
+    "maxImagesMessage": "Maximum {max} images allowed",
+    "imageCompressError": "Could not compress image",
+    "createError": "Could not create listing",
+    "creating": "Creating...",
+    "publish": "Publish",
+    "created": "Listing created"
+  },
+  "listing": {
+    "fetchError": "Could not load listing",
+    "notFound": "Listing not found",
+    "notFoundDesc": "This listing no longer exists",
+    "favorite": "Favorite",
+    "unfavorite": "Unfavorite",
+    "contact": "Contact via WhatsApp",
+    "noContact": "Seller contact not available",
+    "report": "Report",
+    "reported": "Reported",
+    "deleteConfirm": "Delete this listing?",
+    "free": "Free",
+    "negotiable": "Negotiable",
+    "description": "Description",
+    "noDescription": "No description",
+    "sellerInfo": "Seller info",
+    "status": {
+      "label": "Status",
+      "active": "Active",
+      "paused": "Paused",
+      "sold": "Sold"
+    },
+    "saved": "Saved",
+    "edit": "Edit",
+    "delete": "Delete"
   },
   "favorites": {
     "title": "Favorites",
@@ -98,13 +156,19 @@
     "empty": {
       "title": "No conversations yet",
       "description": "Your messages with buyers and sellers will appear here."
-    }
+    },
+    "typeMessage": "Type a message...",
+    "send": "Send"
   },
-  "profile": {
-    "title": "Profile",
-    "placeholder": {
-      "title": "Your profile",
-      "description": "Sign-in and profile settings will be available soon."
+  "report": {
+    "reason": "Reason",
+    "details": "Details",
+    "detailsPlaceholder": "Additional information..."
+  },
+  "myListings": {
+    "empty": {
+      "title": "No listings yet",
+      "description": "Create your first listing to get started"
     }
   }
 }

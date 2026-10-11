@@ -1,14 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Keyboard } from 'react-native';
+import { Keyboard, StyleSheet } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
-import { LoadingState } from '@/components/states';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
 import { useState } from 'react';
@@ -58,8 +55,6 @@ export default function SignInScreen() {
           disabled={loading || !email.trim()}
           fullWidth
         />
-
-        {error && <ThemedText variant="muted" style={styles.error}>{error}</ThemedText>}
       </ThemedView>
     </Screen>
   );
@@ -73,9 +68,5 @@ const styles = StyleSheet.create({
   subtitle: {
     textAlign: 'center',
     marginBottom: Spacing.two,
-  },
-  error: {
-    textAlign: 'center',
-    color: 'red',
   },
 });
