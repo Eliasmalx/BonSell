@@ -8,7 +8,8 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
 import { AreaPicker } from '@/components/area-picker';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { getSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
@@ -17,6 +18,7 @@ export default function OnboardingScreen() {
   const { t } = useTranslation();
   const { user, completeOnboarding } = useAuth();
   const supabase = getSupabase();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -143,7 +145,7 @@ export default function OnboardingScreen() {
         />
 
         {error && (
-          <ThemedText variant="muted" style={styles.error}>
+          <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>
             {error}
           </ThemedText>
         )}
@@ -175,6 +177,5 @@ const styles = StyleSheet.create({
   },
   error: {
     textAlign: 'center',
-    color: '#E03131',
   },
 });

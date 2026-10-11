@@ -8,16 +8,19 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
 import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
+import { Spacing, Radius, Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { SignInRequired } from '@/components/sign-in-required';
 
 export default function MyListingsScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -71,7 +74,7 @@ export default function MyListingsScreen() {
   }, [fetchListings]);
 
   if (!supabase || !user) {
-    return null;
+    return <SignInRequired title={t('profile.myListings')} description={t('auth.signInToSeeYourListings')} />;
   }
 
   const onRefresh = () => fetchListings(true);
@@ -84,7 +87,7 @@ export default function MyListingsScreen() {
   const renderItem = ({ item }: { item: any }) => (
     <Pressable
       key={item.id}
-      style={styles.item}
+      style={[styles.item, { backgroundColor: theme.backgroundElement }]}
       onPress={() => router.push(`/listing/${item.id}` as any)}
       accessibilityRole="button"
       accessibilityLabel={item.title}
@@ -95,10 +98,10 @@ export default function MyListingsScreen() {
         resizeMode="cover"
       />
       <View style={styles.itemInfo}>
-        <Text style={styles.itemTitle}>{item.title}</Text>
-        <Text style={styles.itemPrice}>{formatPrice(item.price_cents)}</Text>
-        <Text style={styles.itemStatus}>{item.status}</Text>
-        <Text style={styles.itemDate}>{new Date(item.created_at).toLocaleDateString()}</Text>
+        <Text style={[styles.itemTitle, { color: theme.text }]}>{item.title}</Text>
+        <Text style={[styles.itemPrice, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
+        <Text style={[styles.itemStatus, { color: theme.textSecondary }]}>{item.status}</Text>
+        <Text style={[styles.itemDate, { color: theme.textSecondary }]}>{new Date(item.created_at).toLocaleDateString()}</Text>
       </View>
       <View style={styles.itemActions}>
         <ThemedButton
@@ -171,7 +174,6 @@ const styles = StyleSheet.create({
   },
   item: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
     borderRadius: 12,
     padding: 12,
     gap: 12,
@@ -196,7 +198,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   itemPrice: {
-    color: '#007AFF',
     fontWeight: '600',
   },
   itemStatus: {
@@ -204,7 +205,6 @@ const styles = StyleSheet.create({
   },
   itemDate: {
     fontSize: 11,
-    color: '#999',
   },
   itemActions: {
     flexDirection: 'column',

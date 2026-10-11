@@ -9,7 +9,8 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
 import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
+import { Spacing, Radius, Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
@@ -23,6 +24,7 @@ export default function ListingDetailScreen() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [listing, setListing] = useState<any>(null);
   const [images, setImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -189,7 +191,7 @@ export default function ListingDetailScreen() {
     <Screen>
       <ThemedView style={styles.container}>
         {images.length > 0 && (
-          <ThemedView style={styles.carousel}>
+          <ThemedView style={[styles.carousel, { backgroundColor: theme.backgroundElement }]}>
             <ScrollView
               horizontal
               pagingEnabled
@@ -216,7 +218,7 @@ export default function ListingDetailScreen() {
           <ThemedView style={styles.header}>
             <ThemedView style={styles.headerLeft}>
               <ThemedText variant="title" style={styles.title}>{listing.title}</ThemedText>
-              <ThemedText variant="subtitle" style={styles.price}>{priceText}</ThemedText>
+              <ThemedText variant="subtitle" style={[styles.price, { color: theme.primary }]}>{priceText}</ThemedText>
             </ThemedView>
             <ThemedView style={styles.headerRight}>
               <ThemedButton
@@ -232,25 +234,25 @@ export default function ListingDetailScreen() {
           <ThemedView style={styles.meta}>
             {listing.categories && (
               <ThemedView style={styles.metaItem}>
-                <Ionicons name="grid-outline" size={16} color="#666" />
+                <Ionicons name="grid-outline" size={16} color={theme.textSecondary} />
                 <ThemedText variant="muted">{String(listing.categories.slug).replace('-', ' ')}</ThemedText>
               </ThemedView>
             )}
             {listing.areas && (
               <ThemedView style={styles.metaItem}>
-                <Ionicons name="location-outline" size={16} color="#666" />
+                <Ionicons name="location-outline" size={16} color={theme.textSecondary} />
                 <ThemedText variant="muted">{listing.areas.slug}</ThemedText>
               </ThemedView>
             )}
             {listing.condition && (
               <ThemedView style={styles.metaItem}>
-                <Ionicons name="build-outline" size={16} color="#666" />
+                <Ionicons name="build-outline" size={16} color={theme.textSecondary} />
                 <ThemedText variant="muted">{listing.condition}</ThemedText>
               </ThemedView>
             )}
             {listing.is_negotiable && (
               <ThemedView style={styles.metaItem}>
-                <Ionicons name="cash-outline" size={16} color="#666" />
+                <Ionicons name="cash-outline" size={16} color={theme.textSecondary} />
                 <ThemedText variant="muted">{t('listing.negotiable')}</ThemedText>
               </ThemedView>
             )}
@@ -264,8 +266,8 @@ export default function ListingDetailScreen() {
           <ThemedView style={styles.sellerSection}>
             <ThemedText variant="subtitle" style={styles.sectionTitle}>{t('listing.sellerInfo')}</ThemedText>
             <ThemedView style={styles.sellerRow}>
-              <View style={[styles.sellerAvatar, styles.avatarPlaceholder]}>
-                <Text style={{ fontSize: 24, fontWeight: '600' }}>
+              <View style={[styles.sellerAvatar, { backgroundColor: theme.primary }, !listing.profiles?.avatar_url && [styles.avatarPlaceholder, { backgroundColor: theme.backgroundElement }]]}>
+                <Text style={{ fontSize: 24, fontWeight: '600', color: listing.profiles?.avatar_url ? theme.primaryContrast : theme.text }}>
                   {listing.profiles?.display_name?.[0]?.toUpperCase() || 'U'}
                 </Text>
               </View>
@@ -302,15 +304,15 @@ const styles = StyleSheet.create({
   headerLeft: { flex: 1 },
   headerRight: { marginLeft: Spacing.two },
   title: { marginBottom: Spacing.half },
-  price: { fontSize: 24, fontWeight: '700', color: '#007AFF' },
+  price: { fontSize: 24, fontWeight: '700' },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   descriptionSection: { gap: Spacing.half },
   sectionTitle: { marginBottom: Spacing.half },
   sellerSection: { gap: Spacing.two, paddingTop: Spacing.two, borderTopWidth: 1 },
   sellerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  sellerAvatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#007AFF', alignItems: 'center', justifyContent: 'center' },
-  avatarPlaceholder: { backgroundColor: '#E0E0E0' },
+  sellerAvatar: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
+  avatarPlaceholder: {},
   sellerInfo: { flex: 1, gap: 2 },
   sellerName: { fontWeight: '600' },
   actions: { gap: Spacing.two, marginTop: Spacing.four, paddingTop: Spacing.four, borderTopWidth: 1 },

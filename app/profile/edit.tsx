@@ -9,7 +9,8 @@ import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
 import { AreaPicker } from '@/components/area-picker';
 import { LoadingState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
+import { Spacing, Radius, Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { getSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
@@ -18,6 +19,7 @@ export default function EditProfileScreen() {
   const { t } = useTranslation();
   const { user, refreshSession } = useAuth();
   const supabase = getSupabase();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,7 +129,7 @@ export default function EditProfileScreen() {
           fullWidth
         />
 
-        {error && <ThemedText variant="muted" style={styles.error}>{error}</ThemedText>}
+        {error && <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
       </ThemedView>
     </Screen>
   );
@@ -157,6 +159,5 @@ const styles = StyleSheet.create({
   },
   error: {
     textAlign: 'center',
-    color: 'red',
   },
 });

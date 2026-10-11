@@ -10,7 +10,8 @@ import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
 import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
+import { Spacing, Radius, Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
@@ -59,6 +60,7 @@ interface Listing {
 export default function HomeScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -175,7 +177,7 @@ export default function HomeScreen() {
   const renderItem = ({ item }: { item: any }) => (
     <Pressable
       key={item.id}
-      style={styles.card}
+      style={[styles.card, { backgroundColor: theme.backgroundElement }]}
       onPress={() => router.push(`/listing/${item.id}` as any)}
       accessibilityRole="button"
       accessibilityLabel={item.title}
@@ -186,13 +188,13 @@ export default function HomeScreen() {
         resizeMode="cover"
       />
       <View style={styles.cardContent}>
-        <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
-        <Text style={styles.cardPrice}>
+        <Text style={[styles.cardTitle, { color: theme.text }]} numberOfLines={2}>{item.title}</Text>
+        <Text style={[styles.cardPrice, { color: theme.primary }]}>
           {item.price_cents === 0 ? t('listing.free') : `$${(item.price_cents / 100).toFixed(2)}`}
         </Text>
         <View style={styles.cardMeta}>
-          {item.categories && <Text style={styles.cardMetaText}>{String(item.categories.slug)}</Text>}
-          {item.areas && <Text style={styles.cardMetaText}>{String(item.areas.slug)}</Text>}
+          {item.categories && <Text style={[styles.cardMetaText, { color: theme.textSecondary, backgroundColor: theme.background }]}>{String(item.categories.slug)}</Text>}
+          {item.areas && <Text style={[styles.cardMetaText, { color: theme.textSecondary, backgroundColor: theme.background }]}>{String(item.areas.slug)}</Text>}
         </View>
       </View>
     </Pressable>
@@ -202,7 +204,7 @@ export default function HomeScreen() {
     <Screen title={t('home.title')}>
       <ThemedView style={styles.container}>
         {/* Search Bar */}
-        <ThemedView style={styles.searchBar}>
+        <ThemedView style={[styles.searchBar, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
           <ThemedTextInput
             placeholder={t('home.searchPlaceholder')}
             value={filters.query}
@@ -259,7 +261,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     padding: 16,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
   },
   searchInput: {
@@ -268,41 +269,8 @@ const styles = StyleSheet.create({
   searchBtn: {
     width: 48,
   },
-  filtersScroll: {
-    padding: 16,
-    gap: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-  },
-  filterGroup: {
-    gap: 4,
-  },
-  filterLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#666',
-  },
-  filterSelect: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: '#f5f5f5',
-    color: '#000',
-  },
-  priceInput: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: '#f5f5f5',
-    color: '#000',
-  },
   card: {
     width: '48%',
-    backgroundColor: '#fff',
     borderRadius: 12,
     overflow: 'hidden',
     marginBottom: 8,
@@ -328,7 +296,6 @@ const styles = StyleSheet.create({
   cardPrice: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#007AFF',
   },
   cardMeta: {
     flexDirection: 'row',
@@ -338,8 +305,6 @@ const styles = StyleSheet.create({
   },
   cardMetaText: {
     fontSize: 10,
-    color: '#666',
-    backgroundColor: '#f0f0f0',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,

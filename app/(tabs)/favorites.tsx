@@ -6,7 +6,8 @@ import { Screen } from '@/components/screen';
 import { ThemedView } from '@/components/themed-view';
 import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
+import { Colors, Spacing, Radius } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
 import { SignInRequired } from '@/components/sign-in-required';
@@ -16,6 +17,7 @@ export default function FavoritesScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [favorites, setFavorites] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -70,15 +72,15 @@ export default function FavoritesScreen() {
 
   const renderItem = ({ item }: { item: any }) => (
     <Pressable
-      style={styles.card}
+      style={[styles.card, { backgroundColor: theme.backgroundElement }]}
       onPress={() => router.push(`/listing/${item.id}` as any)}
       accessibilityRole="button"
       accessibilityLabel={item.title}
     >
       <Image source={{ uri: item.image || 'https://via.placeholder.com/150' }} style={styles.img} />
       <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
-        <Text style={styles.price}>${(item.price_cents / 100).toFixed(2)}</Text>
+        <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>{item.title}</Text>
+        <Text style={[styles.price, { color: theme.primary }]}>${(item.price_cents / 100).toFixed(2)}</Text>
       </View>
     </Pressable>
   );
@@ -106,9 +108,9 @@ export default function FavoritesScreen() {
 
 const styles = StyleSheet.create({
   list: { padding: Spacing.four, gap: Spacing.two },
-  card: { flexDirection: 'row', borderRadius: Radius.md, overflow: 'hidden', backgroundColor: '#fff' },
+  card: { flexDirection: 'row', borderRadius: Radius.md, overflow: 'hidden' },
   img: { width: 100, height: 100 },
   content: { flex: 1, padding: Spacing.two },
   title: { fontWeight: '600', marginBottom: 4 },
-  price: { color: '#007AFF', fontWeight: '600' },
+  price: { fontWeight: '600' },
 });

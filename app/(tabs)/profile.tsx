@@ -8,7 +8,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
 import { LoadingState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
+import { Spacing, Radius, Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { getSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
@@ -18,6 +19,7 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const { user, signOut, refreshSession } = useAuth();
   const supabase = getSupabase();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [loading, setLoading] = useState(false);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [avatarLoading, setAvatarLoading] = useState(false);
@@ -53,21 +55,21 @@ export default function ProfileScreen() {
       <ThemedView style={styles.container}>
         {/* Avatar section */}
         <ThemedView style={styles.avatarSection}>
-          <ThemedView style={styles.avatarWrapper}>
-            {user?.user_metadata?.avatar_url ? (
-              <ThemedView style={styles.avatar}>
-                <ThemedText style={{ fontSize: 48, color: '#fff' }}>
-                  {user.user_metadata.avatar_url.startsWith('http') ? '🖼️' : user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
-                </ThemedText>
-              </ThemedView>
-            ) : (
-              <ThemedView style={[styles.avatar, styles.avatarPlaceholder]}>
-                <ThemedText style={{ fontSize: 48, fontWeight: '600' }}>
-                  {user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
-                </ThemedText>
-              </ThemedView>
-            )}
-          </ThemedView>
+            <ThemedView style={[styles.avatarWrapper, { borderColor: theme.background }]}>
+              {user?.user_metadata?.avatar_url ? (
+                <ThemedView style={[styles.avatar, { backgroundColor: theme.primary }]}>
+                  <ThemedText style={{ fontSize: 48, color: theme.primaryContrast }}>
+                    {user.user_metadata.avatar_url.startsWith('http') ? '🖼️' : user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
+                  </ThemedText>
+                </ThemedView>
+              ) : (
+                <ThemedView style={[styles.avatar, styles.avatarPlaceholder, { backgroundColor: theme.backgroundElement }]}>
+                  <ThemedText style={{ fontSize: 48, fontWeight: '600', color: theme.text }}>
+                    {user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
+                  </ThemedText>
+                </ThemedView>
+              )}
+            </ThemedView>
         </ThemedView>
 
         {/* Name and email */}
@@ -128,7 +130,6 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     borderWidth: 3,
-    borderColor: '#fff',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -139,13 +140,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 50,
-    backgroundColor: '#007AFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarPlaceholder: {
-    backgroundColor: '#E0E0E0',
-  },
+  avatarPlaceholder: {},
   infoSection: {
     alignItems: 'center',
     gap: Spacing.half,

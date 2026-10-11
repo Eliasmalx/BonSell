@@ -12,7 +12,8 @@ import { ThemedButton } from '@/components/themed-button';
 import { ThemedSelect } from '@/components/themed-select';
 import { AreaPicker } from '@/components/area-picker';
 import { LoadingState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
+import { Colors, Spacing, Radius } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
@@ -48,6 +49,7 @@ export default function PublishScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
 
   const [images, setImages] = useState<string[]>([]);
   const [title, setTitle] = useState('');
@@ -293,7 +295,7 @@ export default function PublishScreen() {
           )}
         </ThemedView>
 
-        {error && <ThemedText style={styles.error}>{error}</ThemedText>}
+        {error && <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
 
         <ThemedButton
           title={loading ? t('common.loading') : t('publish.publish')}
@@ -363,6 +365,5 @@ const styles = StyleSheet.create({
   },
   error: {
     textAlign: 'center',
-    color: 'red',
   },
 });
