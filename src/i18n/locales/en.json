@@ -10,7 +10,9 @@
     "delete": "Delete",
     "success": "Success",
     "info": "Info",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "close": "Close",
+    "submit": "Submit"
   },
   "tabs": {
     "home": "Home",
@@ -158,7 +160,9 @@
       "description": "Your messages with buyers and sellers will appear here."
     },
     "typeMessage": "Type a message...",
-    "send": "Send"
+    "send": "Send",
+    "rateUser": "Rate user",
+    "alreadyRated": "You already rated this user"
   },
   "report": {
     "reason": "Reason",
@@ -170,5 +174,18 @@
       "title": "No listings yet",
       "description": "Create your first listing to get started"
     }
+  },
+  "ratings": {
+    "title": "Rate this user",
+    "yourRating": "Your rating",
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "Share your experience...",
+    "submit": "Submit rating",
+    "thankYou": "Thank you for your rating",
+    "average": "{avg} out of 5",
+    "count": "({count} reviews)",
+    "noReviews": "No reviews yet",
+    "rateUser": "Rate user",
+    "alreadyRated": "You already rated this user"
   }
 }

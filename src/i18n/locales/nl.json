@@ -10,7 +10,9 @@
     "delete": "Verwijderen",
     "success": "Succes",
     "info": "Info",
-    "unknown": "Onbekend"
+    "unknown": "Onbekend",
+    "close": "Sluiten",
+    "submit": "Versturen"
   },
   "tabs": {
     "home": "Start",
@@ -90,7 +92,9 @@
       "description": "Je berichten met kopers en verkopers verschijnen hier."
     },
     "typeMessage": "Typ een bericht...",
-    "send": "Verstuur"
+    "send": "Verstuur",
+    "rateUser": "Beoordeel gebruiker",
+    "alreadyRated": "Je hebt deze gebruiker al beoordeeld"
   },
   "listing": {
     "favorite": "Toevoegen aan favorieten",
@@ -132,5 +136,18 @@
       "title": "Nog geen advertenties",
       "description": "Maak je eerste advertentie aan"
     }
+  },
+  "ratings": {
+    "title": "Beoordeel deze gebruiker",
+    "yourRating": "Jouw beoordeling",
+    "comment": "Opmerking (optioneel)",
+    "commentPlaceholder": "Deel je ervaring...",
+    "submit": "Beoordeling versturen",
+    "thankYou": "Bedankt voor je beoordeling",
+    "average": "{avg} uit 5",
+    "count": "({count} beoordelingen)",
+    "noReviews": "Nog geen beoordelingen",
+    "rateUser": "Beoordeel gebruiker",
+    "alreadyRated": "Je hebt deze gebruiker al beoordeeld"
   }
 }
