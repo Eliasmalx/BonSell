@@ -96,9 +96,16 @@ export default function ListingDetailScreen() {
     return null;
   }
 
+  const promptSignIn = (message: string) => {
+    Alert.alert(t('auth.required'), message, [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('auth.signInAction'), onPress: () => router.push('/(auth)/signin' as any) },
+    ]);
+  };
+
   const handleToggleFavorite = async () => {
     if (!user) {
-      router.push('/(auth)/signin');
+      promptSignIn(t('auth.signInToFavorite'));
       return;
     }
     setFavLoading(true);
@@ -119,6 +126,10 @@ export default function ListingDetailScreen() {
 
   const handleContact = async () => {
     if (!listing) return;
+    if (!user) {
+      promptSignIn(t('auth.signInToContact'));
+      return;
+    }
     const { data, error } = await supabase.rpc('get_seller_contact', { p_listing: id });
     if (error || !data?.phone_e164) {
       Alert.alert(t('common.info'), t('listing.noContact'));
@@ -129,6 +140,10 @@ export default function ListingDetailScreen() {
   };
 
   const handleReport = () => {
+    if (!user) {
+      promptSignIn(t('auth.signInToReport'));
+      return;
+    }
     router.push(`/report/${id}` as any);
   };
 

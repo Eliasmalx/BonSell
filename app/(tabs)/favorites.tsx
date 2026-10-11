@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/states';
 import { Spacing, Radius } from '@/constants/theme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
+import { SignInRequired } from '@/components/sign-in-required';
 import { router } from 'expo-router';
 
 export default function FavoritesScreen() {
@@ -61,7 +62,9 @@ export default function FavoritesScreen() {
     fetchFavs();
   }, [fetchFavs, supabase, user]);
 
-  if (!supabase || !user) return null;
+  if (!supabase || !user) {
+    return <SignInRequired title={t('favorites.title')} description={t('auth.signInToSeeFavorites')} />;
+  }
 
   const onRefresh = () => fetchFavs(true);
 

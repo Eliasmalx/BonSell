@@ -97,7 +97,13 @@
       "confirm": "Weet je zeker dat je wilt uitloggen?"
     },
     "required": "Inloggen vereist",
-    "loginRequired": "Log in om verder te gaan"
+    "loginRequired": "Log in om verder te gaan",
+    "signInAction": "Inloggen",
+    "signInToSeeFavorites": "Log in om je favorieten te zien.",
+    "signInToSeeChat": "Log in om je chats te zien.",
+    "signInToContact": "Log in om de verkoper te contacteren.",
+    "signInToReport": "Log in om deze advertentie te rapporteren.",
+    "signInToFavorite": "Log in om deze advertentie op te slaan."
   },
   "profile": {
     "title": "Profiel",

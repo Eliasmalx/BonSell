@@ -97,7 +97,13 @@
       "confirm": "Are you sure you want to sign out?"
     },
     "required": "Sign in required",
-    "loginRequired": "Please sign in to continue"
+    "loginRequired": "Please sign in to continue",
+    "signInAction": "Sign in",
+    "signInToSeeFavorites": "Sign in to see your favorites.",
+    "signInToSeeChat": "Sign in to see your chats.",
+    "signInToContact": "Sign in to contact the seller.",
+    "signInToReport": "Sign in to report this listing.",
+    "signInToFavorite": "Sign in to save this listing."
   },
   "profile": {
     "title": "Profile",

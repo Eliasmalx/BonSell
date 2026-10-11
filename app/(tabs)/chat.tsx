@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/states';
 import { Spacing, Radius } from '@/constants/theme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
+import { SignInRequired } from '@/components/sign-in-required';
 
 export default function ChatScreen() {
   const supabase = useSupabase();
@@ -38,7 +39,9 @@ export default function ChatScreen() {
     fetch();
   }, [fetch, supabase, user]);
 
-  if (!supabase || !user) return null;
+  if (!supabase || !user) {
+    return <SignInRequired title={t('chat.title')} description={t('auth.signInToSeeChat')} />;
+  }
 
   const onRefresh = () => fetch(true);
 

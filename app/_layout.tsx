@@ -11,6 +11,18 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
 
+/**
+ * Routes a signed-out visitor may open without an account: the home feed, the
+ * listing detail, and the tabs that render their own "sign in" prompt.
+ */
+function isPublicRoute(segments: readonly string[]): boolean {
+  if (segments[0] !== '(tabs)') return false;
+  const tab = segments[1];
+  return (
+    tab === undefined || tab === 'listing' || tab === 'favorites' || tab === 'chat'
+  );
+}
+
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { loading, user, onboardingCompleted, recoveryMode } = useAuth();
   const router = useRouter();
@@ -20,21 +32,21 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     if (loading) return;
     const inAuth = segments[0] === '(auth)';
     const authSegment = segments[1] as string | undefined;
-    const inOnboarding = inAuth && authSegment === 'onboarding';
-    const inResetPassword = inAuth && authSegment === 'reset-password';
     const isAuthenticated = !!user;
 
     // Password recovery takes priority: the user holds a temporary session and
     // must set a new password before entering the app.
     if (recoveryMode) {
-      if (!inResetPassword) {
+      if (!(inAuth && authSegment === 'reset-password')) {
         router.replace('/(auth)/reset-password' as any);
       }
       return;
     }
 
     if (!isAuthenticated) {
-      if (!inAuth || inOnboarding || inResetPassword) {
+      // Anyone can browse the public routes without an account.
+      if (isPublicRoute(segments)) return;
+      if (!inAuth || authSegment === 'onboarding') {
         router.replace('/(auth)/signin' as any);
       }
       return;
@@ -42,7 +54,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
     // Force onboarding on the first sign in.
     if (!onboardingCompleted) {
-      if (!inOnboarding) {
+      if (!(inAuth && authSegment === 'onboarding')) {
         router.replace('/(auth)/onboarding' as any);
       }
       return;

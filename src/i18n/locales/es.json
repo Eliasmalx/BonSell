@@ -95,7 +95,13 @@
       "confirm": "¿Seguro que quieres cerrar sesión?"
     },
     "required": "Inicio de sesión requerido",
-    "loginRequired": "Por favor inicia sesión para continuar"
+    "loginRequired": "Por favor inicia sesión para continuar",
+    "signInAction": "Iniciar sesión",
+    "signInToSeeFavorites": "Inicia sesión para ver tus favoritos.",
+    "signInToSeeChat": "Inicia sesión para ver tus chats.",
+    "signInToContact": "Inicia sesión para contactar al vendedor.",
+    "signInToReport": "Inicia sesión para reportar este anuncio.",
+    "signInToFavorite": "Inicia sesión para guardar este anuncio."
   },
   "profile": {
     "title": "Perfil",
