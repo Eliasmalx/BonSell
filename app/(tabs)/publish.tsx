@@ -72,10 +72,6 @@ export default function PublishScreen() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!supabase) {
-    return null;
-  }
-
   const pickImages = useCallback(async () => {
     if (images.length >= MAX_IMAGES) {
       Alert.alert(t('publish.maxImagesTitle'), t('publish.maxImagesMessage', { max: MAX_IMAGES }));
@@ -115,9 +111,9 @@ export default function PublishScreen() {
     }
   }, [images.length, t]);
 
-  const removeImage = (index: number) => {
+  const removeImage = useCallback((index: number) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
-  };
+  }, []);
 
   const handleSubmit = useCallback(async () => {
     if (!title.trim()) {
@@ -204,6 +200,10 @@ export default function PublishScreen() {
       setLoading(false);
     }
   }, [title, description, priceCents, categoryId, areaId, condition, isNegotiable, images, user, supabase, t]);
+
+  if (!supabase) {
+    return null;
+  }
 
   return (
     <Screen title={t('publish.title')}>
