@@ -94,6 +94,13 @@ export default function SettingsScreen() {
           fullWidth
         />
 
+        <ThemedButton
+          title={t('profile.changePassword') || 'Cambiar contraseña'}
+          onPress={() => router.push('/profile/change-password' as any)}
+          variant="outline"
+          fullWidth
+        />
+
         <ThemedView style={styles.divider} />
 
         <ThemedButton

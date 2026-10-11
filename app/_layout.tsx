@@ -12,19 +12,30 @@ import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
 
 function AuthGate({ children }: { children: React.ReactNode }) {
-  const { loading, user, onboardingCompleted } = useAuth();
+  const { loading, user, onboardingCompleted, recoveryMode } = useAuth();
   const router = useRouter();
   const segments = useSegments();
 
   useEffect(() => {
     if (loading) return;
     const inAuth = segments[0] === '(auth)';
-    const inOnboarding = inAuth && segments[1] === 'onboarding';
+    const authSegment = segments[1] as string | undefined;
+    const inOnboarding = inAuth && authSegment === 'onboarding';
+    const inResetPassword = inAuth && authSegment === 'reset-password';
     const isAuthenticated = !!user;
 
+    // Password recovery takes priority: the user holds a temporary session and
+    // must set a new password before entering the app.
+    if (recoveryMode) {
+      if (!inResetPassword) {
+        router.replace('/(auth)/reset-password' as any);
+      }
+      return;
+    }
+
     if (!isAuthenticated) {
-      if (!inAuth || inOnboarding) {
-        router.replace('/(auth)/signin');
+      if (!inAuth || inOnboarding || inResetPassword) {
+        router.replace('/(auth)/signin' as any);
       }
       return;
     }
@@ -32,15 +43,15 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     // Force onboarding on the first sign in.
     if (!onboardingCompleted) {
       if (!inOnboarding) {
-        router.replace('/(auth)/onboarding');
+        router.replace('/(auth)/onboarding' as any);
       }
       return;
     }
 
     if (inAuth) {
-      router.replace('/(tabs)');
+      router.replace('/(tabs)' as any);
     }
-  }, [loading, user, onboardingCompleted, segments, router]);
+  }, [loading, user, onboardingCompleted, recoveryMode, segments, router]);
 
   if (loading) {
     return null;
@@ -54,6 +65,8 @@ function RootNavigation() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)/signin" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)/forgot-password" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)/reset-password" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)/callback" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)/onboarding" options={{ headerShown: false }} />
     </Stack>

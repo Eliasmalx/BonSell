@@ -21,12 +21,53 @@
   },
   "auth": {
     "signin": {
-      "title": "Iniciar sesión",
-      "subtitle": "Ingresa tu email para recibir un enlace mágico",
+      "tab": "Iniciar sesión",
+      "tabSignUp": "Crear cuenta",
       "emailLabel": "Email",
       "emailPlaceholder": "tu@ejemplo.com",
-      "sendLink": "Enviar enlace mágico",
+      "passwordLabel": "Contraseña",
+      "passwordPlaceholder": "Tu contraseña",
+      "confirmPasswordLabel": "Confirmar contraseña",
+      "submitSignIn": "Iniciar sesión",
+      "submitSignUp": "Crear cuenta",
+      "forgotPassword": "¿Olvidaste tu contraseña?",
+      "errorSignIn": "No se pudo iniciar sesión. Revisa tu email y contraseña.",
+      "errorSignUp": "No se pudo crear la cuenta. Inténtalo de nuevo."
+    },
+    "validation": {
+      "emailRequired": "Ingresa tu email.",
+      "emailInvalid": "Ingresa un email válido.",
+      "passwordRequired": "Ingresa tu contraseña.",
+      "passwordShort": "La contraseña debe tener al menos 6 caracteres.",
+      "passwordMismatch": "Las contraseñas no coinciden."
+    },
+    "forgot": {
+      "title": "Recuperar contraseña",
+      "subtitle": "Ingresa tu email y te enviaremos un enlace para crear una nueva contraseña.",
+      "emailLabel": "Email",
+      "send": "Enviar enlace",
+      "sentTitle": "Revisa tu email",
+      "sentBody": "Enviamos un enlace a {{email}}. Ábrelo para crear una nueva contraseña.",
+      "backToSignIn": "Volver a iniciar sesión",
       "error": "No se pudo enviar el enlace. Inténtalo de nuevo."
+    },
+    "reset": {
+      "title": "Nueva contraseña",
+      "subtitle": "Elige una nueva contraseña para tu cuenta.",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar contraseña",
+      "submit": "Guardar contraseña",
+      "cancel": "Cancelar y cerrar sesión",
+      "error": "No se pudo actualizar la contraseña. Inténtalo de nuevo."
+    },
+    "changePassword": {
+      "title": "Cambiar contraseña",
+      "subtitle": "Establece una nueva contraseña para tu cuenta.",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar contraseña",
+      "submit": "Actualizar contraseña",
+      "success": "Contraseña actualizada.",
+      "error": "No se pudo actualizar la contraseña. Inténtalo de nuevo."
     },
     "callback": {
       "title": "Iniciando sesión...",
@@ -63,7 +104,8 @@
     "myListings": "Mis anuncios",
     "favorites": "Favoritos",
     "savedSearches": "Búsquedas guardadas",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "changePassword": "Cambiar contraseña"
   },
   "home": {
     "title": "BonSell",

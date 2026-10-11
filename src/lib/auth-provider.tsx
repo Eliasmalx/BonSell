@@ -9,7 +9,18 @@ interface AuthContextType {
   loading: boolean;
   /** True when the signed-in user finished the onboarding flow. */
   onboardingCompleted: boolean;
-  signIn: (email: string) => Promise<{ error: Error | null }>;
+  /**
+   * True while the user opened a password-recovery link and must set a new
+   * password before entering the app.
+   */
+  recoveryMode: boolean;
+  signInWithPassword: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
+  /** Sends a password-recovery link; the callback emits PASSWORD_RECOVERY. */
+  resetPassword: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (password: string) => Promise<{ error: Error | null }>;
+  /** Leaves recovery mode once the new password is saved. */
+  endRecovery: () => void;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
   /** Marks the current user as onboarded without refetching. */
@@ -22,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
   // Onboarding status is keyed by user id so a stale value from a previous
   // session never leaks into the next one.
   const [onboardingState, setOnboardingState] = useState<{
@@ -45,10 +57,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Auth state changes.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       setAuthReady(true);
+      // Supabase emits this after the recovery link is exchanged for a session.
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+      if (event === 'SIGNED_OUT') setRecoveryMode(false);
     });
 
     return () => subscription.unsubscribe();
@@ -74,18 +89,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [supabase, userId]);
 
-  const signIn = async (email: string) => {
+  const signInWithPassword = async (email: string, password: string) => {
     const supabase = getSupabase();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        // Must match an allowed redirect URL in the Supabase project and the
-        // `scheme` declared in app.json.
-        emailRedirectTo: Linking.createURL('/callback'),
-      },
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return { error };
+  };
+
+  const signUp = async (email: string, password: string) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.auth.signUp({ email, password });
+    return { error };
+  };
+
+  const resetPassword = async (email: string) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      // Must match an allowed redirect URL in the Supabase project and the
+      // `scheme` declared in app.json. The callback exchanges the code and
+      // emits PASSWORD_RECOVERY.
+      redirectTo: Linking.createURL('/callback'),
     });
     return { error };
   };
+
+  const updatePassword = async (password: string) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.auth.updateUser({ password });
+    return { error };
+  };
+
+  const endRecovery = useCallback(() => setRecoveryMode(false), []);
 
   const signOut = async () => {
     const supabase = getSupabase();
@@ -115,7 +148,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         loading,
         onboardingCompleted: onboardingResolved && onboardingState!.completed,
-        signIn,
+        recoveryMode,
+        signInWithPassword,
+        signUp,
+        resetPassword,
+        updatePassword,
+        endRecovery,
         signOut,
         refreshSession,
         completeOnboarding,

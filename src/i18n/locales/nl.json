@@ -23,12 +23,53 @@
   },
   "auth": {
     "signin": {
-      "title": "Inloggen",
-      "subtitle": "Voer je e-mail in om een magic link te ontvangen",
+      "tab": "Inloggen",
+      "tabSignUp": "Account aanmaken",
       "emailLabel": "E-mail",
       "emailPlaceholder": "je@voorbeeld.com",
-      "sendLink": "Verzend magic link",
-      "error": "Kon geen link verzenden. Probeer opnieuw."
+      "passwordLabel": "Wachtwoord",
+      "passwordPlaceholder": "Je wachtwoord",
+      "confirmPasswordLabel": "Wachtwoord bevestigen",
+      "submitSignIn": "Inloggen",
+      "submitSignUp": "Account aanmaken",
+      "forgotPassword": "Wachtwoord vergeten?",
+      "errorSignIn": "Inloggen mislukt. Controleer je e-mail en wachtwoord.",
+      "errorSignUp": "Account aanmaken mislukt. Probeer het opnieuw."
+    },
+    "validation": {
+      "emailRequired": "Voer je e-mailadres in.",
+      "emailInvalid": "Voer een geldig e-mailadres in.",
+      "passwordRequired": "Voer je wachtwoord in.",
+      "passwordShort": "Het wachtwoord moet minstens 6 tekens bevatten.",
+      "passwordMismatch": "De wachtwoorden komen niet overeen."
+    },
+    "forgot": {
+      "title": "Wachtwoord herstellen",
+      "subtitle": "Voer je e-mailadres in en we sturen je een link om een nieuw wachtwoord in te stellen.",
+      "emailLabel": "E-mail",
+      "send": "Herstellink versturen",
+      "sentTitle": "Controleer je e-mail",
+      "sentBody": "We hebben een link gestuurd naar {{email}}. Open hem om een nieuw wachtwoord in te stellen.",
+      "backToSignIn": "Terug naar inloggen",
+      "error": "De link kon niet worden verzonden. Probeer het opnieuw."
+    },
+    "reset": {
+      "title": "Nieuw wachtwoord",
+      "subtitle": "Kies een nieuw wachtwoord voor je account.",
+      "newPassword": "Nieuw wachtwoord",
+      "confirmPassword": "Wachtwoord bevestigen",
+      "submit": "Wachtwoord opslaan",
+      "cancel": "Annuleren en uitloggen",
+      "error": "Het wachtwoord kon niet worden bijgewerkt. Probeer het opnieuw."
+    },
+    "changePassword": {
+      "title": "Wachtwoord wijzigen",
+      "subtitle": "Stel een nieuw wachtwoord in voor je account.",
+      "newPassword": "Nieuw wachtwoord",
+      "confirmPassword": "Wachtwoord bevestigen",
+      "submit": "Wachtwoord bijwerken",
+      "success": "Wachtwoord bijgewerkt.",
+      "error": "Het wachtwoord kon niet worden bijgewerkt. Probeer het opnieuw."
     },
     "callback": {
       "title": "Aan het inloggen...",
@@ -65,7 +106,8 @@
     "myListings": "Mijn advertenties",
     "favorites": "Favorieten",
     "savedSearches": "Opgeslagen zoekopdrachten",
-    "logout": "Uitloggen"
+    "logout": "Uitloggen",
+    "changePassword": "Wachtwoord wijzigen"
   },
   "home": {
     "title": "BonSell",

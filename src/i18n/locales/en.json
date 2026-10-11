@@ -23,12 +23,53 @@
   },
   "auth": {
     "signin": {
-      "title": "Sign in",
-      "subtitle": "Enter your email to receive a magic link",
+      "tab": "Sign in",
+      "tabSignUp": "Create account",
       "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
-      "sendLink": "Send magic link",
-      "error": "Could not send link. Please try again."
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Your password",
+      "confirmPasswordLabel": "Confirm password",
+      "submitSignIn": "Sign in",
+      "submitSignUp": "Create account",
+      "forgotPassword": "Forgot your password?",
+      "errorSignIn": "Could not sign in. Check your email and password.",
+      "errorSignUp": "Could not create the account. Please try again."
+    },
+    "validation": {
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordShort": "Password must be at least 6 characters.",
+      "passwordMismatch": "Passwords do not match."
+    },
+    "forgot": {
+      "title": "Reset password",
+      "subtitle": "Enter your email and we will send you a link to set a new password.",
+      "emailLabel": "Email",
+      "send": "Send reset link",
+      "sentTitle": "Check your email",
+      "sentBody": "We sent a reset link to {{email}}. Open it to set a new password.",
+      "backToSignIn": "Back to sign in",
+      "error": "Could not send the link. Please try again."
+    },
+    "reset": {
+      "title": "New password",
+      "subtitle": "Choose a new password for your account.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Save password",
+      "cancel": "Cancel and sign out",
+      "error": "Could not update the password. Please try again."
+    },
+    "changePassword": {
+      "title": "Change password",
+      "subtitle": "Set a new password for your account.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Update password",
+      "success": "Password updated.",
+      "error": "Could not update the password. Please try again."
     },
     "callback": {
       "title": "Signing in...",
@@ -66,6 +107,7 @@
     "favorites": "Favorites",
     "savedSearches": "Saved searches",
     "logout": "Sign out",
+    "changePassword": "Change password",
     "avatar": "Profile photo",
     "changeAvatar": "Change photo",
     "removeAvatar": "Remove photo",
