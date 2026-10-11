@@ -30,6 +30,6 @@ Product scope and categories: see `docs/product-spec.md`.
 - Prefer small, reviewable commits. Run lint, typecheck and tests before declaring work done.
 
 ## Skills and agents
-- Skills in `.opencode/skills/`: expo-react-native, supabase-rls-migrations, i18n-multilingual, listing-safety.
+- Skills in `.opencode/skills/`: expo-react-native, supabase-rls-migrations, i18n-multilingual, listing-safety, frontend-design.
 - Subagents: `@reviewer` (read-only code review), `@db-architect` (schema and RLS design).
 - Commands: `/new-feature`, `/review`, `/add-migration`.
