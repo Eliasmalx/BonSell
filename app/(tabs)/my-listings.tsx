@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, FlatList, Alert } from 'react-native';
+import { StyleSheet, FlatList, Alert, View, Text, Image, Pressable } from 'react-native';
 import { useEffect, useState } from 'react';
 
 import { Screen } from '@/components/screen';
@@ -10,158 +10,126 @@ import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
 import { Spacing, Radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'react-native';
-
-interface Listing {
-  id: string;
-  title: string;
-  price_cents: number;
-  status: string;
-  created_at: string;
-  images: string[];
-}
 
 export default function MyListingsScreen() {
+  const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
-  const supabase = getSupabase();
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchListings = async () => {
-    if (!user) return;
-    setLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from('listings')
-        .select(`
-          id,
-          title,
-          price_cents,
-          status,
-          created_at,
-          listing_images (storage_path)
-        `)
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      const listingsWithImages = await Promise.all(
-        (data || []).map(async (listing) => {
-          const imageUrls = await Promise.all(
-            (listing.listing_images || []).map(async (img) => {
-              const { data } = supabase.storage
-                .from('listing-images')
-                .getPublicUrl(img.storage_path);
-              return data.publicUrl;
-            })
-          );
-          return { ...listing, images: imageUrls };
-        })
-      );
-
-      setListings(listingsWithImages);
-    } catch (err) {
-      console.error('Fetch my listings error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    setTimeout(() => {
-      fetchListings();
-    }, 0);
-  }, [fetchListings]);
+    const fetchListings = async () => {
+      if (!supabase || !user) return;
+      setLoading(true);
+      try {
+        const { data, error } = await supabase
+          .from('listings')
+          .select(`
+            id,
+            title,
+            price_cents,
+            status,
+            created_at,
+            listing_images (storage_path)
+          `)
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        const listingsWithImages = await Promise.all(
+          (data || []).map(async (listing) => {
+            const imageUrls = await Promise.all(
+              (listing.listing_images || []).map(async (img) => {
+                const { data } = supabase.storage
+                  .from('listing-images')
+                  .getPublicUrl(img.storage_path);
+                return data.publicUrl;
+              })
+            );
+            return { ...listing, images: imageUrls };
+          })
+        );
+
+        setListings(listingsWithImages);
+      } catch (err) {
+        console.error('Fetch my listings error:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchListings();
+  }, [supabase, user]);
+
+  if (!supabase || !user) {
+    return null;
+  }
 
   const formatPrice = (cents: number) => {
-    if (cents === 0) return 'Gratis';
+    if (cents === 0) return t('listing.free');
     return `$${(cents / 100).toFixed(2)}`;
   };
 
-  const handleEdit = (listing: any) => {
-    router.push(`/profile/edit/${listing.id}` as any);
-  };
-
-  const handleDelete = (listing: any) => {
-    Alert.alert(
-      'Eliminar anuncio',
-      '¿Estás seguro de que quieres eliminar este anuncio?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Eliminar', style: 'destructive', onPress: async () => {
-          const { error } = await supabase.from('listings').delete().eq('id', listing.id);
-          if (!error) fetchListings();
-        }},
-      ]
-    );
-  };
-
   const renderItem = ({ item }: { item: any }) => (
-    <ThemedView key={item.id} style={styles.item}>
+    <Pressable key={item.id} style={styles.item} onPress={() => router.push(`/listing/${item.id}` as any)}>
       <Image
         source={{ uri: item.images[0] || 'https://via.placeholder.com/100' }}
         style={styles.itemImage}
         resizeMode="cover"
       />
-      <ThemedView style={styles.itemInfo}>
-        <ThemedText variant="subtitle" style={styles.itemTitle}>{item.title}</ThemedText>
-        <ThemedText variant="muted" style={styles.itemPrice}>
-          {item.price_cents === 0 ? 'Gratis' : `$${(item.price_cents / 100).toFixed(2)}`}
-        </ThemedText>
-        <ThemedText variant="muted" style={styles.itemStatus}>
-          {item.status}
-        </ThemedText>
-        <ThemedText variant="muted" style={styles.itemDate}>
-          {new Date(item.created_at).toLocaleDateString()}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.itemActions}>
+      <View style={styles.itemInfo}>
+        <Text style={styles.itemTitle}>{item.title}</Text>
+        <Text style={styles.itemPrice}>{formatPrice(item.price_cents)}</Text>
+        <Text style={styles.itemStatus}>{item.status}</Text>
+        <Text style={styles.itemDate}>{new Date(item.created_at).toLocaleDateString()}</Text>
+      </View>
+      <View style={styles.itemActions}>
         <ThemedButton
-          title="Editar"
+          title={t('listing.edit')}
           onPress={() => router.push(`/profile/edit/${item.id}` as any)}
           variant="outline"
           style={styles.actionBtn}
         />
         <ThemedButton
-          title="Eliminar"
+          title={t('listing.delete')}
           onPress={() => Alert.alert(
-            'Eliminar',
-            '¿Eliminar este anuncio?',
+            t('listing.deleteConfirm'),
+            '',
             [
-              { text: 'Cancelar', style: 'cancel' },
-              { text: 'Eliminar', style: 'destructive', onPress: async () => {
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('common.delete'), style: 'destructive', onPress: async () => {
                 await supabase.from('listings').delete().eq('id', item.id);
-                fetchListings();
+                setListings((prev) => prev.filter((l) => l.id !== item.id));
               }},
             ]
           )}
           variant="secondary"
           style={styles.actionBtn}
         />
-      </ThemedView>
-    </ThemedView>
+      </View>
+    </Pressable>
   );
 
   if (loading) {
     return (
-      <Screen title="Mis anuncios">
-        <LoadingState message="Cargando..." />
+      <Screen title={t('profile.myListings')}>
+        <LoadingState message={t('common.loading')} />
       </Screen>
     );
   }
 
   return (
-    <Screen title="Mis anuncios">
+    <Screen title={t('profile.myListings')}>
       <ThemedView style={styles.container}>
         {listings.length === 0 ? (
           <EmptyState
-            title="No tienes anuncios"
-            description="Publica tu primer anuncio para empezar"
+            title={t('myListings.empty.title') || 'No listings yet'}
+            description={t('myListings.empty.description') || 'Create your first listing to get started'}
           />
         ) : (
           <FlatList
@@ -169,12 +137,6 @@ export default function MyListingsScreen() {
             renderItem={renderItem}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.list}
-            ListEmptyComponent={
-              <EmptyState
-                title="No tienes anuncios"
-                description="Publica tu primer anuncio para empezar"
-              />
-            }
           />
         )}
       </ThemedView>

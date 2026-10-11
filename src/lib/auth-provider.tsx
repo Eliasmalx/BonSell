@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase, getSupabase } from '@/lib/supabase';
 import { User, Session } from '@supabase/supabase-js';
 
 interface AuthContextType {
@@ -18,9 +18,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const supabase = getSupabase();
+  const supabase = useSupabase();
 
   useEffect(() => {
+    if (!supabase) return;
+
     // Initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
@@ -38,9 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [supabase]);
 
   const signIn = async (email: string) => {
+    const supabase = getSupabase();
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
@@ -51,10 +54,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    const supabase = getSupabase();
     await supabase.auth.signOut();
   };
 
   const refreshSession = async () => {
+    const supabase = getSupabase();
     const { data: { session } } = await supabase.auth.refreshSession();
     setSession(session);
     setUser(session?.user ?? null);

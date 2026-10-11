@@ -12,7 +12,7 @@ import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
 import { Spacing, Radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'react-native';
@@ -57,8 +57,8 @@ interface Listing {
 }
 
 export default function HomeScreen() {
+  const supabase = useSupabase();
   const { t } = useTranslation();
-  const supabase = getSupabase();
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -74,6 +74,7 @@ export default function HomeScreen() {
   });
 
   const fetchListings = useCallback(async (pageNum = 0, append = false) => {
+    if (!supabase) return;
     if (pageNum === 0) setLoading(true);
     else setLoadingMore(true);
 
@@ -141,13 +142,17 @@ export default function HomeScreen() {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [filters]);
+  }, [filters, supabase]);
 
   useEffect(() => {
-    setTimeout(() => {
+    if (supabase) {
       fetchListings(0, false);
-    }, 0);
-  }, [fetchListings]);
+    }
+  }, [fetchListings, supabase]);
+
+  if (!supabase) {
+    return null;
+  }
 
   const handleFilterChange = (newFilters: Partial<typeof filters>) => {
     setFilters((prev) => ({ ...prev, ...newFilters }));
@@ -272,25 +277,7 @@ export default function HomeScreen() {
           // @ts-ignore
           <FlashList
             data={listings}
-            renderItem={({ item }) => (
-              <Pressable style={styles.card} onPress={() => router.push(`/listing/${item.id}` as any)}>
-                <Image
-                  source={{ uri: item.images[0] || 'https://via.placeholder.com/200' }}
-                  style={styles.cardImage}
-                  resizeMode="cover"
-                />
-                <View style={styles.cardContent}>
-                  <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
-                  <Text style={styles.cardPrice}>
-                    {item.price_cents === 0 ? 'Gratis' : `$${(item.price_cents / 100).toFixed(2)}`}
-                  </Text>
-                  <View style={styles.cardMeta}>
-                    {item.categories && <Text style={styles.cardMetaText}>{item.categories.slug}</Text>}
-                    {item.areas && <Text style={styles.cardMetaText}>{item.areas.slug}</Text>}
-                  </View>
-                </View>
-              </Pressable>
-            )}
+            renderItem={renderItem}
             // @ts-ignore
             estimatedItemSize={280}
             numColumns={2}

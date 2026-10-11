@@ -1,8 +1,9 @@
 import '@/i18n';
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -10,28 +11,37 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
 
-const publicRoutes = ['/(auth)/signin', '/(auth)/callback', '/(auth)/onboarding'];
-
-function AuthStack() {
+function AuthGate({ children }: { children: React.ReactNode }) {
   const { loading, user } = useAuth();
+  const router = useRouter();
+  const segments = useSegments();
+
+  useEffect(() => {
+    if (loading) return;
+    const inAuth = segments[0] === '(auth)';
+    const isAuthenticated = !!user;
+
+    if (!isAuthenticated && !inAuth) {
+      router.replace('/(auth)/signin');
+    } else if (isAuthenticated && inAuth) {
+      router.replace('/(tabs)');
+    }
+  }, [loading, user, segments, router]);
 
   if (loading) {
     return null;
   }
 
+  return <>{children}</>;
+}
+
+function RootNavigation() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      {user ? (
-        <>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        </>
-      ) : (
-        <>
-          <Stack.Screen name="(auth)/signin" options={{ headerShown: false }} />
-          <Stack.Screen name="(auth)/callback" options={{ headerShown: false }} />
-          <Stack.Screen name="(auth)/onboarding" options={{ headerShown: false }} />
-        </>
-      )}
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)/signin" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)/callback" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)/onboarding" options={{ headerShown: false }} />
     </Stack>
   );
 }
@@ -45,7 +55,9 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
             <AuthProvider>
-              <AuthStack />
+              <AuthGate>
+                <RootNavigation />
+              </AuthGate>
             </AuthProvider>
             <StatusBar style="auto" />
           </ThemeProvider>

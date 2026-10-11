@@ -13,12 +13,12 @@ import { ThemedButton } from '@/components/themed-button';
 import { LoadingState } from '@/components/states';
 import { Spacing, Radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 const MAX_IMAGES = 8;
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const COMPRESSION_QUALITY = 0.7;
 const MAX_DIMENSION = 1600;
 
@@ -47,10 +47,18 @@ const areaOptions = [
   { id: 8, label: 'Belnem' },
 ];
 
+const conditionOptions = [
+  { value: 'new', label: 'New' },
+  { value: 'like_new', label: 'Like New' },
+  { value: 'good', label: 'Good' },
+  { value: 'fair', label: 'Fair' },
+  { value: 'poor', label: 'Poor' },
+];
+
 export default function PublishScreen() {
+  const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
-  const supabase = getSupabase();
 
   const [images, setImages] = useState<string[]>([]);
   const [title, setTitle] = useState('');
@@ -64,13 +72,9 @@ export default function PublishScreen() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const conditionOptions = [
-    { value: 'new', label: 'New' },
-    { value: 'like_new', label: 'Like New' },
-    { value: 'good', label: 'Good' },
-    { value: 'fair', label: 'Fair' },
-    { value: 'poor', label: 'Poor' },
-  ];
+  if (!supabase) {
+    return null;
+  }
 
   const pickImages = useCallback(async () => {
     if (images.length >= MAX_IMAGES) {
@@ -82,7 +86,7 @@ export default function PublishScreen() {
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
       selectionLimit: MAX_IMAGES - images.length,
-      quality: 1, // We'll compress ourselves
+      quality: 1,
     });
 
     if (!result.canceled && result.assets) {
@@ -90,7 +94,6 @@ export default function PublishScreen() {
         .filter((asset) => asset.type === 'image')
         .map((asset) => asset.uri);
 
-      // Compress each image
       setUploading(true);
       try {
         const compressed = await Promise.all(
@@ -110,7 +113,7 @@ export default function PublishScreen() {
         setUploading(false);
       }
     }
-  }, [images.length]);
+  }, [images.length, t]);
 
   const removeImage = (index: number) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
@@ -144,7 +147,6 @@ export default function PublishScreen() {
     setError(null);
 
     try {
-      // 1. Create listing first
       const { data: listing, error: listingError } = await supabase
         .from('listings')
         .insert({
@@ -163,7 +165,6 @@ export default function PublishScreen() {
 
       if (listingError) throw listingError;
 
-      // 2. Upload images to storage
       if (images.length > 0) {
         const uploads = images.map(async (uri, index) => {
           const ext = uri.split('.').pop() || 'jpg';
@@ -181,7 +182,6 @@ export default function PublishScreen() {
 
             if (uploadError) throw uploadError;
 
-            // Insert into listing_images table
             const { error: imgError } = await supabase
               .from('listing_images')
               .insert({
@@ -203,7 +203,7 @@ export default function PublishScreen() {
     } finally {
       setLoading(false);
     }
-  }, [title, description, priceCents, categoryId, areaId, condition, isNegotiable, images, user]);
+  }, [title, description, priceCents, categoryId, areaId, condition, isNegotiable, images, user, supabase, t]);
 
   return (
     <Screen title={t('publish.title')}>
@@ -409,6 +409,5 @@ const styles = StyleSheet.create({
   error: {
     textAlign: 'center',
     color: 'red',
-    marginTop: Spacing.two,
   },
 });

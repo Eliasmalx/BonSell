@@ -11,7 +11,7 @@ import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
 import { Spacing, Radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -19,9 +19,9 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const IMAGE_WIDTH = SCREEN_WIDTH - Spacing.four * 2;
 
 export default function ListingDetailScreen() {
+  const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
-  const supabase = getSupabase();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [listing, setListing] = useState<any>(null);
   const [images, setImages] = useState<string[]>([]);
@@ -29,48 +29,56 @@ export default function ListingDetailScreen() {
   const [error, setError] = useState<string | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const fetchListing = async () => {
-    setLoading(true);
-    try {
-      const { data: listingData, error: listingError } = await supabase
-        .from('listings')
-        .select(`
-          *,
-          categories (slug, sort_order),
-          areas (slug, sort_order),
-          profiles!listings_user_id_fkey (id, display_name, avatar_url, created_at)
-        `)
-        .eq('id', id)
-        .single();
+  useEffect(() => {
+    if (!supabase || !id) return;
+    const fetchListing = async () => {
+      setLoading(true);
+      try {
+        const { data: listingData, error: listingError } = await supabase
+          .from('listings')
+          .select(`
+            *,
+            categories (slug, sort_order),
+            areas (slug, sort_order),
+            profiles!listings_user_id_fkey (id, display_name, avatar_url, created_at)
+          `)
+          .eq('id', id)
+          .single();
 
-      if (listingError) throw listingError;
+        if (listingError) throw listingError;
 
-      const { data: imagesData, error: imagesError } = await supabase
-        .from('listing_images')
-        .select('storage_path, sort_order')
-        .eq('listing_id', id)
-        .order('sort_order', { ascending: true });
+        const { data: imagesData, error: imagesError } = await supabase
+          .from('listing_images')
+          .select('storage_path, sort_order')
+          .eq('listing_id', id)
+          .order('sort_order', { ascending: true });
 
-      if (imagesError) throw imagesError;
+        if (imagesError) throw imagesError;
 
-      const imageUrls = await Promise.all(
-        imagesData.map(async (img) => {
-          const { data } = supabase.storage
-            .from('listing-images')
-            .getPublicUrl(img.storage_path);
-          return data.publicUrl;
-        })
-      );
+        const imageUrls = await Promise.all(
+          imagesData.map(async (img) => {
+            const { data } = supabase.storage
+              .from('listing-images')
+              .getPublicUrl(img.storage_path);
+            return data.publicUrl;
+          })
+        );
 
-      setListing(listingData);
-      setImages(imageUrls);
-    } catch (err) {
-      console.error('Fetch listing error:', err);
-      setError(t('listing.fetchError'));
-    } finally {
-      setLoading(false);
-    }
-  };
+        setListing(listingData);
+        setImages(imageUrls);
+      } catch (err) {
+        console.error('Fetch listing error:', err);
+        setError(t('listing.fetchError'));
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchListing();
+  }, [supabase, id, t]);
+
+  if (!supabase) {
+    return null;
+  }
 
   const handleContact = async () => {
     if (!listing) return;
@@ -133,7 +141,7 @@ export default function ListingDetailScreen() {
     <Screen>
       <ThemedView style={styles.container}>
         {/* Image Carousel */}
-{images.length > 0 ? (
+        {images.length > 0 && (
           <ThemedView style={styles.carousel}>
             <ScrollView
               horizontal
@@ -166,7 +174,7 @@ export default function ListingDetailScreen() {
               </ThemedView>
             )}
           </ThemedView>
-        ) : null}
+        )}
 
         <ThemedView style={styles.content}>
           {/* Title & Price */}
