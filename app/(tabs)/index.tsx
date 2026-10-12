@@ -219,7 +219,7 @@ export default function HomeScreen() {
             onPress={() => handleFilterChange({ query: filters.query })}
             variant="outline"
             style={styles.searchBtn}
-            accessibilityLabel="Search"
+            accessibilityLabel={t('home.search')}
           />
         </ThemedView>
 
