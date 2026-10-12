@@ -41,7 +41,10 @@ export function useSupabase(): SupabaseClient | null {
   useEffect(() => {
     // Only initialize on client side
     if (typeof window !== 'undefined') {
-      setClient(getSupabase());
+      const run = async () => {
+        setClient(getSupabase());
+      };
+      void run();
     }
   }, []);
 
