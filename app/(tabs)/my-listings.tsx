@@ -70,7 +70,10 @@ export default function MyListingsScreen() {
   }, [supabase, user]);
 
   useEffect(() => {
-    fetchListings();
+    const run = async () => {
+      await fetchListings();
+    };
+    void run();
   }, [fetchListings]);
 
   if (!supabase || !user) {

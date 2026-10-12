@@ -61,7 +61,10 @@ export default function FavoritesScreen() {
 
   useEffect(() => {
     if (!supabase || !user) return;
-    fetchFavs();
+    const run = async () => {
+      await fetchFavs();
+    };
+    void run();
   }, [fetchFavs, supabase, user]);
 
   if (!supabase || !user) {

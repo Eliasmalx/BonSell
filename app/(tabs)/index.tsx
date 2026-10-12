@@ -151,7 +151,10 @@ export default function HomeScreen() {
 
   useEffect(() => {
     if (supabase) {
-      fetchListings(0, false);
+      const run = async () => {
+        await fetchListings(0, false);
+      };
+      void run();
     }
   }, [fetchListings, supabase]);
 
