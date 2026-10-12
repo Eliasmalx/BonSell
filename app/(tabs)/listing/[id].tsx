@@ -235,7 +235,7 @@ export default function ListingDetailScreen() {
             {listing.categories && (
               <ThemedView style={styles.metaItem}>
                 <Ionicons name="grid-outline" size={16} color={theme.textSecondary} />
-                <ThemedText variant="muted">{String(listing.categories.slug).replace('-', ' ')}</ThemedText>
+                <ThemedText variant="muted">{t(`categories.${String(listing.categories.slug)}`)}</ThemedText>
               </ThemedView>
             )}
             {listing.areas && (
