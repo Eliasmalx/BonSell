@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Image, Pressable, Switch, Alert, Keyboard } from 'react-native';
+import { StyleSheet, Image, Pressable, ScrollView } from 'react-native';
+import { Alert, Keyboard } from 'react-native';
 import { useState, useCallback } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -10,31 +13,28 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
 import { ThemedSelect } from '@/components/themed-select';
-import { AreaPicker } from '@/components/area-picker';
 import { LoadingState } from '@/components/states';
-import { Colors, Spacing, Radius } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, Radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
-import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AreaPicker } from '@/components/area-picker';
 
 const MAX_IMAGES = 8;
 const COMPRESSION_QUALITY = 0.7;
 const MAX_DIMENSION = 1600;
 
 const categoryOptions = [
-  { id: 1, label: 'Housing', slug: 'housing' },
-  { id: 2, label: 'Vehicles', slug: 'vehicles' },
-  { id: 3, label: 'Boats & Diving', slug: 'boats-diving' },
-  { id: 4, label: 'Jobs', slug: 'jobs' },
-  { id: 5, label: 'Services', slug: 'services' },
-  { id: 6, label: 'Tech & Electronics', slug: 'tech-electronics' },
-  { id: 7, label: 'Home & Garden', slug: 'home-garden' },
-  { id: 8, label: 'Fashion, Baby & Kids', slug: 'fashion-baby-kids' },
-  { id: 9, label: 'Pets', slug: 'pets' },
-  { id: 10, label: 'Flea Market & Free', slug: 'flea-market-free' },
-  { id: 11, label: 'Events & Community', slug: 'events-community' },
+  { id: '1', labelKey: 'categories.housing' },
+  { id: '2', labelKey: 'categories.vehicles' },
+  { id: '3', labelKey: 'categories.boats-diving' },
+  { id: '4', labelKey: 'categories.jobs' },
+  { id: '5', labelKey: 'categories.services' },
+  { id: '6', labelKey: 'categories.tech-electronics' },
+  { id: '7', labelKey: 'categories.home-garden' },
+  { id: '8', labelKey: 'categories.fashion-baby-kids' },
+  { id: '9', labelKey: 'categories.pets' },
+  { id: '10', labelKey: 'categories.flea-market-free' },
+  { id: '11', labelKey: 'categories.events-community' },
 ];
 
 const conditionOptions = [
@@ -49,7 +49,6 @@ export default function PublishScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
 
   const [images, setImages] = useState<string[]>([]);
   const [title, setTitle] = useState('');
@@ -85,16 +84,16 @@ export default function PublishScreen() {
       try {
         const compressed = await Promise.all(
           newImages.map(async (uri) => {
-            const compressed = await ImageManipulator.manipulateAsync(
+            const compressedImg = await ImageManipulator.manipulateAsync(
               uri,
               [{ resize: { width: MAX_DIMENSION } }],
               { compress: COMPRESSION_QUALITY, format: ImageManipulator.SaveFormat.JPEG }
             );
-            return compressed.uri;
+            return compressedImg.uri;
           })
         );
         setImages((prev) => [...prev, ...compressed]);
-      } catch {
+      } catch (err) {
         Alert.alert(t('common.error'), t('publish.imageCompressError'));
       } finally {
         setUploading(false);
@@ -107,8 +106,7 @@ export default function PublishScreen() {
   }, []);
 
   const handleSubmit = useCallback(async () => {
-    if (!supabase) return;
-    if (!title.trim()) {
+    if (!title.trim() || title.trim().length < 5 || title.trim().length > 100) {
       setError(t('publish.titleRequired'));
       return;
     }
@@ -124,7 +122,7 @@ export default function PublishScreen() {
       setError(t('publish.priceRequired'));
       return;
     }
-    if (!user) {
+    if (!supabase || !user) {
       Alert.alert(t('auth.required'), t('auth.loginRequired'));
       router.replace('/(auth)/signin' as any);
       return;
@@ -142,7 +140,7 @@ export default function PublishScreen() {
           category_id: parseInt(categoryId, 10),
           area_id: parseInt(areaId, 10),
           title: title.trim(),
-          description: description.trim(),
+          description: description.trim() || '',
           price_cents: parseInt(priceCents, 10),
           condition,
           is_negotiable: isNegotiable,
@@ -157,29 +155,24 @@ export default function PublishScreen() {
         const uploads = images.map(async (uri, index) => {
           const ext = uri.split('.').pop() || 'jpg';
           const fileName = `${user.id}/${listing.id}/${Date.now()}_${index}.${ext}`;
-          
           const response = await fetch(uri);
           const blob = await response.blob();
-
           const { error: uploadError } = await supabase.storage
             .from('listing-images')
             .upload(fileName, blob, {
               contentType: `image/${ext === 'png' ? 'png' : 'jpeg'}`,
               upsert: false,
             });
-
-            if (uploadError) throw uploadError;
-
-            const { error: imgError } = await supabase
-              .from('listing_images')
-              .insert({
-                listing_id: listing.id,
-                storage_path: fileName,
-                sort_order: index,
-              });
-            if (imgError) throw imgError;
+          if (uploadError) throw uploadError;
+          const { error: imgError } = await supabase
+            .from('listing_images')
+            .insert({
+              listing_id: listing.id,
+              storage_path: fileName,
+              sort_order: index,
+            });
+          if (imgError) throw imgError;
         });
-
         await Promise.all(uploads);
       }
 
@@ -199,7 +192,7 @@ export default function PublishScreen() {
 
   return (
     <Screen title={t('publish.title')}>
-      <ThemedView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.container}>
         {loading && <LoadingState message={t('publish.creating')} />}
 
         <ThemedTextInput
@@ -244,7 +237,7 @@ export default function PublishScreen() {
           value={categoryId}
           onChange={setCategoryId}
           accessibilityLabel={t('publish.categoryLabel')}
-          options={categoryOptions.map((c) => ({ value: String(c.id), label: t(`categories.${c.slug}`) }))}
+          options={categoryOptions.map((c) => ({ value: String(c.id), label: t(c.labelKey) }))}
         />
 
         <ThemedText variant="label" style={styles.label}>
@@ -259,12 +252,13 @@ export default function PublishScreen() {
           value={condition}
           onChange={setCondition}
           accessibilityLabel={t('publish.conditionLabel')}
-          options={conditionOptions.map((c) => ({ value: c.value, label: t(`condition.${c.value}`) }))}
+          options={conditionOptions.map((c) => ({ value: c.value, label: c.label }))}
         />
 
         <ThemedView style={styles.checkboxRow}>
-          <Switch value={isNegotiable} onValueChange={setIsNegotiable} accessibilityState={{ checked: isNegotiable }} />
-          <ThemedText variant="muted">{t('publish.negotiableLabel')}</ThemedText>
+          <Pressable onPress={() => setIsNegotiable(!isNegotiable)} accessibilityRole="checkbox">
+            <ThemedText variant="muted">{t('publish.negotiableLabel')}</ThemedText>
+          </Pressable>
         </ThemedView>
 
         <ThemedText variant="label" style={styles.sectionLabel}>
@@ -274,11 +268,7 @@ export default function PublishScreen() {
         <ThemedView style={styles.imagesGrid}>
           {images.map((uri, index) => (
             <ThemedView key={index} style={styles.imageWrapper}>
-              <Image
-                source={{ uri }}
-                style={styles.image}
-                resizeMode="cover"
-              />
+              <Image source={{ uri }} style={styles.image} resizeMode="cover" />
               <Pressable style={styles.removeBtn} onPress={() => removeImage(index)}>
                 <Ionicons name="close-circle" size={20} color="#fff" />
               </Pressable>
@@ -295,7 +285,7 @@ export default function PublishScreen() {
           )}
         </ThemedView>
 
-        {error && <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
+        {error && <ThemedText style={styles.error}>{error}</ThemedText>}
 
         <ThemedButton
           title={loading ? t('common.loading') : t('publish.publish')}
@@ -303,67 +293,22 @@ export default function PublishScreen() {
           disabled={loading}
           fullWidth
         />
-      </ThemedView>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: Spacing.three,
-    paddingTop: Spacing.two,
-    paddingBottom: Spacing.four,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-  },
-  halfInput: {
-    flex: 1,
-  },
-  negotiableButton: {
-    height: 48,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
-  },
-  label: {
-    marginTop: Spacing.two,
-  },
-  sectionLabel: {
-    marginTop: Spacing.four,
-    marginBottom: Spacing.two,
-  },
-  checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 8,
-  },
-  imagesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  imageWrapper: {
-    position: 'relative',
-    width: 90,
-    height: 90,
-    borderRadius: Radius.md,
-    overflow: 'hidden',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  removeBtn: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 12,
-    padding: 4,
-  },
-  error: {
-    textAlign: 'center',
-  },
+  container: { padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six },
+  row: { flexDirection: 'row', gap: Spacing.two },
+  halfInput: { flex: 1 },
+  negotiableButton: { height: 48, justifyContent: 'center', paddingHorizontal: Spacing.three },
+  label: { marginTop: Spacing.two },
+  sectionLabel: { marginTop: Spacing.four, marginBottom: Spacing.two },
+  checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  imagesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  imageWrapper: { position: 'relative', width: 90, height: 90, borderRadius: Radius.md, overflow: 'hidden' },
+  image: { width: '100%', height: '100%' },
+  removeBtn: { position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 12, padding: 4 },
+  error: { textAlign: 'center', color: 'red' },
 });
