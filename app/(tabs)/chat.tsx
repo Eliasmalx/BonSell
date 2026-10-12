@@ -6,7 +6,8 @@ import { router } from 'expo-router';
 import { Screen } from '@/components/screen';
 import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
+import { Spacing, Radius, Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
 import { SignInRequired } from '@/components/sign-in-required';
@@ -15,6 +16,7 @@ export default function ChatScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [convs, setConvs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -36,7 +38,10 @@ export default function ChatScreen() {
 
   useEffect(() => {
     if (!supabase || !user) return;
-    fetch();
+    const run = async () => {
+      await fetch();
+    };
+    void run();
   }, [fetch, supabase, user]);
 
   if (!supabase || !user) {
@@ -48,17 +53,17 @@ export default function ChatScreen() {
   const renderItem = ({ item }: { item: any }) => {
     const other = user.id === item.buyer_id ? item.seller : item.buyer;
     return (
-      <Pressable
-        style={styles.item}
-        onPress={() => router.push(`/chat/${item.id}` as any)}
-        accessibilityRole="button"
-        accessibilityLabel={`Chat with ${other?.display_name || 'user'} about ${item.listings?.title || ''}`}
-      >
-        <View style={styles.info}>
-          <Text style={styles.title}>{item.listings?.title || 'Chat'}</Text>
-          <Text style={styles.sub}>{other?.display_name || 'User'}</Text>
-        </View>
-      </Pressable>
+        <Pressable
+          style={[styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
+          onPress={() => router.push(`/chat/${item.id}` as any)}
+          accessibilityRole="button"
+          accessibilityLabel={`Chat with ${other?.display_name || 'user'} about ${item.listings?.title || ''}`}
+        >
+          <View style={styles.info}>
+            <Text style={[styles.title, { color: theme.text }]}>{item.listings?.title || 'Chat'}</Text>
+            <Text style={[styles.sub, { color: theme.textSecondary }]}>{other?.display_name || 'User'}</Text>
+          </View>
+        </Pressable>
     );
   };
 
@@ -85,8 +90,8 @@ export default function ChatScreen() {
 
 const styles = StyleSheet.create({
   list: { padding: Spacing.four, gap: Spacing.two },
-  item: { borderRadius: Radius.md, backgroundColor: '#fff', padding: Spacing.three },
+  item: { borderRadius: Radius.lg, padding: Spacing.three },
   info: { gap: 4 },
   title: { fontWeight: '600' },
-  sub: { color: '#666' },
+  sub: {},
 });
