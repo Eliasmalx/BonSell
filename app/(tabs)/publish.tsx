@@ -244,7 +244,7 @@ export default function PublishScreen() {
           value={categoryId}
           onChange={setCategoryId}
           accessibilityLabel={t('publish.categoryLabel')}
-          options={categoryOptions.map((c) => ({ value: String(c.id), label: c.label }))}
+          options={categoryOptions.map((c) => ({ value: String(c.id), label: t(`categories.${c.slug}`) }))}
         />
 
         <ThemedText variant="label" style={styles.label}>
@@ -259,7 +259,7 @@ export default function PublishScreen() {
           value={condition}
           onChange={setCondition}
           accessibilityLabel={t('publish.conditionLabel')}
-          options={conditionOptions}
+          options={conditionOptions.map((c) => ({ value: c.value, label: t(`condition.${c.value}`) }))}
         />
 
         <ThemedView style={styles.checkboxRow}>

@@ -55,7 +55,7 @@ export default function ReportScreen() {
     <Screen title={t('listing.report') || 'Report'}>
       <ThemedView style={styles.container}>
         <ThemedText variant="label">{t('report.reason') || 'Reason'}</ThemedText>
-        <ThemedSelect value={reason} onChange={setReason} options={reasons.map((r) => ({ value: r.value, label: r.label }))} />
+        <ThemedSelect value={reason} onChange={setReason} options={reasons.map((r) => ({ value: r.value, label: t(`report.reasons.${r.value}`) }))} />
         <ThemedTextInput
           label={t('report.details') || 'Details'}
           placeholder={t('report.detailsPlaceholder') || 'Additional info...'}
