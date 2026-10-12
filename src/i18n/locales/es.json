@@ -173,12 +173,49 @@
   },
   "report": {
     "reason": "Motivo",
-    "details": "Detalles"
+    "details": "Detalles",
+    "reasons": {
+      "scam": "scam",
+      "spam": "spam",
+      "inappropriate": "inappropriate",
+      "prohibited": "prohibited",
+      "other": "other"
+    }
   },
   "myListings": {
     "empty": {
       "title": "Aún no hay anuncios",
       "description": "Crea tu primer anuncio para empezar"
     }
+  },
+  "categories": {
+    "housing": "housing",
+    "vehicles": "vehicles",
+    "boats-diving": "boats diving",
+    "jobs": "jobs",
+    "services": "services",
+    "tech-electronics": "tech electronics",
+    "home-garden": "home garden",
+    "fashion-baby-kids": "fashion baby kids",
+    "pets": "pets",
+    "flea-market-free": "flea market free",
+    "events-community": "events community"
+  },
+  "areas": {
+    "kralendijk": "kralendijk",
+    "rincon": "rincon",
+    "playa": "playa",
+    "hato": "hato",
+    "antriol": "antriol",
+    "nikiboko": "nikiboko",
+    "sorobon": "sorobon",
+    "belnem": "belnem"
+  },
+  "condition": {
+    "new": "new",
+    "like_new": "like new",
+    "good": "good",
+    "fair": "fair",
+    "poor": "poor"
   }
 }

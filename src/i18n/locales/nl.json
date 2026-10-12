@@ -177,7 +177,14 @@
   },
   "report": {
     "reason": "Reden",
-    "details": "Details"
+    "details": "Details",
+    "reasons": {
+      "scam": "scam",
+      "spam": "spam",
+      "inappropriate": "inappropriate",
+      "prohibited": "prohibited",
+      "other": "other"
+    }
   },
   "myListings": {
     "empty": {
@@ -197,5 +204,35 @@
     "noReviews": "Nog geen beoordelingen",
     "rateUser": "Beoordeel gebruiker",
     "alreadyRated": "Je hebt deze gebruiker al beoordeeld"
+  },
+  "categories": {
+    "housing": "housing",
+    "vehicles": "vehicles",
+    "boats-diving": "boats diving",
+    "jobs": "jobs",
+    "services": "services",
+    "tech-electronics": "tech electronics",
+    "home-garden": "home garden",
+    "fashion-baby-kids": "fashion baby kids",
+    "pets": "pets",
+    "flea-market-free": "flea market free",
+    "events-community": "events community"
+  },
+  "areas": {
+    "kralendijk": "kralendijk",
+    "rincon": "rincon",
+    "playa": "playa",
+    "hato": "hato",
+    "antriol": "antriol",
+    "nikiboko": "nikiboko",
+    "sorobon": "sorobon",
+    "belnem": "belnem"
+  },
+  "condition": {
+    "new": "new",
+    "like_new": "like new",
+    "good": "good",
+    "fair": "fair",
+    "poor": "poor"
   }
 }
