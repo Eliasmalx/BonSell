@@ -1,7 +1,7 @@
 import '@/i18n';
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as ExpoThemeProvider, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
+import { ThemeProvider } from '@/contexts/theme-context';
 
 /**
  * Routes a signed-out visitor may open without an account: the home feed, the
@@ -86,22 +87,29 @@ function RootNavigation() {
 }
 
 export default function RootLayout() {
-  const scheme = useColorScheme();
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider>
-          <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
-            <AuthProvider>
-              <AuthGate>
-                <RootNavigation />
-              </AuthGate>
-            </AuthProvider>
-            <StatusBar style="auto" />
+          <ThemeProvider>
+            <InnerLayout />
           </ThemeProvider>
         </SafeAreaProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
+  );
+}
+
+function InnerLayout() {
+  const scheme = useColorScheme();
+  return (
+    <ExpoThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <AuthProvider>
+        <AuthGate>
+          <RootNavigation />
+        </AuthGate>
+      </AuthProvider>
+      <StatusBar style="auto" />
+    </ExpoThemeProvider>
   );
 }
