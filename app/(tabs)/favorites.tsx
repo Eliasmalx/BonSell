@@ -72,7 +72,7 @@ export default function FavoritesScreen() {
 
   const renderItem = ({ item }: { item: any }) => (
     <Pressable
-      style={[styles.card, { backgroundColor: theme.backgroundElement }]}
+      style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
       onPress={() => router.push(`/listing/${item.id}` as any)}
       accessibilityRole="button"
       accessibilityLabel={item.title}
@@ -108,7 +108,7 @@ export default function FavoritesScreen() {
 
 const styles = StyleSheet.create({
   list: { padding: Spacing.four, gap: Spacing.two },
-  card: { flexDirection: 'row', borderRadius: Radius.md, overflow: 'hidden' },
+  card: { flexDirection: 'row', borderRadius: Radius.lg, overflow: 'hidden' },
   img: { width: 100, height: 100 },
   content: { flex: 1, padding: Spacing.two },
   title: { fontWeight: '600', marginBottom: 4 },

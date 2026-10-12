@@ -177,7 +177,7 @@ export default function HomeScreen() {
   const renderItem = ({ item }: { item: any }) => (
     <Pressable
       key={item.id}
-      style={[styles.card, { backgroundColor: theme.backgroundElement }]}
+      style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
       onPress={() => router.push(`/listing/${item.id}` as any)}
       accessibilityRole="button"
       accessibilityLabel={item.title}
@@ -271,14 +271,9 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '48%',
-    borderRadius: 12,
+    borderRadius: Radius.lg,
     overflow: 'hidden',
     marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
   cardImage: {
     width: '100%',

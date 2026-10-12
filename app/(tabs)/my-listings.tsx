@@ -87,7 +87,7 @@ export default function MyListingsScreen() {
   const renderItem = ({ item }: { item: any }) => (
     <Pressable
       key={item.id}
-      style={[styles.item, { backgroundColor: theme.backgroundElement }]}
+      style={[styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
       onPress={() => router.push(`/listing/${item.id}` as any)}
       accessibilityRole="button"
       accessibilityLabel={item.title}
@@ -174,14 +174,9 @@ const styles = StyleSheet.create({
   },
   item: {
     flexDirection: 'row',
-    borderRadius: 12,
+    borderRadius: Radius.lg,
     padding: 12,
     gap: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
   itemImage: {
     width: 80,
