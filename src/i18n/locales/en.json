@@ -23,53 +23,12 @@
   },
   "auth": {
     "signin": {
-      "tab": "Sign in",
-      "tabSignUp": "Create account",
+      "title": "Sign in",
+      "subtitle": "Enter your email to receive a magic link",
       "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
-      "passwordLabel": "Password",
-      "passwordPlaceholder": "Your password",
-      "confirmPasswordLabel": "Confirm password",
-      "submitSignIn": "Sign in",
-      "submitSignUp": "Create account",
-      "forgotPassword": "Forgot your password?",
-      "errorSignIn": "Could not sign in. Check your email and password.",
-      "errorSignUp": "Could not create the account. Please try again."
-    },
-    "validation": {
-      "emailRequired": "Enter your email.",
-      "emailInvalid": "Enter a valid email address.",
-      "passwordRequired": "Enter your password.",
-      "passwordShort": "Password must be at least 6 characters.",
-      "passwordMismatch": "Passwords do not match."
-    },
-    "forgot": {
-      "title": "Reset password",
-      "subtitle": "Enter your email and we will send you a link to set a new password.",
-      "emailLabel": "Email",
-      "send": "Send reset link",
-      "sentTitle": "Check your email",
-      "sentBody": "We sent a reset link to {{email}}. Open it to set a new password.",
-      "backToSignIn": "Back to sign in",
-      "error": "Could not send the link. Please try again."
-    },
-    "reset": {
-      "title": "New password",
-      "subtitle": "Choose a new password for your account.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm password",
-      "submit": "Save password",
-      "cancel": "Cancel and sign out",
-      "error": "Could not update the password. Please try again."
-    },
-    "changePassword": {
-      "title": "Change password",
-      "subtitle": "Set a new password for your account.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm password",
-      "submit": "Update password",
-      "success": "Password updated.",
-      "error": "Could not update the password. Please try again."
+      "sendLink": "Send magic link",
+      "error": "Could not send link. Please try again."
     },
     "callback": {
       "title": "Signing in...",
@@ -97,13 +56,7 @@
       "confirm": "Are you sure you want to sign out?"
     },
     "required": "Sign in required",
-    "loginRequired": "Please sign in to continue",
-    "signInAction": "Sign in",
-    "signInToSeeFavorites": "Sign in to see your favorites.",
-    "signInToSeeChat": "Sign in to see your chats.",
-    "signInToContact": "Sign in to contact the seller.",
-    "signInToReport": "Sign in to report this listing.",
-    "signInToFavorite": "Sign in to save this listing."
+    "loginRequired": "Please sign in to continue"
   },
   "profile": {
     "title": "Profile",
@@ -113,7 +66,6 @@
     "favorites": "Favorites",
     "savedSearches": "Saved searches",
     "logout": "Sign out",
-    "changePassword": "Change password",
     "avatar": "Profile photo",
     "changeAvatar": "Change photo",
     "removeAvatar": "Remove photo",
@@ -144,7 +96,7 @@
     "titleRequired": "Title is required",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Describe your item...",
-    "priceLabel": "Price (USD cents)",
+    "priceLabel": "Price (USD)",
     "pricePlaceholder": "500",
     "priceRequired": "Valid price is required",
     "categoryLabel": "Category",
@@ -215,14 +167,7 @@
   "report": {
     "reason": "Reason",
     "details": "Details",
-    "detailsPlaceholder": "Additional information...",
-    "reasons": {
-      "scam": "scam",
-      "spam": "spam",
-      "inappropriate": "inappropriate",
-      "prohibited": "prohibited",
-      "other": "other"
-    }
+    "detailsPlaceholder": "Additional information..."
   },
   "myListings": {
     "empty": {
@@ -243,34 +188,24 @@
     "rateUser": "Rate user",
     "alreadyRated": "You already rated this user"
   },
+  "settings": {
+    "language": "Language",
+    "theme": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "categories": {
-    "housing": "housing",
-    "vehicles": "vehicles",
-    "boats-diving": "boats diving",
-    "jobs": "jobs",
-    "services": "services",
-    "tech-electronics": "tech electronics",
-    "home-garden": "home garden",
-    "fashion-baby-kids": "fashion baby kids",
-    "pets": "pets",
-    "flea-market-free": "flea market free",
-    "events-community": "events community"
-  },
-  "areas": {
-    "kralendijk": "kralendijk",
-    "rincon": "rincon",
-    "playa": "playa",
-    "hato": "hato",
-    "antriol": "antriol",
-    "nikiboko": "nikiboko",
-    "sorobon": "sorobon",
-    "belnem": "belnem"
-  },
-  "condition": {
-    "new": "new",
-    "like_new": "like new",
-    "good": "good",
-    "fair": "fair",
-    "poor": "poor"
+    "housing": "Housing",
+    "vehicles": "Vehicles",
+    "boats-diving": "Boats & Diving",
+    "jobs": "Jobs",
+    "services": "Services",
+    "tech-electronics": "Tech & Electronics",
+    "home-garden": "Home & Garden",
+    "fashion-baby-kids": "Fashion, Baby & Kids",
+    "pets": "Pets",
+    "flea-market-free": "Flea Market & Free",
+    "events-community": "Events & Community"
   }
 }

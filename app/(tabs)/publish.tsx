@@ -153,14 +153,15 @@ export default function PublishScreen() {
 
       if (images.length > 0) {
         const uploads = images.map(async (uri, index) => {
-          const ext = uri.split('.').pop() || 'jpg';
-          const fileName = `${user.id}/${listing.id}/${Date.now()}_${index}.${ext}`;
+          const ext = (uri.split('.').pop() || 'jpg').toLowerCase();
+          const safeExt = ext === 'png' ? 'png' : 'jpg';
+          const fileName = `${user.id}/${listing.id}/${Date.now()}_${index}.${safeExt}`;
           const response = await fetch(uri);
           const blob = await response.blob();
           const { error: uploadError } = await supabase.storage
             .from('listing-images')
             .upload(fileName, blob, {
-              contentType: `image/${ext === 'png' ? 'png' : 'jpeg'}`,
+              contentType: safeExt === 'png' ? 'image/png' : 'image/jpeg',
               upsert: false,
             });
           if (uploadError) throw uploadError;

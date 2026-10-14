@@ -122,7 +122,11 @@ export default function MyListingsScreen() {
             [
               { text: t('common.cancel'), style: 'cancel' },
               { text: t('common.delete'), style: 'destructive', onPress: async () => {
-                await supabase.from('listings').delete().eq('id', item.id);
+                const { error } = await supabase.from('listings').update({ status: 'removed' }).eq('id', item.id);
+                if (error) {
+                  Alert.alert(t('common.error'));
+                  return;
+                }
                 setListings((prev) => prev.filter((l) => l.id !== item.id));
               }},
             ]
