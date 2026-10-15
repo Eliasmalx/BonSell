@@ -190,7 +190,12 @@
   },
   "settings": {
     "language": "Language",
+    "languageOption": "Language: {{language}}",
+    "english": "English",
+    "dutch": "Nederlands",
+    "spanish": "Español",
     "theme": "Theme",
+    "themeOption": "Theme: {{theme}}",
     "system": "System",
     "light": "Light",
     "dark": "Dark"

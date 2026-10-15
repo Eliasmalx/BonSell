@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, ScrollView, Pressable, Alert } from 'react-native';
 import { useState } from 'react';
-import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
-import { Spacing, Radius } from '@/constants/theme';
+import { Colors, Spacing, Radius } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useTheme, ThemeMode } from '@/contexts/theme-context';
 
@@ -19,6 +19,7 @@ export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const { signOut } = useAuth();
   const { mode, setMode } = useTheme();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [language, setLanguage] = useState(i18n.language || 'en');
 
   const handleLanguageChange = async (lang: string) => {
@@ -26,7 +27,7 @@ export default function SettingsScreen() {
     await i18n.changeLanguage(lang);
     try {
       await AsyncStorage.setItem(LANGUAGE_KEY, lang);
-    } catch (e) {
+    } catch {
       // ignore
     }
   };
@@ -35,7 +36,7 @@ export default function SettingsScreen() {
     setMode(newMode);
     try {
       await AsyncStorage.setItem(THEME_KEY, newMode);
-    } catch (e) {
+    } catch {
       // ignore
     }
   };
@@ -55,49 +56,91 @@ export default function SettingsScreen() {
     <Screen title={t('profile.settings')}>
       <ScrollView contentContainerStyle={styles.container}>
         <ThemedView style={styles.section}>
-          <ThemedText variant="subtitle">{t('settings.language') || 'Language'}</ThemedText>
+          <ThemedText variant="subtitle">{t('settings.language')}</ThemedText>
           <ThemedView style={styles.options}>
             <Pressable
-              style={[styles.option, language === 'en' && styles.optionActive]}
+              style={({ pressed }) => [
+                styles.option,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.border, opacity: pressed ? 0.75 : 1 },
+                language === 'en' && { backgroundColor: theme.backgroundSelected, borderColor: theme.primary },
+              ]}
               onPress={() => handleLanguageChange('en')}
+              accessibilityRole="radio"
+              accessibilityLabel={t('settings.languageOption', { language: t('settings.english') })}
+              accessibilityState={{ selected: language === 'en' }}
             >
-              <ThemedText style={language === 'en' && styles.optionTextActive}>English</ThemedText>
+              <ThemedText>{t('settings.english')}</ThemedText>
             </Pressable>
             <Pressable
-              style={[styles.option, language === 'nl' && styles.optionActive]}
+              style={({ pressed }) => [
+                styles.option,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.border, opacity: pressed ? 0.75 : 1 },
+                language === 'nl' && { backgroundColor: theme.backgroundSelected, borderColor: theme.primary },
+              ]}
               onPress={() => handleLanguageChange('nl')}
+              accessibilityRole="radio"
+              accessibilityLabel={t('settings.languageOption', { language: t('settings.dutch') })}
+              accessibilityState={{ selected: language === 'nl' }}
             >
-              <ThemedText style={language === 'nl' && styles.optionTextActive}>Nederlands</ThemedText>
+              <ThemedText>{t('settings.dutch')}</ThemedText>
             </Pressable>
             <Pressable
-              style={[styles.option, language === 'es' && styles.optionActive]}
+              style={({ pressed }) => [
+                styles.option,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.border, opacity: pressed ? 0.75 : 1 },
+                language === 'es' && { backgroundColor: theme.backgroundSelected, borderColor: theme.primary },
+              ]}
               onPress={() => handleLanguageChange('es')}
+              accessibilityRole="radio"
+              accessibilityLabel={t('settings.languageOption', { language: t('settings.spanish') })}
+              accessibilityState={{ selected: language === 'es' }}
             >
-              <ThemedText style={language === 'es' && styles.optionTextActive}>Español</ThemedText>
+              <ThemedText>{t('settings.spanish')}</ThemedText>
             </Pressable>
           </ThemedView>
         </ThemedView>
 
         <ThemedView style={styles.section}>
-          <ThemedText variant="subtitle">{t('settings.theme') || 'Theme'}</ThemedText>
+          <ThemedText variant="subtitle">{t('settings.theme')}</ThemedText>
           <ThemedView style={styles.options}>
             <Pressable
-              style={[styles.option, mode === 'system' && styles.optionActive]}
+              style={({ pressed }) => [
+                styles.option,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.border, opacity: pressed ? 0.75 : 1 },
+                mode === 'system' && { backgroundColor: theme.backgroundSelected, borderColor: theme.primary },
+              ]}
               onPress={() => handleThemeChange('system')}
+              accessibilityRole="radio"
+              accessibilityLabel={t('settings.themeOption', { theme: t('settings.system') })}
+              accessibilityState={{ selected: mode === 'system' }}
             >
-              <ThemedText style={mode === 'system' && styles.optionTextActive}>{t('settings.system') || 'System'}</ThemedText>
+              <ThemedText>{t('settings.system')}</ThemedText>
             </Pressable>
             <Pressable
-              style={[styles.option, mode === 'light' && styles.optionActive]}
+              style={({ pressed }) => [
+                styles.option,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.border, opacity: pressed ? 0.75 : 1 },
+                mode === 'light' && { backgroundColor: theme.backgroundSelected, borderColor: theme.primary },
+              ]}
               onPress={() => handleThemeChange('light')}
+              accessibilityRole="radio"
+              accessibilityLabel={t('settings.themeOption', { theme: t('settings.light') })}
+              accessibilityState={{ selected: mode === 'light' }}
             >
-              <ThemedText style={mode === 'light' && styles.optionTextActive}>{t('settings.light') || 'Light'}</ThemedText>
+              <ThemedText>{t('settings.light')}</ThemedText>
             </Pressable>
             <Pressable
-              style={[styles.option, mode === 'dark' && styles.optionActive]}
+              style={({ pressed }) => [
+                styles.option,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.border, opacity: pressed ? 0.75 : 1 },
+                mode === 'dark' && { backgroundColor: theme.backgroundSelected, borderColor: theme.primary },
+              ]}
               onPress={() => handleThemeChange('dark')}
+              accessibilityRole="radio"
+              accessibilityLabel={t('settings.themeOption', { theme: t('settings.dark') })}
+              accessibilityState={{ selected: mode === 'dark' }}
             >
-              <ThemedText style={mode === 'dark' && styles.optionTextActive}>{t('settings.dark') || 'Dark'}</ThemedText>
+              <ThemedText>{t('settings.dark')}</ThemedText>
             </Pressable>
           </ThemedView>
         </ThemedView>
@@ -131,13 +174,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#ddd',
-  },
-  optionActive: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
-  },
-  optionTextActive: {
-    color: 'white',
   },
 });

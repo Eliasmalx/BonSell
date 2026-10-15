@@ -1,7 +1,12 @@
 {
   "settings": {
     "language": "Taal",
+    "languageOption": "Taal: {{language}}",
+    "english": "English",
+    "dutch": "Nederlands",
+    "spanish": "Español",
     "theme": "Thema",
+    "themeOption": "Thema: {{theme}}",
     "system": "Systeem",
     "light": "Licht",
     "dark": "Donker"
