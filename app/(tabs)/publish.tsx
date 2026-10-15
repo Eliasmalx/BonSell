@@ -1,55 +1,22 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Image, Pressable, ScrollView } from 'react-native';
 import { Alert, Keyboard } from 'react-native';
 import { useState, useCallback } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-
 import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedTextInput } from '@/components/themed-text-input';
-import { ThemedButton } from '@/components/themed-button';
-import { ThemedSelect } from '@/components/themed-select';
-import { LoadingState } from '@/components/states';
-import { Spacing, Radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
-import { AreaPicker } from '@/components/area-picker';
+import { PublishForm } from './publish-form';
 
 const MAX_IMAGES = 8;
 const COMPRESSION_QUALITY = 0.7;
 const MAX_DIMENSION = 1600;
 
-const categoryOptions = [
-  { id: '1', labelKey: 'categories.housing' },
-  { id: '2', labelKey: 'categories.vehicles' },
-  { id: '3', labelKey: 'categories.boats-diving' },
-  { id: '4', labelKey: 'categories.jobs' },
-  { id: '5', labelKey: 'categories.services' },
-  { id: '6', labelKey: 'categories.tech-electronics' },
-  { id: '7', labelKey: 'categories.home-garden' },
-  { id: '8', labelKey: 'categories.fashion-baby-kids' },
-  { id: '9', labelKey: 'categories.pets' },
-  { id: '10', labelKey: 'categories.flea-market-free' },
-  { id: '11', labelKey: 'categories.events-community' },
-];
-
-const conditionOptions = [
-  { value: 'new', label: 'New' },
-  { value: 'like_new', label: 'Like New' },
-  { value: 'good', label: 'Good' },
-  { value: 'fair', label: 'Fair' },
-  { value: 'poor', label: 'Poor' },
-];
-
 export default function PublishScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
-
   const [images, setImages] = useState<string[]>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -87,13 +54,13 @@ export default function PublishScreen() {
             const compressedImg = await ImageManipulator.manipulateAsync(
               uri,
               [{ resize: { width: MAX_DIMENSION } }],
-              { compress: COMPRESSION_QUALITY, format: ImageManipulator.SaveFormat.JPEG }
+              { compress: COMPRESSION_QUALITY, format: ImageManipulator.SaveFormat.JPEG },
             );
             return compressedImg.uri;
-          })
+          }),
         );
         setImages((prev) => [...prev, ...compressed]);
-      } catch (err) {
+      } catch {
         Alert.alert(t('common.error'), t('publish.imageCompressError'));
       } finally {
         setUploading(false);
@@ -165,13 +132,11 @@ export default function PublishScreen() {
               upsert: false,
             });
           if (uploadError) throw uploadError;
-          const { error: imgError } = await supabase
-            .from('listing_images')
-            .insert({
-              listing_id: listing.id,
-              storage_path: fileName,
-              sort_order: index,
-            });
+          const { error: imgError } = await supabase.from('listing_images').insert({
+            listing_id: listing.id,
+            storage_path: fileName,
+            sort_order: index,
+          });
           if (imgError) throw imgError;
         });
         await Promise.all(uploads);
@@ -185,7 +150,19 @@ export default function PublishScreen() {
     } finally {
       setLoading(false);
     }
-  }, [title, description, priceCents, categoryId, areaId, condition, isNegotiable, images, user, supabase, t]);
+  }, [
+    title,
+    description,
+    priceCents,
+    categoryId,
+    areaId,
+    condition,
+    isNegotiable,
+    images,
+    user,
+    supabase,
+    t,
+  ]);
 
   if (!supabase) {
     return null;
@@ -193,123 +170,30 @@ export default function PublishScreen() {
 
   return (
     <Screen title={t('publish.title')}>
-      <ScrollView contentContainerStyle={styles.container}>
-        {loading && <LoadingState message={t('publish.creating')} />}
-
-        <ThemedTextInput
-          label={t('publish.titleLabel')}
-          placeholder={t('publish.titlePlaceholder')}
-          value={title}
-          onChangeText={setTitle}
-          autoCapitalize="words"
-          error={error === t('publish.titleRequired') ? error : null}
-        />
-
-        <ThemedTextInput
-          label={t('publish.descriptionLabel')}
-          placeholder={t('publish.descriptionPlaceholder')}
-          value={description}
-          onChangeText={setDescription}
-          multiline
-          numberOfLines={4}
-        />
-
-        <ThemedView style={styles.row}>
-          <ThemedTextInput
-            label={t('publish.priceLabel')}
-            placeholder={t('publish.pricePlaceholder')}
-            value={priceCents}
-            onChangeText={setPriceCents}
-            keyboardType="numeric"
-            style={styles.halfInput}
-          />
-          <ThemedButton
-            title={isNegotiable ? t('publish.negotiableYes') : t('publish.negotiableNo')}
-            onPress={() => setIsNegotiable(!isNegotiable)}
-            variant="outline"
-            style={styles.negotiableButton}
-          />
-        </ThemedView>
-
-        <ThemedText variant="label" style={styles.label}>
-          {t('publish.categoryLabel')}
-        </ThemedText>
-        <ThemedSelect
-          value={categoryId}
-          onChange={setCategoryId}
-          accessibilityLabel={t('publish.categoryLabel')}
-          options={categoryOptions.map((c) => ({ value: String(c.id), label: t(c.labelKey) }))}
-        />
-
-        <ThemedText variant="label" style={styles.label}>
-          {t('publish.areaLabel')}
-        </ThemedText>
-        <AreaPicker value={areaId} onChange={setAreaId} />
-
-        <ThemedText variant="label" style={styles.label}>
-          {t('publish.conditionLabel')}
-        </ThemedText>
-        <ThemedSelect
-          value={condition}
-          onChange={setCondition}
-          accessibilityLabel={t('publish.conditionLabel')}
-          options={conditionOptions.map((c) => ({ value: c.value, label: c.label }))}
-        />
-
-        <ThemedView style={styles.checkboxRow}>
-          <Pressable onPress={() => setIsNegotiable(!isNegotiable)} accessibilityRole="checkbox">
-            <ThemedText variant="muted">{t('publish.negotiableLabel')}</ThemedText>
-          </Pressable>
-        </ThemedView>
-
-        <ThemedText variant="label" style={styles.sectionLabel}>
-          {t('publish.photosLabel')} ({images.length}/{MAX_IMAGES})
-        </ThemedText>
-
-        <ThemedView style={styles.imagesGrid}>
-          {images.map((uri, index) => (
-            <ThemedView key={index} style={styles.imageWrapper}>
-              <Image source={{ uri }} style={styles.image} resizeMode="cover" />
-              <Pressable style={styles.removeBtn} onPress={() => removeImage(index)}>
-                <Ionicons name="close-circle" size={20} color="#fff" />
-              </Pressable>
-            </ThemedView>
-          ))}
-          {images.length < MAX_IMAGES && (
-            <ThemedButton
-              title={uploading ? t('common.loading') : t('publish.addPhotos')}
-              onPress={pickImages}
-              disabled={uploading || images.length >= MAX_IMAGES}
-              variant="outline"
-              fullWidth
-            />
-          )}
-        </ThemedView>
-
-        {error && <ThemedText style={styles.error}>{error}</ThemedText>}
-
-        <ThemedButton
-          title={loading ? t('common.loading') : t('publish.publish')}
-          onPress={handleSubmit}
-          disabled={loading}
-          fullWidth
-        />
-      </ScrollView>
+      <PublishForm
+        maxImages={MAX_IMAGES}
+        images={images}
+        title={title}
+        setTitle={setTitle}
+        description={description}
+        setDescription={setDescription}
+        priceCents={priceCents}
+        setPriceCents={setPriceCents}
+        categoryId={categoryId}
+        setCategoryId={setCategoryId}
+        areaId={areaId}
+        setAreaId={setAreaId}
+        condition={condition}
+        setCondition={setCondition}
+        isNegotiable={isNegotiable}
+        setIsNegotiable={setIsNegotiable}
+        loading={loading}
+        uploading={uploading}
+        error={error}
+        pickImages={pickImages}
+        removeImage={removeImage}
+        handleSubmit={handleSubmit}
+      />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six },
-  row: { flexDirection: 'row', gap: Spacing.two },
-  halfInput: { flex: 1 },
-  negotiableButton: { height: 48, justifyContent: 'center', paddingHorizontal: Spacing.three },
-  label: { marginTop: Spacing.two },
-  sectionLabel: { marginTop: Spacing.four, marginBottom: Spacing.two },
-  checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-  imagesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  imageWrapper: { position: 'relative', width: 90, height: 90, borderRadius: Radius.md, overflow: 'hidden' },
-  image: { width: '100%', height: '100%' },
-  removeBtn: { position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 12, padding: 4 },
-  error: { textAlign: 'center', color: 'red' },
-});
