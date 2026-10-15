@@ -29,6 +29,10 @@ Product scope and categories: see `docs/product-spec.md`.
 - Privacy (GDPR applies): collect the minimum personal data; never expose phone/email publicly unless the user opts in.
 - Prefer small, reviewable commits. Run lint, typecheck and tests before declaring work done.
 
+## Design system
+- UI work must use `src/theme/tokens.ts` and follow `.opencode/skills/ui-design-system/SKILL.md`.
+- The `frontend-design` skill is used for layout and aesthetic quality only; it never overrides the design-system color tokens.
+
 ## Skills and agents
 - Skills in `.opencode/skills/`: expo-react-native, supabase-rls-migrations, i18n-multilingual, listing-safety, frontend-design.
 - Subagents: `@reviewer` (read-only code review), `@db-architect` (schema and RLS design).

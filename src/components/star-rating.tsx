@@ -27,7 +27,7 @@ export function StarRating({
   avg = 0,
 }: StarRatingProps) {
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const filledColor = '#FFD700';
+  const filledColor = theme.highlight;
   const emptyColor = theme.textSecondary;
 
   return (

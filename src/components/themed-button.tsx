@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, TextStyle, View } from 'react-native';
 import { ReactNode } from 'react';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/theme/tokens';
 
 type ThemedButtonProps = {
   title: string;
@@ -25,25 +25,27 @@ export function ThemedButton({
   icon,
   accessibilityLabel,
 }: ThemedButtonProps) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
 
   const backgroundColor =
     variant === 'primary'
       ? disabled
         ? theme.border
         : theme.primary
-    : variant === 'secondary'
-      ? disabled
-        ? theme.backgroundSelected
-        : theme.accent
-    : 'transparent';
+      : variant === 'secondary'
+        ? disabled
+        ? theme.primarySoft
+          : theme.accent
+        : 'transparent';
 
   const textColor =
     variant === 'outline'
       ? disabled
         ? theme.textSecondary
         : theme.primary
-    : theme.primaryContrast;
+      : variant === 'secondary'
+        ? theme.onAccent
+        : theme.primaryContrast;
 
   const borderColor = variant === 'outline' ? (disabled ? theme.border : theme.primary) : undefined;
 

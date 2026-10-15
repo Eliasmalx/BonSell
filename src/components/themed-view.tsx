@@ -1,19 +1,18 @@
 import { View, type ViewProps } from 'react-native';
 
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from '@/theme/tokens';
 
 export type ThemedViewProps = ViewProps & {
   surface?: boolean;
 };
 
 export function ThemedView({ style, surface = false, ...rest }: ThemedViewProps) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
 
   return (
     <View
       {...rest}
-      style={[{ backgroundColor: surface ? theme.backgroundElement : theme.background }, style]}
+      style={[{ backgroundColor: surface ? theme.surface : theme.background }, style]}
     />
   );
 }

@@ -1,5 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Image, View, Text, Dimensions, ScrollView, Alert, Linking } from 'react-native';
+import {
+  StyleSheet,
+  Image,
+  View,
+  Text,
+  Dimensions,
+  ScrollView,
+  Alert,
+  Linking,
+} from 'react-native';
 import { useEffect, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 
@@ -40,12 +49,14 @@ export default function ListingDetailScreen() {
       try {
         const { data: listingData, error: listingError } = await supabase
           .from('listings')
-          .select(`
+          .select(
+            `
             *,
             categories (slug, sort_order),
             areas (slug, sort_order),
             profiles!listings_user_id_fkey (id, display_name, avatar_url, created_at)
-          `)
+          `,
+          )
           .eq('id', id)
           .single();
 
@@ -61,11 +72,9 @@ export default function ListingDetailScreen() {
 
         const imageUrls = await Promise.all(
           imagesData.map(async (img) => {
-            const { data } = supabase.storage
-              .from('listing-images')
-              .getPublicUrl(img.storage_path);
+            const { data } = supabase.storage.from('listing-images').getPublicUrl(img.storage_path);
             return data.publicUrl;
-          })
+          }),
         );
 
         setListing(listingData);
@@ -150,17 +159,17 @@ export default function ListingDetailScreen() {
   };
 
   const handleDelete = async () => {
-    Alert.alert(
-      t('listing.deleteConfirm'),
-      '',
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('common.delete'), style: 'destructive', onPress: async () => {
+    Alert.alert(t('listing.deleteConfirm'), '', [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: async () => {
           const { error } = await supabase.from('listings').delete().eq('id', id);
           if (!error) router.back();
-        }},
-      ]
-    );
+        },
+      },
+    ]);
   };
 
   if (loading) {
@@ -183,31 +192,44 @@ export default function ListingDetailScreen() {
   }
 
   const isOwner = listing.user_id === user?.id;
-  const priceText = listing.price_cents === 0
-    ? t('listing.free')
-    : `$${(listing.price_cents / 100).toFixed(2)}`;
+  const priceText =
+    listing.price_cents === 0 ? t('listing.free') : `$${(listing.price_cents / 100).toFixed(2)}`;
 
   return (
     <Screen>
       <ThemedView style={styles.container}>
         {images.length > 0 && (
-          <ThemedView style={[styles.carousel, { backgroundColor: theme.backgroundElement }]}>
+          <ThemedView style={[styles.carousel, { backgroundColor: theme.surface }]}>
             <ScrollView
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={(e) => setCurrentImageIndex(Math.round(e.nativeEvent.contentOffset.x / IMAGE_WIDTH))}
+              onMomentumScrollEnd={(e) =>
+                setCurrentImageIndex(Math.round(e.nativeEvent.contentOffset.x / IMAGE_WIDTH))
+              }
               style={styles.carouselScroll}
               contentContainerStyle={styles.carouselContent}
             >
               {images.map((uri, index) => (
-                <Image key={index} source={{ uri }} style={[styles.carouselImage, { width: IMAGE_WIDTH }]} resizeMode="cover" />
+                <Image
+                  key={index}
+                  source={{ uri }}
+                  style={[styles.carouselImage, { width: IMAGE_WIDTH }]}
+                  resizeMode="cover"
+                />
               ))}
             </ScrollView>
             {images.length > 1 && (
               <ThemedView style={styles.dotsContainer}>
                 {images.map((_, index) => (
-                  <ThemedView key={index} style={[styles.dot, index === currentImageIndex && styles.dotActive]} />
+                  <ThemedView
+                    key={index}
+                    style={[
+                      styles.dot,
+                      { backgroundColor: theme.primaryContrast },
+                      index === currentImageIndex && styles.dotActive,
+                    ]}
+                  />
                 ))}
               </ThemedView>
             )}
@@ -217,8 +239,12 @@ export default function ListingDetailScreen() {
         <ThemedView style={styles.content}>
           <ThemedView style={styles.header}>
             <ThemedView style={styles.headerLeft}>
-              <ThemedText variant="title" style={styles.title}>{listing.title}</ThemedText>
-              <ThemedText variant="subtitle" style={[styles.price, { color: theme.primary }]}>{priceText}</ThemedText>
+              <ThemedText variant="title" style={styles.title}>
+                {listing.title}
+              </ThemedText>
+              <ThemedText variant="subtitle" style={[styles.price, { color: theme.primary }]}>
+                {priceText}
+              </ThemedText>
             </ThemedView>
             <ThemedView style={styles.headerRight}>
               <ThemedButton
@@ -235,7 +261,9 @@ export default function ListingDetailScreen() {
             {listing.categories && (
               <ThemedView style={styles.metaItem}>
                 <Ionicons name="grid-outline" size={16} color={theme.textSecondary} />
-                <ThemedText variant="muted">{t(`categories.${String(listing.categories.slug)}`)}</ThemedText>
+                <ThemedText variant="muted">
+                  {t(`categories.${String(listing.categories.slug)}`)}
+                </ThemedText>
               </ThemedView>
             )}
             {listing.areas && (
@@ -259,15 +287,36 @@ export default function ListingDetailScreen() {
           </ThemedView>
 
           <ThemedView style={styles.descriptionSection}>
-            <ThemedText variant="subtitle" style={styles.sectionTitle}>{t('listing.description')}</ThemedText>
-            <ThemedText variant="default">{listing.description || t('listing.noDescription')}</ThemedText>
+            <ThemedText variant="subtitle" style={styles.sectionTitle}>
+              {t('listing.description')}
+            </ThemedText>
+            <ThemedText variant="default">
+              {listing.description || t('listing.noDescription')}
+            </ThemedText>
           </ThemedView>
 
           <ThemedView style={styles.sellerSection}>
-            <ThemedText variant="subtitle" style={styles.sectionTitle}>{t('listing.sellerInfo')}</ThemedText>
+            <ThemedText variant="subtitle" style={styles.sectionTitle}>
+              {t('listing.sellerInfo')}
+            </ThemedText>
             <ThemedView style={styles.sellerRow}>
-              <View style={[styles.sellerAvatar, { backgroundColor: theme.primary }, !listing.profiles?.avatar_url && [styles.avatarPlaceholder, { backgroundColor: theme.backgroundElement }]]}>
-                <Text style={{ fontSize: 24, fontWeight: '600', color: listing.profiles?.avatar_url ? theme.primaryContrast : theme.text }}>
+              <View
+                style={[
+                  styles.sellerAvatar,
+                  { backgroundColor: theme.primary },
+                  !listing.profiles?.avatar_url && [
+                    styles.avatarPlaceholder,
+                    { backgroundColor: theme.backgroundElement },
+                  ],
+                ]}
+              >
+                <Text
+                  style={{
+                    fontSize: 24,
+                    fontWeight: '600',
+                    color: listing.profiles?.avatar_url ? theme.primaryContrast : theme.text,
+                  }}
+                >
                   {listing.profiles?.display_name?.[0]?.toUpperCase() || 'U'}
                 </Text>
               </View>
@@ -280,9 +329,26 @@ export default function ListingDetailScreen() {
           </ThemedView>
 
           <ThemedView style={styles.actions}>
-            <ThemedButton title={t('listing.contact')} onPress={handleContact} fullWidth icon={<Ionicons name="chatbubbles-outline" size={20} />} />
-            {isOwner && <ThemedButton title={t('common.delete')} onPress={handleDelete} variant="secondary" fullWidth />}
-            <ThemedButton title={t('listing.report')} onPress={handleReport} variant="outline" fullWidth />
+            <ThemedButton
+              title={t('listing.contact')}
+              onPress={handleContact}
+              fullWidth
+              icon={<Ionicons name="chatbubbles-outline" size={20} />}
+            />
+            {isOwner && (
+              <ThemedButton
+                title={t('common.delete')}
+                onPress={handleDelete}
+                variant="secondary"
+                fullWidth
+              />
+            )}
+            <ThemedButton
+              title={t('listing.report')}
+              onPress={handleReport}
+              variant="outline"
+              fullWidth
+            />
           </ThemedView>
         </ThemedView>
       </ThemedView>
@@ -292,13 +358,19 @@ export default function ListingDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  carousel: { width: '100%', height: 300, backgroundColor: '#f0f0f0' },
+  carousel: { width: '100%', height: 300 },
   carouselScroll: { flex: 1 },
   carouselContent: { paddingHorizontal: Spacing.two },
   carouselImage: { height: 300, borderRadius: Radius.md },
-  dotsContainer: { position: 'absolute', bottom: Spacing.three, flexDirection: 'row', alignSelf: 'center', gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.5)' },
-  dotActive: { backgroundColor: '#fff', width: 16, borderRadius: 4 },
+  dotsContainer: {
+    position: 'absolute',
+    bottom: Spacing.three,
+    flexDirection: 'row',
+    alignSelf: 'center',
+    gap: 6,
+  },
+  dot: { width: 8, height: 8, borderRadius: 4, opacity: 0.5 },
+  dotActive: { width: 16, borderRadius: 4, opacity: 1 },
   content: { padding: Spacing.four, gap: Spacing.four },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   headerLeft: { flex: 1 },
@@ -311,9 +383,20 @@ const styles = StyleSheet.create({
   sectionTitle: { marginBottom: Spacing.half },
   sellerSection: { gap: Spacing.two, paddingTop: Spacing.two, borderTopWidth: 1 },
   sellerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  sellerAvatar: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
+  sellerAvatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   avatarPlaceholder: {},
   sellerInfo: { flex: 1, gap: 2 },
   sellerName: { fontWeight: '600' },
-  actions: { gap: Spacing.two, marginTop: Spacing.four, paddingTop: Spacing.four, borderTopWidth: 1 },
+  actions: {
+    gap: Spacing.two,
+    marginTop: Spacing.four,
+    paddingTop: Spacing.four,
+    borderTopWidth: 1,
+  },
 });
