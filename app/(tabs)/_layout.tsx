@@ -60,6 +60,9 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={color} size={size} />,
         }}
       />
+      <Tabs.Screen name="settings" options={{ href: null }} />
+      <Tabs.Screen name="my-listings" options={{ href: null }} />
+      <Tabs.Screen name="listing/[id]" options={{ href: null }} />
     </Tabs>
   );
 }

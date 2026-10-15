@@ -25,8 +25,18 @@
     "signin": {
       "title": "Sign in",
       "subtitle": "Enter your email to receive a magic link",
+      "tab": "Sign in",
+      "tabSignUp": "Create account",
       "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Your password",
+      "confirmPasswordLabel": "Confirm password",
+      "forgotPassword": "Forgot password?",
+      "submitSignIn": "Sign in",
+      "submitSignUp": "Create account",
+      "errorSignIn": "Could not sign in. Please check your details and try again.",
+      "errorSignUp": "Could not create your account. Please try again.",
       "sendLink": "Send magic link",
       "error": "Could not send link. Please try again."
     },
@@ -55,6 +65,48 @@
     "signout": {
       "confirm": "Are you sure you want to sign out?"
     },
+    "validation": {
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordShort": "Password must be at least 6 characters.",
+      "passwordMismatch": "Passwords do not match."
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email and we will send you a reset link.",
+      "emailLabel": "Email",
+      "send": "Send reset link",
+      "sentTitle": "Check your email",
+      "sentBody": "We sent a password reset link to {{email}}.",
+      "backToSignIn": "Back to sign in",
+      "error": "Could not send the reset link. Please try again."
+    },
+    "reset": {
+      "title": "Reset password",
+      "subtitle": "Choose a new password for your account.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Reset password",
+      "cancel": "Cancel",
+      "error": "Could not reset your password. Please try again."
+    },
+    "changePassword": {
+      "title": "Change password",
+      "subtitle": "Choose a new password for your account.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Save password",
+      "success": "Your password has been changed.",
+      "error": "Could not change your password. Please try again."
+    },
+    "signInAction": "Sign in",
+    "signInToSeeFavorites": "Sign in to see your saved listings.",
+    "signInToSeeYourListings": "Sign in to manage your listings.",
+    "signInToSeeChat": "Sign in to view your conversations.",
+    "signInToFavorite": "Sign in to save this listing.",
+    "signInToContact": "Sign in to contact the seller.",
+    "signInToReport": "Sign in to report this listing.",
     "required": "Sign in required",
     "loginRequired": "Please sign in to continue"
   },
@@ -62,6 +114,8 @@
     "title": "Profile",
     "edit": "Edit profile",
     "settings": "Settings",
+    "privacy": "Privacy",
+    "account": "Account",
     "myListings": "My listings",
     "favorites": "Favorites",
     "savedSearches": "Saved searches",
@@ -69,8 +123,10 @@
     "avatar": "Profile photo",
     "changeAvatar": "Change photo",
     "removeAvatar": "Remove photo",
+    "changePassword": "Change password",
     "phoneRevealed": "Show WhatsApp number",
     "phoneRevealedDesc": "Allow buyers to see your WhatsApp number on your listings",
+    "phoneRevealedError": "Could not update your WhatsApp visibility. Please try again.",
     "editProfile": "Edit profile",
     "displayName": "Display name",
     "area": "Area",

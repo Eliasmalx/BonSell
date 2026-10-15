@@ -5,73 +5,107 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
-import { Spacing } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { getSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const supabase = getSupabase();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [loading, setLoading] = useState(false);
   const [phoneRevealed, setPhoneRevealed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadContactPreference = async () => {
+      setLoading(true);
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return;
+
+        const { data, error: contactError } = await supabase
+          .from('profile_contact')
+          .select('phone_revealed')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (contactError) throw contactError;
+        if (mounted) setPhoneRevealed(Boolean(data?.phone_revealed));
+      } catch {
+        if (mounted) setError(t('profile.phoneRevealedError'));
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    void loadContactPreference();
+    return () => {
+      mounted = false;
+    };
+  }, [supabase, t]);
 
   const handleTogglePhoneRevealed = async (newValue: boolean) => {
     setLoading(true);
+    setError(null);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
-      const { error } = await supabase
-        .from('profile_contact')
-        .upsert({
-          user_id: user.id,
-          phone_revealed: newValue,
-        });
+      const { error } = await supabase.from('profile_contact').upsert({
+        user_id: user.id,
+        phone_revealed: newValue,
+      });
       if (error) throw error;
       setPhoneRevealed(newValue);
     } catch {
-      // Error handled silently for now
+      setError(t('profile.phoneRevealedError'));
     } finally {
       setLoading(false);
     }
   };
 
   const handleSignOut = () => {
-    Alert.alert(
-      t('auth.signout.confirm'),
-      '',
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('auth.signout.confirm'), style: 'destructive', onPress: async () => {
+    Alert.alert(t('auth.signout.confirm'), '', [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('auth.signout.confirm'),
+        style: 'destructive',
+        onPress: async () => {
           await signOut();
           router.replace('/(auth)/signin' as any);
-        }},
-      ]
-    );
+        },
+      },
+    ]);
   };
 
   return (
     <Screen title={t('profile.settings')}>
       <ThemedView style={styles.container}>
         <ThemedText variant="subtitle" style={styles.sectionTitle}>
-          {t('profile.phoneRevealed') || 'Privacidad'}
+          {t('profile.privacy')}
         </ThemedText>
 
         <ThemedView style={styles.settingRow}>
           <ThemedView style={styles.settingInfo}>
-            <ThemedText variant="label">
-              {t('profile.phoneRevealed') || 'Mostrar WhatsApp'}
-            </ThemedText>
-            <ThemedText variant="muted">
-              {t('profile.phoneRevealedDesc') || 'Permitir que compradores vean tu WhatsApp en tus anuncios'}
-            </ThemedText>
+            <ThemedText variant="label">{t('profile.phoneRevealed')}</ThemedText>
+            <ThemedText variant="muted">{t('profile.phoneRevealedDesc')}</ThemedText>
           </ThemedView>
           <Switch
             value={phoneRevealed}
             onValueChange={handleTogglePhoneRevealed}
             disabled={loading}
+            accessibilityRole="switch"
+            accessibilityLabel={t('profile.phoneRevealed')}
             accessibilityState={{ checked: phoneRevealed }}
           />
         </ThemedView>
@@ -79,18 +113,18 @@ export default function SettingsScreen() {
         <ThemedView style={styles.divider} />
 
         <ThemedText variant="subtitle" style={styles.sectionTitle}>
-          {t('profile.settings') || 'Cuenta'}
+          {t('profile.account')}
         </ThemedText>
 
         <ThemedButton
-          title={t('profile.edit') || 'Editar perfil'}
+          title={t('profile.edit')}
           onPress={() => router.push('/profile/edit' as any)}
           variant="outline"
           fullWidth
         />
 
         <ThemedButton
-          title={t('profile.changePassword') || 'Cambiar contraseña'}
+          title={t('profile.changePassword')}
           onPress={() => router.push('/profile/change-password' as any)}
           variant="outline"
           fullWidth
@@ -98,8 +132,14 @@ export default function SettingsScreen() {
 
         <ThemedView style={styles.divider} />
 
+        {error ? (
+          <ThemedText variant="muted" style={{ color: theme.danger }}>
+            {error}
+          </ThemedText>
+        ) : null}
+
         <ThemedButton
-          title={t('profile.logout') || 'Cerrar sesión'}
+          title={t('profile.logout')}
           onPress={handleSignOut}
           variant="secondary"
           fullWidth
