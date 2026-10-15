@@ -142,6 +142,16 @@ export default function PublishScreen() {
         await Promise.all(uploads);
       }
 
+      setImages([]);
+      setTitle('');
+      setDescription('');
+      setPriceCents('');
+      setCategoryId(null);
+      setAreaId(null);
+      setCondition(null);
+      setIsNegotiable(false);
+      setError(null);
+
       router.replace('/(tabs)');
       Alert.alert(t('common.success'), t('publish.created'));
     } catch (err) {

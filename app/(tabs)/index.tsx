@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, Text, Dimensions, Pressable, RefreshControl } from 'react-native';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { FlashList } from '@shopify/flash-list';
+import { router, useFocusEffect } from 'expo-router';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -14,7 +15,6 @@ import { Spacing, Radius, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
-import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'react-native';
 
@@ -149,14 +149,13 @@ export default function HomeScreen() {
     }
   }, [filters, supabase]);
 
-  useEffect(() => {
-    if (supabase) {
-      const run = async () => {
-        await fetchListings(0, false);
-      };
-      void run();
-    }
-  }, [fetchListings, supabase]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!supabase) return;
+
+      void fetchListings(0, false);
+    }, [fetchListings, supabase]),
+  );
 
   if (!supabase) {
     return null;
