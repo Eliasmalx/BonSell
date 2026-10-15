@@ -24,11 +24,11 @@ export default function ReportScreen() {
   const [loading, setLoading] = useState(false);
 
   const reasons = [
-    { value: 'spam', label: 'Spam' },
-    { value: 'scam', label: 'Scam' },
-    { value: 'inappropriate', label: 'Inappropriate' },
-    { value: 'harassment', label: 'Harassment' },
-    { value: 'other', label: 'Other' },
+    { value: 'spam' },
+    { value: 'scam' },
+    { value: 'inappropriate' },
+    { value: 'harassment' },
+    { value: 'other' },
   ];
 
   const handleSubmit = async () => {
@@ -42,29 +42,38 @@ export default function ReportScreen() {
         details: details.trim() || null,
       });
       if (error) throw error;
-      Alert.alert(t('common.success'), t('listing.reported') || 'Reported');
+      Alert.alert(t('common.success'), t('listing.reported'));
       router.back();
-    } catch (err) {
-      Alert.alert(t('common.error'), String(err));
+    } catch {
+      Alert.alert(t('common.error'), t('report.submitError'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Screen title={t('listing.report') || 'Report'}>
+    <Screen title={t('listing.report')}>
       <ThemedView style={styles.container}>
-        <ThemedText variant="label">{t('report.reason') || 'Reason'}</ThemedText>
-        <ThemedSelect value={reason} onChange={setReason} options={reasons.map((r) => ({ value: r.value, label: t(`report.reasons.${r.value}`) }))} />
+        <ThemedText variant="label">{t('report.reason')}</ThemedText>
+        <ThemedSelect
+          value={reason}
+          onChange={setReason}
+          options={reasons.map((r) => ({ value: r.value, label: t(`report.reasons.${r.value}`) }))}
+        />
         <ThemedTextInput
-          label={t('report.details') || 'Details'}
-          placeholder={t('report.detailsPlaceholder') || 'Additional info...'}
+          label={t('report.details')}
+          placeholder={t('report.detailsPlaceholder')}
           value={details}
           onChangeText={setDetails}
           multiline
           numberOfLines={4}
         />
-        <ThemedButton title={loading ? t('common.loading') : t('listing.report')} onPress={handleSubmit} disabled={loading} fullWidth />
+        <ThemedButton
+          title={loading ? t('common.loading') : t('listing.report')}
+          onPress={handleSubmit}
+          disabled={loading}
+          fullWidth
+        />
       </ThemedView>
     </Screen>
   );

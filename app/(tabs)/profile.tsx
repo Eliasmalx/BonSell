@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Alert, Linking } from 'react-native';
+import { Alert, Linking, Platform } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -33,17 +33,20 @@ export default function ProfileScreen() {
   };
 
   const handleSignOut = () => {
-    Alert.alert(
-      t('auth.signout.confirm'),
-      '',
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('auth.signout.confirm'), style: 'destructive', onPress: async () => {
-          await signOut();
-          router.replace('/(auth)/signin' as any);
-        }},
-      ]
-    );
+    const completeSignOut = async () => {
+      await signOut();
+      router.replace('/(auth)/signin' as any);
+    };
+
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm(t('auth.signout.confirm'))) void completeSignOut();
+      return;
+    }
+
+    Alert.alert(t('auth.signout.confirm'), '', [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('profile.logout'), style: 'destructive', onPress: () => void completeSignOut() },
+    ]);
   };
 
   const handleMyListings = () => {
@@ -55,21 +58,33 @@ export default function ProfileScreen() {
       <ThemedView style={styles.container}>
         {/* Avatar section */}
         <ThemedView style={styles.avatarSection}>
-            <ThemedView style={[styles.avatarWrapper, { borderColor: theme.background }]}>
-              {user?.user_metadata?.avatar_url ? (
-                <ThemedView style={[styles.avatar, { backgroundColor: theme.primary }]}>
-                  <ThemedText style={{ fontSize: 48, color: theme.primaryContrast }}>
-                    {user.user_metadata.avatar_url.startsWith('http') ? '🖼️' : user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
-                  </ThemedText>
-                </ThemedView>
-              ) : (
-                <ThemedView style={[styles.avatar, styles.avatarPlaceholder, { backgroundColor: theme.backgroundElement }]}>
-                  <ThemedText style={{ fontSize: 48, fontWeight: '600', color: theme.text }}>
-                    {user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
-                  </ThemedText>
-                </ThemedView>
-              )}
-            </ThemedView>
+          <ThemedView style={[styles.avatarWrapper, { borderColor: theme.background }]}>
+            {user?.user_metadata?.avatar_url ? (
+              <ThemedView style={[styles.avatar, { backgroundColor: theme.primary }]}>
+                <ThemedText style={{ fontSize: 48, color: theme.primaryContrast }}>
+                  {user.user_metadata.avatar_url.startsWith('http')
+                    ? '🖼️'
+                    : user?.user_metadata?.full_name?.[0]?.toUpperCase() ||
+                      user?.email?.[0]?.toUpperCase() ||
+                      'U'}
+                </ThemedText>
+              </ThemedView>
+            ) : (
+              <ThemedView
+                style={[
+                  styles.avatar,
+                  styles.avatarPlaceholder,
+                  { backgroundColor: theme.backgroundElement },
+                ]}
+              >
+                <ThemedText style={{ fontSize: 48, fontWeight: '600', color: theme.text }}>
+                  {user?.user_metadata?.full_name?.[0]?.toUpperCase() ||
+                    user?.email?.[0]?.toUpperCase() ||
+                    'U'}
+                </ThemedText>
+              </ThemedView>
+            )}
+          </ThemedView>
         </ThemedView>
 
         {/* Name and email */}

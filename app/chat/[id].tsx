@@ -38,10 +38,20 @@ export default function ChatThread() {
     };
     load();
 
-    const channel = supabase.channel(`conv:${id}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}` }, (payload) => {
-        setMessages((prev) => [...prev, payload.new]);
-      })
+    const channel = supabase
+      .channel(`conv:${id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${id}`,
+        },
+        (payload) => {
+          setMessages((prev) => [...prev, payload.new]);
+        },
+      )
       .subscribe();
     channelRef.current = channel;
 
@@ -52,7 +62,9 @@ export default function ChatThread() {
 
   const send = async () => {
     if (!text.trim() || !supabase || !user) return;
-    await supabase.from('messages').insert({ conversation_id: id, sender_id: user.id, body: text.trim() });
+    await supabase
+      .from('messages')
+      .insert({ conversation_id: id, sender_id: user.id, body: text.trim() });
     setText('');
   };
 
@@ -75,15 +87,28 @@ export default function ChatThread() {
   };
 
   return (
-    <Screen title="Chat">
+    <Screen title={t('chat.title')}>
       {loading ? (
         <LoadingState message={t('common.loading')} />
       ) : (
-        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <FlatList data={messages} renderItem={renderItem} keyExtractor={(i) => i.id} contentContainerStyle={styles.list} />
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <FlatList
+            data={messages}
+            renderItem={renderItem}
+            keyExtractor={(i) => i.id}
+            contentContainerStyle={styles.list}
+          />
           <View style={styles.inputRow}>
-            <ThemedTextInput value={text} onChangeText={setText} placeholder={t('chat.typeMessage') || 'Type a message...'} style={styles.input} />
-            <ThemedButton title={t('chat.send') || 'Send'} onPress={send} />
+            <ThemedTextInput
+              value={text}
+              onChangeText={setText}
+              placeholder={t('chat.typeMessage')}
+              style={styles.input}
+            />
+            <ThemedButton title={t('chat.send')} onPress={send} />
           </View>
         </KeyboardAvoidingView>
       )}

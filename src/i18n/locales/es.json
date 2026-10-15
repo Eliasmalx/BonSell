@@ -118,12 +118,14 @@
     "phoneRevealedDesc": "Permitir que los compradores vean tu WhatsApp en tus anuncios",
     "phoneRevealedError": "No se pudo actualizar la visibilidad de tu WhatsApp. Inténtalo de nuevo.",
     "editProfile": "Editar perfil",
+    "editSubtitle": "Actualiza la información de tu perfil",
     "displayName": "Nombre visible",
     "area": "Zona",
     "bio": "Bio",
     "save": "Guardar cambios",
     "cancel": "Cancelar",
-    "changePassword": "Cambiar contraseña"
+    "changePassword": "Cambiar contraseña",
+    "saveError": "No se pudo guardar tu perfil. Inténtalo de nuevo."
   },
   "settings": {
     "language": "Idioma",
@@ -149,5 +151,23 @@
     "pets": "Mascotas",
     "flea-market-free": "Mercadillo & Gratis",
     "events-community": "Eventos & Comunidad"
+  },
+  "chat": {
+    "title": "Chat",
+    "typeMessage": "Escribe un mensaje...",
+    "send": "Enviar"
+  },
+  "report": {
+    "reason": "Motivo",
+    "reasons": {
+      "spam": "Spam",
+      "scam": "Estafa",
+      "inappropriate": "Contenido inapropiado",
+      "harassment": "Acoso",
+      "other": "Otro"
+    },
+    "details": "Detalles",
+    "detailsPlaceholder": "Información adicional...",
+    "submitError": "No se pudo enviar el reporte. Inténtalo de nuevo."
   }
 }

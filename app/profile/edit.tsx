@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Alert, Linking, Switch } from 'react-native';
+import { StyleSheet, Switch } from 'react-native';
 import { useState } from 'react';
 
 import { Screen } from '@/components/screen';
@@ -8,8 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
 import { AreaPicker } from '@/components/area-picker';
-import { LoadingState } from '@/components/states';
-import { Spacing, Radius, Colors } from '@/constants/theme';
+import { Spacing, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { getSupabase } from '@/lib/supabase';
@@ -24,7 +23,9 @@ export default function EditProfileScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const [displayName, setDisplayName] = useState(user?.user_metadata?.full_name || '');
-  const [areaId, setAreaId] = useState<string | null>(user?.user_metadata?.area_id?.toString() || null);
+  const [areaId, setAreaId] = useState<string | null>(
+    user?.user_metadata?.area_id?.toString() || null,
+  );
   const [bio, setBio] = useState(user?.user_metadata?.bio || '');
   const [phone, setPhone] = useState('');
   const [phoneRevealed, setPhoneRevealed] = useState(false);
@@ -49,52 +50,46 @@ export default function EditProfileScreen() {
       if (profileError) throw profileError;
 
       if (phone.trim()) {
-        const { error: contactError } = await supabase
-          .from('profile_contact')
-          .upsert({
-            user_id: user?.id,
-            phone_e164: phone.trim(),
-            phone_revealed: phoneRevealed,
-          });
+        const { error: contactError } = await supabase.from('profile_contact').upsert({
+          user_id: user?.id,
+          phone_e164: phone.trim(),
+          phone_revealed: phoneRevealed,
+        });
         if (contactError) throw contactError;
       }
 
       await refreshSession();
       router.back();
     } catch {
-      setError('No se pudo guardar el perfil. Inténtalo de nuevo.');
+      setError(t('profile.saveError'));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    router.back();
-  };
-
   return (
-    <Screen title="Editar perfil">
+    <Screen title={t('profile.edit')}>
       <ThemedView style={styles.container}>
         <ThemedText variant="muted" style={styles.subtitle}>
-          Actualiza tu información de perfil
+          {t('profile.editSubtitle')}
         </ThemedText>
 
         <ThemedTextInput
-          label="Nombre visible"
-          placeholder="Tu nombre"
+          label={t('profile.displayName')}
+          placeholder={t('auth.onboarding.displayNamePlaceholder')}
           value={displayName}
           onChangeText={setDisplayName}
           autoCapitalize="words"
         />
 
         <ThemedText variant="label" style={styles.label}>
-          Tu zona
+          {t('profile.area')}
         </ThemedText>
         <AreaPicker value={areaId} onChange={setAreaId} />
 
         <ThemedTextInput
-          label="Bio"
-          placeholder="Cuéntale a otros sobre ti"
+          label={t('profile.bio')}
+          placeholder={t('auth.onboarding.bioPlaceholder')}
           value={bio}
           onChangeText={setBio}
           multiline
@@ -102,34 +97,44 @@ export default function EditProfileScreen() {
         />
 
         <ThemedText variant="label" style={styles.sectionLabel}>
-          Teléfono (opcional)
+          {t('auth.onboarding.phone')}
         </ThemedText>
         <ThemedTextInput
-          placeholder="+599 123 4567"
+          placeholder={t('auth.onboarding.phonePlaceholder')}
           value={phone}
           onChangeText={setPhone}
           keyboardType="phone-pad"
         />
         <ThemedView style={styles.checkboxRow}>
-          <Switch value={phoneRevealed} onValueChange={setPhoneRevealed} accessibilityState={{ checked: phoneRevealed }} />
-          <ThemedText variant="muted">Mostrar mi WhatsApp en anuncios</ThemedText>
+          <Switch
+            value={phoneRevealed}
+            onValueChange={setPhoneRevealed}
+            accessibilityRole="switch"
+            accessibilityLabel={t('profile.phoneRevealed')}
+            accessibilityState={{ checked: phoneRevealed }}
+          />
+          <ThemedText variant="muted">{t('auth.onboarding.phoneRevealed')}</ThemedText>
         </ThemedView>
 
         <ThemedButton
-          title={loading ? 'Guardando...' : 'Guardar cambios'}
+          title={loading ? t('common.loading') : t('profile.save')}
           onPress={handleSave}
           disabled={loading || !displayName.trim()}
           fullWidth
         />
 
         <ThemedButton
-          title="Cancelar"
+          title={t('profile.cancel')}
           onPress={() => router.back()}
           variant="outline"
           fullWidth
         />
 
-        {error && <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
+        {error && (
+          <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>
+            {error}
+          </ThemedText>
+        )}
       </ThemedView>
     </Screen>
   );

@@ -118,12 +118,14 @@
     "phoneRevealedDesc": "Kopers mogen je WhatsApp-nummer bij je advertenties zien",
     "phoneRevealedError": "De zichtbaarheid van je WhatsApp kon niet worden bijgewerkt. Probeer het opnieuw.",
     "editProfile": "Profiel bewerken",
+    "editSubtitle": "Werk je profielgegevens bij",
     "displayName": "Weergavenaam",
     "area": "Gebied",
     "bio": "Bio",
     "save": "Wijzigingen opslaan",
     "cancel": "Annuleren",
-    "changePassword": "Wachtwoord wijzigen"
+    "changePassword": "Wachtwoord wijzigen",
+    "saveError": "Je profiel kon niet worden opgeslagen. Probeer het opnieuw."
   },
   "settings": {
     "language": "Taal",
@@ -149,5 +151,23 @@
     "pets": "Huisdieren",
     "flea-market-free": "Rommelmarkt & Gratis",
     "events-community": "Evenementen & Gemeenschap"
+  },
+  "chat": {
+    "title": "Chat",
+    "typeMessage": "Typ een bericht...",
+    "send": "Versturen"
+  },
+  "report": {
+    "reason": "Reden",
+    "reasons": {
+      "spam": "Spam",
+      "scam": "Oplichting",
+      "inappropriate": "Ongepaste inhoud",
+      "harassment": "Intimidatie",
+      "other": "Overig"
+    },
+    "details": "Details",
+    "detailsPlaceholder": "Aanvullende informatie...",
+    "submitError": "Het rapport kon niet worden verzonden. Probeer het opnieuw."
   }
 }

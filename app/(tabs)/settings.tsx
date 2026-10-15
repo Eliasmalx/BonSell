@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Alert, Switch } from 'react-native';
+import { StyleSheet, Alert, Platform, Switch } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -75,15 +75,22 @@ export default function SettingsScreen() {
   };
 
   const handleSignOut = () => {
+    const completeSignOut = async () => {
+      await signOut();
+      router.replace('/(auth)/signin' as any);
+    };
+
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm(t('auth.signout.confirm'))) void completeSignOut();
+      return;
+    }
+
     Alert.alert(t('auth.signout.confirm'), '', [
       { text: t('common.cancel'), style: 'cancel' },
       {
-        text: t('auth.signout.confirm'),
+        text: t('profile.logout'),
         style: 'destructive',
-        onPress: async () => {
-          await signOut();
-          router.replace('/(auth)/signin' as any);
-        },
+        onPress: () => void completeSignOut(),
       },
     ]);
   };

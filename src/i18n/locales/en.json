@@ -113,6 +113,7 @@
   "profile": {
     "title": "Profile",
     "edit": "Edit profile",
+    "editSubtitle": "Update your profile information",
     "settings": "Settings",
     "privacy": "Privacy",
     "account": "Account",
@@ -132,7 +133,8 @@
     "area": "Area",
     "bio": "Bio",
     "save": "Save changes",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "saveError": "Could not save your profile. Please try again."
   },
   "home": {
     "title": "BonSell",
@@ -222,8 +224,16 @@
   },
   "report": {
     "reason": "Reason",
+    "reasons": {
+      "spam": "Spam",
+      "scam": "Scam",
+      "inappropriate": "Inappropriate content",
+      "harassment": "Harassment",
+      "other": "Other"
+    },
     "details": "Details",
-    "detailsPlaceholder": "Additional information..."
+    "detailsPlaceholder": "Additional information...",
+    "submitError": "Could not submit the report. Please try again."
   },
   "myListings": {
     "empty": {
