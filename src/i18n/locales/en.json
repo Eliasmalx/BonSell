@@ -137,6 +137,8 @@
     "saveError": "Could not save your profile. Please try again."
   },
   "home": {
+    "categories": "Browse by category",
+    "search": "Search",
     "title": "BonSell",
     "welcome": "Buy and sell in Bonaire",
     "searchPlaceholder": "Search listings...",

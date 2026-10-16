@@ -210,6 +210,8 @@
     "profile": "Perfil"
   },
   "home": {
+    "categories": "Explorar por categoría",
+    "search": "Buscar",
     "title": "BonSell",
     "welcome": "Compra y vende en Bonaire",
     "searchPlaceholder": "Buscar anuncios...",

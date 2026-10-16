@@ -223,6 +223,8 @@
     "profile": "Profiel"
   },
   "home": {
+    "categories": "Bladeren per categorie",
+    "search": "Zoeken",
     "title": "BonSell",
     "welcome": "Kopen en verkopen op Bonaire",
     "searchPlaceholder": "Advertenties zoeken...",

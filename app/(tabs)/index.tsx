@@ -17,23 +17,11 @@ import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'react-native';
+import { BrandMark } from '@/components/brand-mark';
+import { CategoryStrip } from '@/components/category-strip';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ITEM_WIDTH = (SCREEN_WIDTH - Spacing.four * 2 - Spacing.two) / 2;
-
-const categoryOptions = [
-  { id: '1', label: 'Housing', slug: 'housing' },
-  { id: '2', label: 'Vehicles', slug: 'vehicles' },
-  { id: '3', label: 'Boats & Diving', slug: 'boats-diving' },
-  { id: '4', label: 'Jobs', slug: 'jobs' },
-  { id: '5', label: 'Services', slug: 'services' },
-  { id: '6', label: 'Tech & Electronics', slug: 'tech-electronics' },
-  { id: '7', label: 'Home & Garden', slug: 'home-garden' },
-  { id: '8', label: 'Fashion, Baby & Kids', slug: 'fashion-baby-kids' },
-  { id: '9', label: 'Pets', slug: 'pets' },
-  { id: '10', label: 'Flea Market & Free', slug: 'flea-market-free' },
-  { id: '11', label: 'Events & Community', slug: 'events-community' },
-];
 
 const areaOptions = [
   { id: '1', label: 'Kralendijk' },
@@ -203,8 +191,15 @@ export default function HomeScreen() {
   );
 
   return (
-    <Screen title={t('home.title')}>
+    <Screen>
       <ThemedView style={styles.container}>
+        <ThemedView style={styles.hero}>
+          <BrandMark appName={t('common.appName')} />
+          <ThemedText variant="subtitle" style={styles.welcome}>
+            {t('home.welcome')}
+          </ThemedText>
+        </ThemedView>
+
         {/* Search Bar */}
         <ThemedView style={[styles.searchBar, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
           <ThemedTextInput
@@ -221,6 +216,14 @@ export default function HomeScreen() {
             accessibilityLabel={t('home.search')}
           />
         </ThemedView>
+
+        <ThemedText variant="subtitle" style={styles.sectionTitle}>
+          {t('home.categories')}
+        </ThemedText>
+        <CategoryStrip
+          selectedId={filters.categoryId}
+          onSelect={(categoryId) => setFilters((prev) => ({ ...prev, categoryId }))}
+        />
 
         {/* Results */}
         {loading ? (
@@ -258,6 +261,19 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  hero: {
+    paddingHorizontal: Spacing.four,
+    paddingBottom: Spacing.two,
+    gap: Spacing.one,
+  },
+  welcome: {
+    maxWidth: 320,
+  },
+  sectionTitle: {
+    paddingHorizontal: Spacing.four,
+    marginTop: Spacing.three,
+    marginBottom: Spacing.two,
   },
   searchBar: {
     flexDirection: 'row',
