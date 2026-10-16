@@ -139,6 +139,10 @@
   "home": {
     "categories": "Browse by category",
     "search": "Search",
+    "fetchError": "Could not load listings",
+    "retry": "Retry",
+    "emptyFilteredTitle": "No matching listings",
+    "emptyFilteredDescription": "Try changing your search or filters.",
     "title": "BonSell",
     "welcome": "Buy and sell in Bonaire",
     "searchPlaceholder": "Search listings...",

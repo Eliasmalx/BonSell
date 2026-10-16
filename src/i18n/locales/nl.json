@@ -225,6 +225,10 @@
   "home": {
     "categories": "Bladeren per categorie",
     "search": "Zoeken",
+    "fetchError": "Advertenties konden niet worden geladen",
+    "retry": "Opnieuw proberen",
+    "emptyFilteredTitle": "Geen passende advertenties",
+    "emptyFilteredDescription": "Probeer je zoekopdracht of filters aan te passen.",
     "title": "BonSell",
     "welcome": "Kopen en verkopen op Bonaire",
     "searchPlaceholder": "Advertenties zoeken...",

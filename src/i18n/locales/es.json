@@ -212,6 +212,10 @@
   "home": {
     "categories": "Explorar por categoría",
     "search": "Buscar",
+    "fetchError": "No se pudieron cargar los anuncios",
+    "retry": "Intentar de nuevo",
+    "emptyFilteredTitle": "No hay anuncios coincidentes",
+    "emptyFilteredDescription": "Prueba a cambiar la búsqueda o los filtros.",
     "title": "BonSell",
     "welcome": "Compra y vende en Bonaire",
     "searchPlaceholder": "Buscar anuncios...",
