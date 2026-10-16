@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, FlatList, Alert, View, Text, Image, Pressable, RefreshControl } from 'react-native';
+import { StyleSheet, FlatList, Alert, Platform, View, Text, Image, Pressable, RefreshControl } from 'react-native';
 import { useEffect, useState, useCallback } from 'react';
 
 import { Screen } from '@/components/screen';
@@ -82,61 +82,75 @@ export default function MyListingsScreen() {
 
   const onRefresh = () => fetchListings(true);
 
+  const handleDelete = async (item: any) => {
+    const { error } = await supabase.from('listings').update({ status: 'removed' }).eq('id', item.id);
+    if (error) {
+      Alert.alert(t('common.error'));
+      return;
+    }
+    setListings((prev) => prev.filter((listing) => listing.id !== item.id));
+  };
+
+  const confirmDelete = (item: any) => {
+    const message = t('listing.deleteConfirm');
+
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm(message)) void handleDelete(item);
+      return;
+    }
+
+    Alert.alert(message, '', [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: () => void handleDelete(item),
+      },
+    ]);
+  };
+
   const formatPrice = (cents: number) => {
     if (cents === 0) return t('listing.free');
     return `$${(cents / 100).toFixed(2)}`;
   };
 
   const renderItem = ({ item }: { item: any }) => (
-    <Pressable
-      key={item.id}
+    <View
       style={[styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
-      onPress={() => router.push(`/listing/${item.id}` as any)}
-      accessibilityRole="button"
-      accessibilityLabel={item.title}
     >
-      <Image
-        source={{ uri: item.images[0] || 'https://via.placeholder.com/100' }}
-        style={styles.itemImage}
-        resizeMode="cover"
-      />
-      <View style={styles.itemInfo}>
-        <Text style={[styles.itemTitle, { color: theme.text }]}>{item.title}</Text>
-        <Text style={[styles.itemPrice, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
-        <Text style={[styles.itemStatus, { color: theme.textSecondary }]}>{item.status}</Text>
-        <Text style={[styles.itemDate, { color: theme.textSecondary }]}>{new Date(item.created_at).toLocaleDateString()}</Text>
-      </View>
+      <Pressable
+        style={styles.itemMain}
+        onPress={() => router.push(`/listing/${item.id}` as any)}
+        accessibilityRole="button"
+        accessibilityLabel={item.title}
+      >
+        <Image
+          source={{ uri: item.images?.[0] || 'https://via.placeholder.com/100' }}
+          style={styles.itemImage}
+          resizeMode="cover"
+        />
+        <View style={styles.itemInfo}>
+          <Text style={[styles.itemTitle, { color: theme.text }]}>{item.title}</Text>
+          <Text style={[styles.itemPrice, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
+          <Text style={[styles.itemStatus, { color: theme.textSecondary }]}>{item.status}</Text>
+          <Text style={[styles.itemDate, { color: theme.textSecondary }]}>{new Date(item.created_at).toLocaleDateString()}</Text>
+        </View>
+      </Pressable>
       <View style={styles.itemActions}>
         <ThemedButton
           title={t('listing.edit')}
           onPress={() => router.push(`/profile/edit/${item.id}` as any)}
           variant="outline"
-          style={styles.actionBtn}
           accessibilityLabel={`${t('listing.edit')} ${item.title}`}
         />
         <ThemedButton
           title={t('listing.delete')}
-          onPress={() => Alert.alert(
-            t('listing.deleteConfirm'),
-            '',
-            [
-              { text: t('common.cancel'), style: 'cancel' },
-              { text: t('common.delete'), style: 'destructive', onPress: async () => {
-                const { error } = await supabase.from('listings').update({ status: 'removed' }).eq('id', item.id);
-                if (error) {
-                  Alert.alert(t('common.error'));
-                  return;
-                }
-                setListings((prev) => prev.filter((l) => l.id !== item.id));
-              }},
-            ]
-          )}
+          onPress={() => confirmDelete(item)}
           variant="secondary"
-          style={styles.actionBtn}
           accessibilityLabel={`${t('listing.delete')} ${item.title}`}
         />
       </View>
-    </Pressable>
+    </View>
   );
 
   if (loading) {
@@ -185,6 +199,11 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 12,
   },
+  itemMain: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 12,
+  },
   itemImage: {
     width: 80,
     height: 80,
@@ -212,8 +231,5 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 8,
     justifyContent: 'center',
-  },
-  actionBtn: {
-    width: '100%',
   },
 });

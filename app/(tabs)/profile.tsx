@@ -84,7 +84,7 @@ export default function ProfileScreen() {
   };
 
   const handleMyListings = () => {
-    router.push('/profile/my-listings' as any);
+    router.push('/(tabs)/my-listings' as any);
   };
 
   return (
