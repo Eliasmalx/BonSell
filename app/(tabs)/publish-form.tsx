@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Dispatch, SetStateAction } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
@@ -88,102 +88,130 @@ export function PublishForm({
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       {loading && <LoadingState message={t('publish.creating')} />}
-      <ThemedTextInput
-        label={t('publish.titleLabel')}
-        placeholder={t('publish.titlePlaceholder')}
-        value={title}
-        onChangeText={setTitle}
-        autoCapitalize="words"
-        error={error === t('publish.titleRequired') ? error : null}
-      />
-      <ThemedTextInput
-        label={t('publish.descriptionLabel')}
-        placeholder={t('publish.descriptionPlaceholder')}
-        value={description}
-        onChangeText={setDescription}
-        multiline
-        numberOfLines={4}
-      />
-      <ThemedView style={styles.row}>
+      <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+        <View style={styles.sectionHeader}>
+          <Ionicons name="create-outline" size={20} color={theme.primary} />
+          <ThemedText variant="subtitle">{t('publish.titleLabel')}</ThemedText>
+        </View>
+        <ThemedTextInput
+          label={t('publish.titleLabel')}
+          placeholder={t('publish.titlePlaceholder')}
+          value={title}
+          onChangeText={setTitle}
+          autoCapitalize="words"
+          error={error === t('publish.titleRequired') ? error : null}
+        />
+        <ThemedTextInput
+          label={t('publish.descriptionLabel')}
+          placeholder={t('publish.descriptionPlaceholder')}
+          value={description}
+          onChangeText={setDescription}
+          multiline
+          numberOfLines={4}
+          style={styles.descriptionInput}
+        />
+      </ThemedView>
+
+      <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+        <View style={styles.sectionHeader}>
+          <Ionicons name="pricetag-outline" size={20} color={theme.primary} />
+          <ThemedText variant="subtitle">{t('publish.priceLabel')}</ThemedText>
+        </View>
         <ThemedTextInput
           label={t('publish.priceLabel')}
           placeholder={t('publish.pricePlaceholder')}
           value={priceCents}
           onChangeText={setPriceCents}
           keyboardType="numeric"
-          style={styles.halfInput}
         />
-        <ThemedButton
-          title={isNegotiable ? t('publish.negotiableYes') : t('publish.negotiableNo')}
+        <Pressable
           onPress={() => setIsNegotiable(!isNegotiable)}
-          variant="outline"
-          style={styles.negotiableButton}
+          accessibilityRole="checkbox"
+          accessibilityLabel={t('publish.negotiableLabel')}
+          accessibilityState={{ checked: isNegotiable }}
+          style={[
+            styles.checkboxRow,
+            { borderColor: isNegotiable ? theme.primary : theme.border, backgroundColor: isNegotiable ? theme.primarySoft : theme.background },
+          ]}
+        >
+          <Ionicons
+            name={isNegotiable ? 'checkbox' : 'square-outline'}
+            size={22}
+            color={isNegotiable ? theme.primary : theme.textSecondary}
+          />
+          <ThemedText>{t('publish.negotiableLabel')}</ThemedText>
+        </Pressable>
+      </ThemedView>
+
+      <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+        <View style={styles.sectionHeader}>
+          <Ionicons name="options-outline" size={20} color={theme.primary} />
+          <ThemedText variant="subtitle">{t('publish.categoryLabel')}</ThemedText>
+        </View>
+        <ThemedText variant="label" style={styles.label}>
+          {t('publish.categoryLabel')}
+        </ThemedText>
+        <ThemedSelect
+          value={categoryId}
+          onChange={setCategoryId}
+          accessibilityLabel={t('publish.categoryLabel')}
+          options={categoryOptions.map((category) => ({
+            value: category.id,
+            label: t(category.labelKey),
+          }))}
+        />
+        <ThemedText variant="label" style={styles.label}>
+          {t('publish.areaLabel')}
+        </ThemedText>
+        <AreaPicker value={areaId} onChange={setAreaId} />
+        <ThemedText variant="label" style={styles.label}>
+          {t('publish.conditionLabel')}
+        </ThemedText>
+        <ThemedSelect
+          value={condition}
+          onChange={setCondition}
+          accessibilityLabel={t('publish.conditionLabel')}
+          options={conditionOptions.map((option) => ({
+            value: option.value,
+            label: t(option.labelKey),
+          }))}
         />
       </ThemedView>
-      <ThemedText variant="label" style={styles.label}>
-        {t('publish.categoryLabel')}
-      </ThemedText>
-      <ThemedSelect
-        value={categoryId}
-        onChange={setCategoryId}
-        accessibilityLabel={t('publish.categoryLabel')}
-        options={categoryOptions.map((category) => ({
-          value: category.id,
-          label: t(category.labelKey),
-        }))}
-      />
-      <ThemedText variant="label" style={styles.label}>
-        {t('publish.areaLabel')}
-      </ThemedText>
-      <AreaPicker value={areaId} onChange={setAreaId} />
-      <ThemedText variant="label" style={styles.label}>
-        {t('publish.conditionLabel')}
-      </ThemedText>
-      <ThemedSelect
-        value={condition}
-        onChange={setCondition}
-        accessibilityLabel={t('publish.conditionLabel')}
-        options={conditionOptions.map((option) => ({
-          value: option.value,
-          label: t(option.labelKey),
-        }))}
-      />
-      <Pressable
-        onPress={() => setIsNegotiable(!isNegotiable)}
-        accessibilityRole="checkbox"
-        accessibilityLabel={t('publish.negotiableLabel')}
-        accessibilityState={{ checked: isNegotiable }}
-      >
-        <ThemedText variant="muted">{t('publish.negotiableLabel')}</ThemedText>
-      </Pressable>
-      <ThemedText variant="label" style={styles.sectionLabel}>
-        {t('publish.photosLabel')} ({images.length}/{maxImages})
-      </ThemedText>
-      <ThemedView style={styles.imagesGrid}>
-        {images.map((uri, index) => (
-          <ThemedView key={index} style={styles.imageWrapper}>
-            <Image source={{ uri }} style={styles.image} resizeMode="cover" />
-            <Pressable
-              style={styles.removeBtn}
-              onPress={() => removeImage(index)}
-              accessibilityRole="button"
-              accessibilityLabel={t('publish.removePhoto', { index: index + 1 })}
-            >
-              <Ionicons name="close-circle" size={20} color={theme.primaryContrast} />
-            </Pressable>
-          </ThemedView>
-        ))}
-        {images.length < maxImages && (
-          <ThemedButton
-            title={uploading ? t('common.loading') : t('publish.addPhotos')}
-            onPress={pickImages}
-            disabled={uploading}
-            variant="outline"
-            fullWidth
-          />
-        )}
+
+      <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+        <View style={styles.sectionHeader}>
+          <Ionicons name="images-outline" size={20} color={theme.primary} />
+          <ThemedText variant="subtitle">
+            {t('publish.photosLabel')} ({images.length}/{maxImages})
+          </ThemedText>
+        </View>
+        <View style={styles.imagesGrid}>
+          {images.map((uri, index) => (
+            <ThemedView key={index} style={styles.imageWrapper}>
+              <Image source={{ uri }} style={styles.image} resizeMode="cover" />
+              <Pressable
+                style={[styles.removeBtn, { backgroundColor: theme.text }]}
+                onPress={() => removeImage(index)}
+                accessibilityRole="button"
+                accessibilityLabel={t('publish.removePhoto', { index: index + 1 })}
+              >
+                <Ionicons name="close" size={18} color={theme.primaryContrast} />
+              </Pressable>
+            </ThemedView>
+          ))}
+          {images.length < maxImages && (
+            <ThemedButton
+              title={uploading ? t('common.loading') : t('publish.addPhotos')}
+              onPress={pickImages}
+              disabled={uploading}
+              variant="outline"
+              fullWidth
+              icon={<Ionicons name="camera-outline" size={20} color={theme.primary} />}
+            />
+          )}
+        </View>
       </ThemedView>
       {error && <ThemedText style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
       <ThemedButton
@@ -197,17 +225,17 @@ export function PublishForm({
 }
 
 const styles = StyleSheet.create({
-  container: { padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six },
-  row: { flexDirection: 'row', gap: Spacing.two },
-  halfInput: { flex: 1 },
-  negotiableButton: { height: 48, justifyContent: 'center', paddingHorizontal: Spacing.three },
+  container: { padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six },
+  section: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.three },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  descriptionInput: { minHeight: 112, textAlignVertical: 'top' },
+  checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.two },
   label: { marginTop: Spacing.two },
-  sectionLabel: { marginTop: Spacing.four, marginBottom: Spacing.two },
   imagesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   imageWrapper: {
     position: 'relative',
-    width: 90,
-    height: 90,
+    width: 96,
+    height: 96,
     borderRadius: Radius.md,
     overflow: 'hidden',
   },
@@ -216,9 +244,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 4,
     right: 4,
-    backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: 12,
-    padding: 4,
+    padding: 3,
   },
   error: { textAlign: 'center' },
 });

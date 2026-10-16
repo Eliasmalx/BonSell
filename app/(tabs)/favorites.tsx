@@ -3,9 +3,7 @@ import { StyleSheet, FlatList, View, Text, Image, Pressable, RefreshControl } fr
 import { useEffect, useState, useCallback } from 'react';
 
 import { Screen } from '@/components/screen';
-import { ThemedView } from '@/components/themed-view';
-import { LoadingState } from '@/components/states';
-import { EmptyState } from '@/components/states';
+import { EmptyState, LoadingState } from '@/components/states';
 import { Colors, Spacing, Radius } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';

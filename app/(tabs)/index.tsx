@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, Text, Dimensions, Pressable, RefreshControl, Keyboard } from 'react-native';
+import { StyleSheet, View, Text, useWindowDimensions, Pressable, RefreshControl, Keyboard, Image } from 'react-native';
 import { useState, useCallback } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { router, useFocusEffect } from 'expo-router';
@@ -13,17 +13,14 @@ import { Spacing, Radius, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'react-native';
 import { BrandMark } from '@/components/brand-mark';
 import { CategoryStrip, categoryOptions } from '@/components/category-strip';
 import { areas } from '@/constants/areas';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const ITEM_WIDTH = (SCREEN_WIDTH - Spacing.four * 2 - Spacing.two) / 2;
-
 export default function HomeScreen() {
   const supabase = useSupabase();
   const { t, i18n } = useTranslation();
+  const { width: screenWidth } = useWindowDimensions();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +30,7 @@ export default function HomeScreen() {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(0);
   const [draftQuery, setDraftQuery] = useState('');
+  const itemWidth = Math.max((screenWidth - Spacing.four * 2 - Spacing.two) / 2, 140);
 
   const [filters, setFilters] = useState({
     query: '',
@@ -309,7 +307,7 @@ export default function HomeScreen() {
             // @ts-ignore
             estimatedItemSize={280}
             numColumns={2}
-            columnWidth={ITEM_WIDTH}
+            columnWidth={itemWidth}
             onEndReached={loadMore}
             onEndReachedThreshold={0.5}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}

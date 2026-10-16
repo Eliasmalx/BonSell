@@ -1,14 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert, Platform, StyleSheet } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
-import { LoadingState } from '@/components/states';
-import { Spacing, Radius, Colors } from '@/constants/theme';
+import { Spacing, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { getSupabase } from '@/lib/supabase';
@@ -28,9 +25,6 @@ export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const supabase = getSupabase();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const [loading, setLoading] = useState(false);
-  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
-  const [avatarLoading, setAvatarLoading] = useState(false);
   const [profile, setProfile] = useState<ProfileData | null>(null);
 
   useFocusEffect(
@@ -60,10 +54,6 @@ export default function ProfileScreen() {
 
   const handleEditProfile = () => {
     router.push('/profile/edit' as any);
-  };
-
-  const handleSettings = () => {
-    router.push('/profile/settings' as any);
   };
 
   const handleSignOut = () => {

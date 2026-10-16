@@ -3,17 +3,14 @@ import { StyleSheet, FlatList, Alert, Platform, View, Text, Image, Pressable, Re
 import { useEffect, useState, useCallback } from 'react';
 
 import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
-import { LoadingState } from '@/components/states';
-import { EmptyState } from '@/components/states';
-import { Spacing, Radius, Colors } from '@/constants/theme';
+import { EmptyState, LoadingState } from '@/components/states';
+import { Radius, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { SignInRequired } from '@/components/sign-in-required';
 
 export default function MyListingsScreen() {
@@ -114,6 +111,11 @@ export default function MyListingsScreen() {
     return `$${(cents / 100).toFixed(2)}`;
   };
 
+  const formatStatus = (status: string) => {
+    const supportedStatuses = ['active', 'paused', 'sold'];
+    return t(supportedStatuses.includes(status) ? `listing.status.${status}` : 'listing.status.label');
+  };
+
   const renderItem = ({ item }: { item: any }) => (
     <View
       style={[styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
@@ -132,7 +134,7 @@ export default function MyListingsScreen() {
         <View style={styles.itemInfo}>
           <Text style={[styles.itemTitle, { color: theme.text }]}>{item.title}</Text>
           <Text style={[styles.itemPrice, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
-          <Text style={[styles.itemStatus, { color: theme.textSecondary }]}>{item.status}</Text>
+          <Text style={[styles.itemStatus, { color: theme.textSecondary }]}>{formatStatus(item.status)}</Text>
           <Text style={[styles.itemDate, { color: theme.textSecondary }]}>{new Date(item.created_at).toLocaleDateString()}</Text>
         </View>
       </Pressable>
@@ -166,8 +168,8 @@ export default function MyListingsScreen() {
       <ThemedView style={styles.container}>
         {listings.length === 0 ? (
           <EmptyState
-            title={t('myListings.empty.title') || 'No listings yet'}
-            description={t('myListings.empty.description') || 'Create your first listing to get started'}
+            title={t('myListings.empty.title')}
+            description={t('myListings.empty.description')}
           />
         ) : (
           <FlatList
