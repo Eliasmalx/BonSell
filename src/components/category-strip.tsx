@@ -42,35 +42,10 @@ export function CategoryStrip({ selectedId, onSelect }: CategoryStripProps) {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
       contentContainerStyle={styles.content}
       accessibilityLabel={t('home.categories')}
     >
-      <Pressable
-        onPress={() => onSelect(null)}
-        accessibilityRole="button"
-        accessibilityLabel={t('home.allCategories')}
-        accessibilityState={{ selected: selectedId === null }}
-        style={({ pressed }) => [
-          styles.item,
-          {
-            backgroundColor: selectedId === null ? theme.primary : theme.backgroundElement,
-            borderColor: selectedId === null ? theme.primary : theme.border,
-            opacity: pressed ? 0.8 : 1,
-          },
-        ]}
-      >
-        <Ionicons
-          name="grid-outline"
-          size={22}
-          color={selectedId === null ? theme.primaryContrast : theme.primary}
-        />
-        <ThemedText
-          variant="label"
-          style={{ color: selectedId === null ? theme.primaryContrast : theme.text }}
-        >
-          {t('home.allCategories')}
-        </ThemedText>
-      </Pressable>
       {categoryOptions.map((category) => {
         const selected = selectedId === category.id;
         return (
@@ -91,12 +66,12 @@ export function CategoryStrip({ selectedId, onSelect }: CategoryStripProps) {
           >
             <Ionicons
               name={category.icon}
-              size={22}
+              size={18}
               color={selected ? theme.primaryContrast : theme.primary}
             />
             <ThemedText
               variant="label"
-              style={{ color: selected ? theme.primaryContrast : theme.text }}
+              style={[styles.label, { color: selected ? theme.primaryContrast : theme.text }]}
             >
               {t(category.labelKey)}
             </ThemedText>
@@ -108,21 +83,31 @@ export function CategoryStrip({ selectedId, onSelect }: CategoryStripProps) {
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    height: 68,
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   content: {
+    alignItems: 'center',
     gap: Spacing.two,
     paddingHorizontal: Spacing.four,
     paddingBottom: Spacing.one,
   },
   item: {
-    minHeight: 76,
-    minWidth: 76,
-    maxWidth: 132,
+    minHeight: 56,
+    minWidth: 72,
+    maxWidth: 116,
     paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.two,
+    paddingVertical: Spacing.one,
     borderRadius: Radius.lg,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.one,
+  },
+  label: {
+    textAlign: 'center',
+    lineHeight: 16,
   },
 });
