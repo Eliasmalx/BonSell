@@ -153,6 +153,9 @@
     "events-community": "Eventos & Comunidad"
   },
   "publish": {
+    "categoryPlaceholder": "Selecciona una categor\u00eda",
+    "areaPlaceholder": "Selecciona una zona",
+    "conditionPlaceholder": "Selecciona el estado",
     "title": "Publicar",
     "titleLabel": "Título",
     "titlePlaceholder": "¿Qué estás vendiendo?",
@@ -191,7 +194,83 @@
   "chat": {
     "title": "Chat",
     "typeMessage": "Escribe un mensaje...",
-    "send": "Enviar"
+    "send": "Enviar",
+    "empty": {
+      "title": "A\u00fan no hay conversaciones",
+      "description": "Tus mensajes con compradores y vendedores aparecer\u00e1n aqu\u00ed."
+    },
+    "rateUser": "Valorar usuario",
+    "alreadyRated": "Ya has valorado a este usuario"
+  },
+  "tabs": {
+    "home": "Inicio",
+    "publish": "Publicar",
+    "favorites": "Favoritos",
+    "chat": "Chat",
+    "profile": "Perfil"
+  },
+  "home": {
+    "title": "BonSell",
+    "welcome": "Compra y vende en Bonaire",
+    "searchPlaceholder": "Buscar anuncios...",
+    "allCategories": "Todas las categor\u00edas",
+    "allAreas": "Todas las zonas",
+    "empty": {
+      "title": "A\u00fan no hay anuncios",
+      "description": "Los anuncios nuevos aparecer\u00e1n aqu\u00ed."
+    }
+  },
+  "listing": {
+    "fetchError": "No se pudo cargar el anuncio",
+    "notFound": "Anuncio no encontrado",
+    "notFoundDesc": "Este anuncio ya no existe",
+    "favorite": "Favorito",
+    "unfavorite": "Quitar de favoritos",
+    "contact": "Contactar por WhatsApp",
+    "noContact": "El contacto del vendedor no est\u00e1 disponible",
+    "report": "Denunciar",
+    "reported": "Denunciado",
+    "deleteConfirm": "\u00bfEliminar este anuncio?",
+    "free": "Gratis",
+    "negotiable": "Negociable",
+    "description": "Descripci\u00f3n",
+    "noDescription": "Sin descripci\u00f3n",
+    "sellerInfo": "Informaci\u00f3n del vendedor",
+    "status": {
+      "label": "Estado",
+      "active": "Activo",
+      "paused": "Pausado",
+      "sold": "Vendido"
+    },
+    "saved": "Guardado",
+    "edit": "Editar",
+    "delete": "Eliminar"
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "empty": {
+      "title": "A\u00fan no hay favoritos",
+      "description": "Guarda anuncios para encontrarlos aqu\u00ed m\u00e1s tarde."
+    }
+  },
+  "myListings": {
+    "empty": {
+      "title": "A\u00fan no hay anuncios",
+      "description": "Crea tu primer anuncio para empezar"
+    }
+  },
+  "ratings": {
+    "title": "Valora a este usuario",
+    "yourRating": "Tu valoraci\u00f3n",
+    "comment": "Comentario (opcional)",
+    "commentPlaceholder": "Comparte tu experiencia...",
+    "submit": "Enviar valoraci\u00f3n",
+    "thankYou": "Gracias por tu valoraci\u00f3n",
+    "average": "{{avg}} de 5",
+    "count": "({{count}} rese\u00f1as)",
+    "noReviews": "A\u00fan no hay rese\u00f1as",
+    "rateUser": "Valorar usuario",
+    "alreadyRated": "Ya has valorado a este usuario"
   },
   "report": {
     "reason": "Motivo",

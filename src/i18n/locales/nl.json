@@ -153,6 +153,9 @@
     "events-community": "Evenementen & Gemeenschap"
   },
   "publish": {
+    "categoryPlaceholder": "Selecteer een categorie",
+    "areaPlaceholder": "Selecteer een gebied",
+    "conditionPlaceholder": "Selecteer conditie",
     "title": "Plaatsen",
     "titleLabel": "Titel",
     "titlePlaceholder": "Wat verkoop je?",
@@ -191,7 +194,13 @@
   "chat": {
     "title": "Chat",
     "typeMessage": "Typ een bericht...",
-    "send": "Versturen"
+    "send": "Versturen",
+    "empty": {
+      "title": "Nog geen gesprekken",
+      "description": "Je berichten met kopers en verkopers verschijnen hier."
+    },
+    "rateUser": "Gebruiker beoordelen",
+    "alreadyRated": "Je hebt deze gebruiker al beoordeeld"
   },
   "report": {
     "reason": "Reden",
@@ -205,5 +214,75 @@
     "details": "Details",
     "detailsPlaceholder": "Aanvullende informatie...",
     "submitError": "Het rapport kon niet worden verzonden. Probeer het opnieuw."
+  },
+  "tabs": {
+    "home": "Home",
+    "publish": "Plaatsen",
+    "favorites": "Favorieten",
+    "chat": "Chat",
+    "profile": "Profiel"
+  },
+  "home": {
+    "title": "BonSell",
+    "welcome": "Kopen en verkopen op Bonaire",
+    "searchPlaceholder": "Advertenties zoeken...",
+    "allCategories": "Alle categorieën",
+    "allAreas": "Alle gebieden",
+    "empty": {
+      "title": "Nog geen advertenties",
+      "description": "Nieuwe advertenties verschijnen hier."
+    }
+  },
+  "listing": {
+    "fetchError": "Advertentie kon niet worden geladen",
+    "notFound": "Advertentie niet gevonden",
+    "notFoundDesc": "Deze advertentie bestaat niet meer",
+    "favorite": "Favoriet",
+    "unfavorite": "Uit favorieten verwijderen",
+    "contact": "Contact via WhatsApp",
+    "noContact": "Contactgegevens van de verkoper zijn niet beschikbaar",
+    "report": "Melden",
+    "reported": "Gemeld",
+    "deleteConfirm": "Deze advertentie verwijderen?",
+    "free": "Gratis",
+    "negotiable": "Bespreekbaar",
+    "description": "Beschrijving",
+    "noDescription": "Geen beschrijving",
+    "sellerInfo": "Informatie over de verkoper",
+    "status": {
+      "label": "Status",
+      "active": "Actief",
+      "paused": "Gepauzeerd",
+      "sold": "Verkocht"
+    },
+    "saved": "Opgeslagen",
+    "edit": "Bewerken",
+    "delete": "Verwijderen"
+  },
+  "favorites": {
+    "title": "Favorieten",
+    "empty": {
+      "title": "Nog geen favorieten",
+      "description": "Sla advertenties op om ze hier later terug te vinden."
+    }
+  },
+  "myListings": {
+    "empty": {
+      "title": "Nog geen advertenties",
+      "description": "Maak je eerste advertentie om te beginnen"
+    }
+  },
+  "ratings": {
+    "title": "Beoordeel deze gebruiker",
+    "yourRating": "Je beoordeling",
+    "comment": "Opmerking (optioneel)",
+    "commentPlaceholder": "Deel je ervaring...",
+    "submit": "Beoordeling versturen",
+    "thankYou": "Bedankt voor je beoordeling",
+    "average": "{{avg}} van 5",
+    "count": "({{count}} beoordelingen)",
+    "noReviews": "Nog geen beoordelingen",
+    "rateUser": "Gebruiker beoordelen",
+    "alreadyRated": "Je hebt deze gebruiker al beoordeeld"
   }
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch } from 'react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -29,6 +29,29 @@ export default function EditProfileScreen() {
   const [bio, setBio] = useState(user?.user_metadata?.bio || '');
   const [phone, setPhone] = useState('');
   const [phoneRevealed, setPhoneRevealed] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let active = true;
+    const loadProfile = async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('display_name, area_id, bio')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (!active || !data) return;
+      setDisplayName(data.display_name || '');
+      setAreaId(data.area_id?.toString() || null);
+      setBio(data.bio || '');
+    };
+
+    void loadProfile();
+    return () => {
+      active = false;
+    };
+  }, [supabase, user?.id]);
 
   const handleSave = async () => {
     if (!displayName.trim()) return;

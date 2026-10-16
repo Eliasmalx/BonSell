@@ -12,17 +12,51 @@ import { Spacing, Radius, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { getSupabase } from '@/lib/supabase';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { areas } from '@/constants/areas';
+
+type ProfileData = {
+  display_name: string;
+  avatar_url: string | null;
+  area_id: number | null;
+  bio: string | null;
+};
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
-  const { user, signOut, refreshSession } = useAuth();
+  const { user, signOut } = useAuth();
   const supabase = getSupabase();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [loading, setLoading] = useState(false);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [avatarLoading, setAvatarLoading] = useState(false);
+  const [profile, setProfile] = useState<ProfileData | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user?.id) return undefined;
+
+      let active = true;
+      const loadProfile = async () => {
+        const { data } = await supabase
+          .from('profiles')
+          .select('display_name, avatar_url, area_id, bio')
+          .eq('id', user.id)
+          .maybeSingle();
+
+        if (active && data) setProfile(data as ProfileData);
+      };
+
+      void loadProfile();
+      return () => {
+        active = false;
+      };
+    }, [supabase, user]),
+  );
+
+  const displayName = profile?.display_name || user?.user_metadata?.full_name;
+  const areaName = areas.find((area) => area.id === profile?.area_id)?.label;
 
   const handleEditProfile = () => {
     router.push('/profile/edit' as any);
@@ -64,7 +98,7 @@ export default function ProfileScreen() {
                 <ThemedText style={{ fontSize: 48, color: theme.primaryContrast }}>
                   {user.user_metadata.avatar_url.startsWith('http')
                     ? '🖼️'
-                    : user?.user_metadata?.full_name?.[0]?.toUpperCase() ||
+                    : displayName?.[0]?.toUpperCase() ||
                       user?.email?.[0]?.toUpperCase() ||
                       'U'}
                 </ThemedText>
@@ -78,7 +112,7 @@ export default function ProfileScreen() {
                 ]}
               >
                 <ThemedText style={{ fontSize: 48, fontWeight: '600', color: theme.text }}>
-                  {user?.user_metadata?.full_name?.[0]?.toUpperCase() ||
+                  {displayName?.[0]?.toUpperCase() ||
                     user?.email?.[0]?.toUpperCase() ||
                     'U'}
                 </ThemedText>
@@ -90,9 +124,11 @@ export default function ProfileScreen() {
         {/* Name and email */}
         <ThemedView style={styles.infoSection}>
           <ThemedText variant="title" style={styles.name}>
-            {user?.user_metadata?.full_name || user?.email || t('common.appName')}
+            {displayName || user?.email || t('common.appName')}
           </ThemedText>
           <ThemedText variant="muted">{user?.email || ''}</ThemedText>
+          {areaName ? <ThemedText variant="muted">{areaName}</ThemedText> : null}
+          {profile?.bio ? <ThemedText variant="muted">{profile.bio}</ThemedText> : null}
         </ThemedView>
 
         {/* Action buttons */}
