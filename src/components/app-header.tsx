@@ -101,6 +101,7 @@ export function AppHeader({ title, showBack = false }: AppHeaderProps) {
           onPress={() => router.push('/(tabs)/publish' as Href)}
           theme={theme}
           active
+          emphasis
         >
           <Ionicons name="add" size={18} color={theme.primaryContrast} />
           <ThemedText variant="label" style={{ color: theme.primaryContrast }}>

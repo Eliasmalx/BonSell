@@ -1,10 +1,11 @@
-import { ComponentProps } from 'react';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { ComponentProps, useRef, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
-import { ThemedText } from '@/components/themed-text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { CategoryChip } from '@/components/category-chip';
+import { CategoryScrollArrow } from '@/components/category-scroll-arrow';
+import { Colors, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -37,77 +38,63 @@ type CategoryStripProps = {
 export function CategoryStrip({ selectedId, onSelect }: CategoryStripProps) {
   const { t } = useTranslation();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const scrollRef = useRef<ScrollView>(null);
+  const [offset, setOffset] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [contentWidth, setContentWidth] = useState(0);
+  const canScrollPrevious = offset > 2;
+  const canScrollNext = offset + viewportWidth < contentWidth - 2;
+  const scrollBy = (distance: number) => {
+    scrollRef.current?.scrollTo({ x: Math.max(0, offset + distance), animated: true });
+  };
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      accessibilityLabel={t('home.categories')}
-    >
-      {categoryOptions.map((category) => {
-        const selected = selectedId === category.id;
-        return (
-          <Pressable
+    <View style={styles.wrapper}>
+      {Platform.OS === 'web' && canScrollPrevious ? (
+        <CategoryScrollArrow direction="previous" label={t('common.previous')} onPress={() => scrollBy(-180)} theme={theme} />
+      ) : null}
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        accessibilityLabel={t('home.categories')}
+        decelerationRate="fast"
+        snapToInterval={124}
+        scrollEventThrottle={16}
+        onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
+        onContentSizeChange={(width) => setContentWidth(width)}
+        onScroll={(event) => setOffset(event.nativeEvent.contentOffset.x)}
+      >
+        {categoryOptions.map((category) => (
+          <CategoryChip
             key={category.id}
-            onPress={() => onSelect(selected ? null : category.id)}
-            accessibilityRole="button"
-            accessibilityLabel={t(category.labelKey)}
-            accessibilityState={{ selected }}
-            style={({ pressed }) => [
-              styles.item,
-              {
-                backgroundColor: selected ? theme.primary : theme.backgroundElement,
-                borderColor: selected ? theme.primary : theme.border,
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
-          >
-            <Ionicons
-              name={category.icon}
-              size={18}
-              color={selected ? theme.primaryContrast : theme.primary}
-            />
-            <ThemedText
-              variant="label"
-              style={[styles.label, { color: selected ? theme.primaryContrast : theme.text }]}
-            >
-              {t(category.labelKey)}
-            </ThemedText>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+            label={t(category.labelKey)}
+            icon={category.icon}
+            selected={selectedId === category.id}
+            onPress={() => onSelect(selectedId === category.id ? null : category.id)}
+            theme={theme}
+          />
+        ))}
+      </ScrollView>
+      {Platform.OS === 'web' && canScrollNext ? (
+        <CategoryScrollArrow direction="next" label={t('common.next')} onPress={() => scrollBy(180)} theme={theme} />
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: { position: 'relative', flexDirection: 'row', alignItems: 'center' },
   scroll: {
-    height: 68,
-    flexGrow: 0,
-    flexShrink: 0,
+    flex: 1,
+    minHeight: 68,
   },
   content: {
     alignItems: 'center',
     gap: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.one,
-  },
-  item: {
-    minHeight: 56,
-    minWidth: 72,
-    maxWidth: 116,
     paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.one,
-  },
-  label: {
-    textAlign: 'center',
-    lineHeight: 16,
+    paddingBottom: Spacing.one,
   },
 });

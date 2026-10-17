@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, Text, useWindowDimensions, Pressable, RefreshControl, Keyboard, Image } from 'react-native';
+import { StyleSheet, Pressable, RefreshControl, Keyboard } from 'react-native';
 import { useState, useCallback } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { router, useFocusEffect } from 'expo-router';
@@ -7,6 +7,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { ListingCard } from '@/components/listing-card';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { Spacing, Radius, Colors } from '@/constants/theme';
@@ -16,11 +17,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { BrandMark } from '@/components/brand-mark';
 import { CategoryStrip, categoryOptions } from '@/components/category-strip';
 import { areas } from '@/constants/areas';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 
 export default function HomeScreen() {
   const supabase = useSupabase();
   const { t, i18n } = useTranslation();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width, mode, horizontalPadding, maxContentWidth, isDesktop } = useResponsiveLayout();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +32,10 @@ export default function HomeScreen() {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(0);
   const [draftQuery, setDraftQuery] = useState('');
-  const itemWidth = Math.max((screenWidth - Spacing.four * 2 - Spacing.two) / 2, 140);
+  const columns = mode === 'desktop' ? (width >= 1280 ? 4 : 3) : mode === 'tablet' ? 2 : 1;
+  const columnGap = mode === 'desktop' ? Spacing.three : Spacing.two;
+  const contentWidth = Math.min(width, maxContentWidth) - horizontalPadding * 2;
+  const itemWidth = columns > 1 ? (contentWidth - columnGap * columns) / columns : contentWidth;
 
   const [filters, setFilters] = useState({
     query: '',
@@ -170,65 +175,32 @@ export default function HomeScreen() {
       day: 'numeric',
     }).format(new Date(date));
 
-  const renderItem = ({ item }: { item: any }) => (
-    <Pressable
-      key={item.id}
-      style={({ pressed }) => [
-        styles.card,
-        {
-          backgroundColor: theme.backgroundElement,
-          borderColor: theme.border,
-          opacity: pressed ? 0.92 : 1,
-        },
-      ]}
-      onPress={() => router.push(`/listing/${item.id}` as any)}
-      accessibilityRole="button"
-      accessibilityLabel={item.title}
-    >
-      <View style={[styles.cardImageFrame, { backgroundColor: theme.primarySoft }]}>
-        {item.images?.[0] ? (
-          <Image source={{ uri: item.images[0] }} style={styles.cardImage} resizeMode="cover" />
-        ) : (
-          <Ionicons name="image-outline" size={36} color={theme.primary} />
-        )}
-      </View>
-      <View style={styles.cardContent}>
-        <Text style={[styles.cardTitle, { color: theme.text }]} numberOfLines={2}>
-          {item.title}
-        </Text>
-        <Text style={[styles.cardPrice, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
-        <View style={styles.cardMeta}>
-          {item.categories ? (
-            <View style={styles.cardMetaItem}>
-              <Ionicons
-                name={categoryOptions.find((category) => category.labelKey === `categories.${String(item.categories.slug)}`)?.icon || 'pricetag-outline'}
-                size={14}
-                color={theme.textSecondary}
-              />
-              <Text style={[styles.cardMetaText, { color: theme.textSecondary }]} numberOfLines={1}>
-                {t(`categories.${String(item.categories.slug)}`)}
-              </Text>
-            </View>
-          ) : null}
-          {item.areas ? (
-            <View style={styles.cardMetaItem}>
-              <Ionicons name="location-outline" size={14} color={theme.textSecondary} />
-              <Text style={[styles.cardMetaText, { color: theme.textSecondary }]} numberOfLines={1}>
-                {areas.find((area) => area.slug === String(item.areas.slug))?.label || String(item.areas.slug)}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-        <Text style={[styles.cardDate, { color: theme.textSecondary }]}>{formatDate(item.created_at)}</Text>
-      </View>
-    </Pressable>
-  );
+  const renderItem = ({ item }: { item: any }) => {
+    const categorySlug = item.categories ? String(item.categories.slug) : undefined;
+    const category = categoryOptions.find((option) => option.labelKey === `categories.${categorySlug}`);
+    const areaSlug = item.areas ? String(item.areas.slug) : undefined;
+
+    return (
+      <ListingCard
+        title={item.title}
+        priceLabel={formatPrice(item.price_cents)}
+        categoryLabel={categorySlug ? t(`categories.${categorySlug}`) : undefined}
+        categoryIcon={category?.icon || 'pricetag-outline'}
+        areaLabel={areaSlug ? areas.find((area) => area.slug === areaSlug)?.label || areaSlug : undefined}
+        dateLabel={formatDate(item.created_at)}
+        imageUrl={item.images?.[0]}
+        horizontalMargin={columns > 1 ? columnGap / 2 : 0}
+        onPress={() => router.push(`/listing/${item.id}` as any)}
+        accessibilityLabel={item.title}
+      />
+    );
+  };
 
   return (
     <Screen>
       <ThemedView style={styles.container}>
         <ThemedView style={styles.hero}>
-          <BrandMark appName={t('common.appName')} />
+          {!isDesktop ? <BrandMark appName={t('common.appName')} /> : null}
           <ThemedText variant="subtitle" style={styles.welcome}>
             {t('home.welcome')}
           </ThemedText>
@@ -306,7 +278,7 @@ export default function HomeScreen() {
             renderItem={renderItem}
             // @ts-ignore
             estimatedItemSize={280}
-            numColumns={2}
+            numColumns={columns}
             columnWidth={itemWidth}
             onEndReached={loadMore}
             onEndReachedThreshold={0.5}
@@ -329,7 +301,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   hero: {
-    paddingHorizontal: Spacing.four,
     paddingBottom: Spacing.two,
     gap: Spacing.one,
   },
@@ -337,7 +308,6 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
   sectionTitle: {
-    paddingHorizontal: Spacing.four,
     marginTop: Spacing.three,
     marginBottom: Spacing.two,
   },
@@ -368,62 +338,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
-    marginHorizontal: Spacing.four,
     marginTop: Spacing.two,
     paddingHorizontal: Spacing.two,
     minHeight: 36,
     borderRadius: Radius.pill,
-  },
-  card: {
-    width: '100%',
-    borderRadius: Radius.lg,
-    overflow: 'hidden',
-    marginBottom: 8,
-    borderWidth: 1,
-  },
-  cardImageFrame: {
-    width: '100%',
-    height: 160,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardImage: {
-    width: '100%',
-    height: 160,
-    resizeMode: 'cover',
-  },
-  cardContent: {
-    padding: Spacing.three,
-    gap: Spacing.one,
-  },
-  cardTitle: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '600',
-  },
-  cardPrice: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: '700',
-  },
-  cardMeta: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-    marginTop: Spacing.one,
-  },
-  cardMetaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    flexShrink: 1,
-  },
-  cardMetaText: {
-    fontSize: 10,
-    lineHeight: 14,
-  },
-  cardDate: {
-    fontSize: 11,
-    lineHeight: 16,
   },
 });

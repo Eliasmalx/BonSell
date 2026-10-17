@@ -13,6 +13,8 @@
     "unknown": "Unknown",
     "close": "Close",
     "back": "Back",
+    "previous": "Previous",
+    "next": "Next",
     "submit": "Submit"
   },
   "tabs": {

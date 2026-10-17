@@ -8,12 +8,13 @@ type Theme = typeof Colors.light | typeof Colors.dark;
 type HeaderActionProps = {
   accessibilityLabel: string;
   active?: boolean;
+  emphasis?: boolean;
   onPress: () => void;
   theme: Theme;
   children: ReactNode;
 };
 
-export function HeaderAction({ accessibilityLabel, active = false, onPress, theme, children }: HeaderActionProps) {
+export function HeaderAction({ accessibilityLabel, active = false, emphasis = false, onPress, theme, children }: HeaderActionProps) {
   const [focused, setFocused] = useState(false);
 
   return (
@@ -25,7 +26,7 @@ export function HeaderAction({ accessibilityLabel, active = false, onPress, them
       accessibilityLabel={accessibilityLabel}
       style={({ pressed, hovered }) => [
         styles.action,
-        active && { backgroundColor: theme.primary },
+        active && { backgroundColor: emphasis ? theme.primary : theme.primarySoft },
         Platform.OS === 'web' && hovered && { shadowColor: theme.primary, shadowOpacity: 0.18, shadowRadius: 5 },
         Platform.OS === 'web' && focused && { borderColor: theme.primary, borderWidth: 2 },
         pressed && { opacity: 0.78 },
