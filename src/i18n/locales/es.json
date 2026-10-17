@@ -253,7 +253,9 @@
     },
     "saved": "Guardado",
     "edit": "Editar",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "openGallery": "Abrir galería de imágenes",
+    "thumbnail": "Foto"
   },
   "favorites": {
     "title": "Favoritos",

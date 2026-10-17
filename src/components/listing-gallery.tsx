@@ -1,0 +1,129 @@
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { useTranslation } from 'react-i18next';
+import { FullscreenImageViewer } from '@/components/fullscreen-image-viewer';
+import { ThemedText } from '@/components/themed-text';
+import { Colors, Radius, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+
+const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
+
+type ListingGalleryProps = { images: string[]; title: string };
+
+function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: string; thumbnail?: boolean }) {
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(!uri);
+  return (
+    <View style={[styles.imageFrame, { backgroundColor: theme.surface }, thumbnail && styles.thumbnailFrame]}>
+      {!loaded && !failed && <ActivityIndicator color={theme.primary} />}
+      <Image
+        source={failed ? PLACEHOLDER_IMAGE : { uri }}
+        style={[StyleSheet.absoluteFill, thumbnail ? styles.thumbnailImage : styles.image]}
+        resizeMode={failed ? 'contain' : thumbnail ? 'cover' : 'contain'}
+        onLoad={() => setLoaded(true)}
+        onError={() => { setFailed(true); setLoaded(true); }}
+        accessibilityLabel={title}
+      />
+    </View>
+  );
+}
+
+export function ListingGallery({ images, title }: ListingGalleryProps) {
+  const { t } = useTranslation();
+  const { isDesktop } = useResponsiveLayout();
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const [index, setIndex] = useState(0);
+  const [viewerVisible, setViewerVisible] = useState(false);
+  const [galleryWidth, setGalleryWidth] = useState(0);
+  const [galleryHeight, setGalleryHeight] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
+  const galleryImages = images.length > 0 ? images : [undefined];
+  const goTo = (nextIndex: number) => {
+    const targetIndex = Math.max(0, Math.min(nextIndex, galleryImages.length - 1));
+    setIndex(targetIndex);
+    if (galleryWidth > 0) scrollRef.current?.scrollTo({ x: targetIndex * galleryWidth, animated: true });
+  };
+
+  return (
+    <View style={styles.wrapper}>
+      <View
+        style={[styles.gallery, { backgroundColor: theme.surface }]}
+        onLayout={(event) => {
+          setGalleryWidth(event.nativeEvent.layout.width);
+          setGalleryHeight(event.nativeEvent.layout.height);
+        }}
+      >
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onMomentumScrollEnd={(event) => goTo(Math.round(event.nativeEvent.contentOffset.x / Math.max(1, event.nativeEvent.layoutMeasurement.width)))}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {galleryImages.map((uri, imageIndex) => (
+            <Pressable
+              key={`${uri ?? 'placeholder'}-${imageIndex}`}
+              style={[styles.page, { width: galleryWidth || 1, height: galleryHeight || 1 }]}
+              onPress={() => setViewerVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('listing.openGallery')}
+            >
+              <GalleryImage uri={uri} title={title} />
+            </Pressable>
+          ))}
+        </ScrollView>
+        {galleryImages.length > 1 && Platform.OS === 'web' && (
+          <>
+            {index > 0 && <Pressable onPress={() => goTo(index - 1)} style={[styles.arrow, styles.leftArrow, { backgroundColor: theme.primary }]} accessibilityLabel={t('common.previous')}><ThemedText style={[styles.arrowText, { color: theme.primaryContrast }]}>‹</ThemedText></Pressable>}
+            {index < galleryImages.length - 1 && <Pressable onPress={() => goTo(index + 1)} style={[styles.arrow, styles.rightArrow, { backgroundColor: theme.primary }]} accessibilityLabel={t('common.next')}><ThemedText style={[styles.arrowText, { color: theme.primaryContrast }]}>›</ThemedText></Pressable>}
+          </>
+        )}
+        {galleryImages.length > 1 && <ThemedText style={[styles.counter, { backgroundColor: theme.primary, color: theme.primaryContrast }]}>{`${index + 1}/${galleryImages.length}`}</ThemedText>}
+      </View>
+      {isDesktop && galleryImages.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbnails}>
+          {galleryImages.map((uri, imageIndex) => (
+            <Pressable key={`thumb-${imageIndex}`} onPress={() => goTo(imageIndex)} style={[styles.thumbnail, imageIndex === index && { borderColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={`${t('listing.thumbnail')} ${imageIndex + 1}`}>
+              <GalleryImage uri={uri} title={title} thumbnail />
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
+      <FullscreenImageViewer
+        images={images}
+        index={Math.min(index, Math.max(0, images.length - 1))}
+        visible={viewerVisible && images.length > 0}
+        title={title}
+        closeLabel={t('common.close')}
+        previousLabel={t('common.previous')}
+        nextLabel={t('common.next')}
+        onClose={() => setViewerVisible(false)}
+        onPrevious={() => goTo(index - 1)}
+        onNext={() => goTo(index + 1)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: { width: '100%', gap: Spacing.two },
+  gallery: { width: '100%', aspectRatio: 4 / 3, overflow: 'hidden', borderRadius: Radius.md },
+  scrollContent: { flexGrow: 1 },
+  page: {},
+  imageFrame: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  image: { width: '100%', height: '100%' },
+  counter: { position: 'absolute', bottom: Spacing.two, alignSelf: 'center', paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.pill },
+  arrow: { position: 'absolute', top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  leftArrow: { left: Spacing.two },
+  rightArrow: { right: Spacing.two },
+  arrowText: { fontSize: 32, lineHeight: 36 },
+  thumbnails: { gap: Spacing.two, paddingHorizontal: Spacing.one },
+  thumbnail: { width: 88, height: 66, borderWidth: 2, borderColor: 'transparent', borderRadius: Radius.sm, overflow: 'hidden' },
+  thumbnailFrame: { width: '100%', height: '100%' },
+  thumbnailImage: { width: '100%', height: '100%' },
+});

@@ -266,7 +266,9 @@
     },
     "saved": "Opgeslagen",
     "edit": "Bewerken",
-    "delete": "Verwijderen"
+    "delete": "Verwijderen",
+    "openGallery": "Fotogalerij openen",
+    "thumbnail": "Foto"
   },
   "favorites": {
     "title": "Favorieten",

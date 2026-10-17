@@ -1,10 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import {
   StyleSheet,
-  Image,
   View,
   Text,
-  Dimensions,
   ScrollView,
   Alert,
   Linking,
@@ -16,17 +14,15 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
+import { ListingGallery } from '@/components/listing-gallery';
 import { LoadingState } from '@/components/states';
 import { EmptyState } from '@/components/states';
-import { Spacing, Radius, Colors } from '@/constants/theme';
+import { Spacing, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const IMAGE_WIDTH = SCREEN_WIDTH - Spacing.four * 2;
 
 export default function ListingDetailScreen() {
   const supabase = useSupabase();
@@ -38,7 +34,6 @@ export default function ListingDetailScreen() {
   const [images, setImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
   const [favLoading, setFavLoading] = useState(false);
 
@@ -197,46 +192,15 @@ export default function ListingDetailScreen() {
 
   return (
     <Screen>
-      <ThemedView style={styles.container}>
-        {images.length > 0 && (
-          <ThemedView style={[styles.carousel, { backgroundColor: theme.surface }]}>
-            <ScrollView
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={(e) =>
-                setCurrentImageIndex(Math.round(e.nativeEvent.contentOffset.x / IMAGE_WIDTH))
-              }
-              style={styles.carouselScroll}
-              contentContainerStyle={styles.carouselContent}
-            >
-              {images.map((uri, index) => (
-                <Image
-                  key={index}
-                  source={{ uri }}
-                  style={[styles.carouselImage, { width: IMAGE_WIDTH }]}
-                  resizeMode="cover"
-                />
-              ))}
-            </ScrollView>
-            {images.length > 1 && (
-              <ThemedView style={styles.dotsContainer}>
-                {images.map((_, index) => (
-                  <ThemedView
-                    key={index}
-                    style={[
-                      styles.dot,
-                      { backgroundColor: theme.primaryContrast },
-                      index === currentImageIndex && styles.dotActive,
-                    ]}
-                  />
-                ))}
-              </ThemedView>
-            )}
-          </ThemedView>
-        )}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator
+      >
+        <ThemedView style={styles.container}>
+          <ListingGallery images={images} title={listing.title} />
 
-        <ThemedView style={styles.content}>
+          <ThemedView style={styles.content}>
           <ThemedView style={styles.header}>
             <ThemedView style={styles.headerLeft}>
               <ThemedText variant="title" style={styles.title}>
@@ -350,27 +314,17 @@ export default function ListingDetailScreen() {
               fullWidth
             />
           </ThemedView>
+          </ThemedView>
         </ThemedView>
-      </ThemedView>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  carousel: { width: '100%', height: 300 },
-  carouselScroll: { flex: 1 },
-  carouselContent: { paddingHorizontal: Spacing.two },
-  carouselImage: { height: 300, borderRadius: Radius.md },
-  dotsContainer: {
-    position: 'absolute',
-    bottom: Spacing.three,
-    flexDirection: 'row',
-    alignSelf: 'center',
-    gap: 6,
-  },
-  dot: { width: 8, height: 8, borderRadius: 4, opacity: 0.5 },
-  dotActive: { width: 16, borderRadius: 4, opacity: 1 },
+  scroll: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
+  container: { width: '100%' },
   content: { padding: Spacing.four, gap: Spacing.four },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   headerLeft: { flex: 1 },
