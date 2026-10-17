@@ -225,6 +225,12 @@ export function PublishForm({
   );
 }
 
+// This file is discovered by Expo Router because it lives under app/(tabs),
+// but the form is rendered by publish.tsx and is not a standalone route.
+export default function PublishFormRoute() {
+  return null;
+}
+
 const styles = StyleSheet.create({
   container: { padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six },
   section: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.three },

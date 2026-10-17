@@ -71,7 +71,7 @@ export default function EditListingScreen() {
         .eq('id', id)
         .eq('user_id', user.id);
       if (error) throw error;
-      Alert.alert(t('common.success'), t('listing.saved') || 'Saved');
+      Alert.alert(t('common.success'), t('listing.saved'));
       router.back();
     } catch (err) {
       Alert.alert(t('common.error'), String(err));
@@ -85,26 +85,26 @@ export default function EditListingScreen() {
   }
 
   const statusOptions = [
-    { value: 'active', label: t('listing.status.active') || 'Active' },
-    { value: 'paused', label: t('listing.status.paused') || 'Paused' },
-    { value: 'sold', label: t('listing.status.sold') || 'Sold' },
+    { value: 'active', label: t('listing.status.active') },
+    { value: 'paused', label: t('listing.status.paused') },
+    { value: 'sold', label: t('listing.status.sold') },
   ];
 
   const conditionOptions = [
-    { value: 'new', label: 'New' },
-    { value: 'like_new', label: 'Like New' },
-    { value: 'good', label: 'Good' },
-    { value: 'fair', label: 'Fair' },
-    { value: 'poor', label: 'Poor' },
+    { value: 'new', label: t('publish.conditions.new') },
+    { value: 'like_new', label: t('publish.conditions.likeNew') },
+    { value: 'good', label: t('publish.conditions.good') },
+    { value: 'fair', label: t('publish.conditions.fair') },
+    { value: 'poor', label: t('publish.conditions.poor') },
   ];
 
   return (
-    <Screen title={t('listing.edit') || 'Edit'}>
+    <Screen title={t('listing.edit')}>
       <ThemedView style={styles.container}>
         <ThemedTextInput label={t('publish.titleLabel')} value={title} onChangeText={setTitle} />
         <ThemedTextInput label={t('publish.descriptionLabel')} value={description} onChangeText={setDescription} multiline numberOfLines={4} />
         <ThemedTextInput label={t('publish.priceLabel')} value={priceCents} onChangeText={setPriceCents} keyboardType="numeric" />
-        <ThemedText variant="label">{t('listing.status.label') || 'Status'}</ThemedText>
+        <ThemedText variant="label">{t('listing.status.label')}</ThemedText>
         <select value={status} onChange={(e) => setStatus(e.target.value)} style={styles.select}>
           {statusOptions.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>

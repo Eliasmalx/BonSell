@@ -25,7 +25,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         if (saved === 'light' || saved === 'dark' || saved === 'system') {
           setMode(saved);
         }
-      } catch (e) {
+      } catch {
         // ignore
       } finally {
         setLoaded(true);
