@@ -39,6 +39,7 @@ export default function MyListingsScreen() {
           listing_images (storage_path)
         `)
         .eq('user_id', user.id)
+        .neq('status', 'removed')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
