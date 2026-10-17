@@ -2,7 +2,7 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-import { darkColors, lightColors, radius, spacing } from '@/theme/tokens';
+import { breakpoints, darkColors, lightColors, maxContentWidth, radius, spacing } from '@/theme/tokens';
 
 export const Colors = {
   light: {
@@ -46,6 +46,7 @@ export const Fonts = Platform.select({
 
 export const Spacing = spacing;
 export const Radius = radius;
+export const Breakpoints = breakpoints;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 1120;
+export const MaxContentWidth = maxContentWidth;

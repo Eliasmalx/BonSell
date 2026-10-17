@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
@@ -37,31 +38,59 @@ export function ThemedSelect({
         {options.map((option) => {
           const selected = value === option.value;
           return (
-            <Pressable
+            <SelectChip
               key={option.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
+              label={option.label}
+              selected={selected}
+              theme={theme}
               accessibilityLabel={accessibilityLabel ? `${accessibilityLabel}: ${option.label}` : option.label}
               onPress={() => onChange(option.value)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: selected ? theme.primary : theme.backgroundElement,
-                  borderColor: selected ? theme.primary : theme.border,
-                },
-              ]}
-            >
-              <ThemedText
-                variant="muted"
-                style={{ color: selected ? theme.primaryContrast : theme.text }}
-              >
-                {option.label}
-              </ThemedText>
-            </Pressable>
+            />
           );
         })}
       </View>
     </View>
+  );
+}
+
+type SelectChipProps = {
+  label: string;
+  selected: boolean;
+  theme: typeof Colors.light | typeof Colors.dark;
+  accessibilityLabel: string;
+  onPress: () => void;
+};
+
+function SelectChip({ label, selected, theme, accessibilityLabel, onPress }: SelectChipProps) {
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      onFocus={Platform.OS === 'web' ? () => setFocused(true) : undefined}
+      onBlur={Platform.OS === 'web' ? () => setFocused(false) : undefined}
+      style={({ pressed, hovered }) => [
+        styles.chip,
+        {
+          backgroundColor: selected ? theme.primary : theme.backgroundElement,
+          borderColor: selected ? theme.primary : theme.border,
+        },
+        Platform.OS === 'web' && hovered && {
+          shadowColor: theme.primary,
+          shadowOpacity: 0.18,
+          shadowRadius: 5,
+        },
+        Platform.OS === 'web' && focused && { borderColor: theme.primary, borderWidth: 2 },
+        pressed && { opacity: 0.78 },
+      ]}
+    >
+      <ThemedText variant="muted" style={{ color: selected ? theme.primaryContrast : theme.text }}>
+        {label}
+      </ThemedText>
+    </Pressable>
   );
 }
 

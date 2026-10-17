@@ -50,6 +50,13 @@ export const spacing = {
   six: 64,
 } as const;
 
+export const breakpoints = {
+  tablet: 640,
+  desktop: 1024,
+} as const;
+
+export const maxContentWidth = 1200;
+
 export const radius = {
   sm: 6,
   md: 10,

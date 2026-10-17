@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, Text, TextStyle, View } from 'react-native';
-import { ReactNode } from 'react';
+import { Platform, Pressable, StyleSheet, Text, TextStyle, View } from 'react-native';
+import { ReactNode, useState } from 'react';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/theme/tokens';
@@ -26,6 +26,7 @@ export function ThemedButton({
   accessibilityLabel,
 }: ThemedButtonProps) {
   const { colors: theme } = useTheme();
+  const [focused, setFocused] = useState(false);
 
   const backgroundColor =
     variant === 'primary'
@@ -52,14 +53,26 @@ export function ThemedButton({
   return (
     <Pressable
       onPress={disabled ? undefined : onPress}
+      onFocus={Platform.OS === 'web' ? () => setFocused(true) : undefined}
+      onBlur={Platform.OS === 'web' ? () => setFocused(false) : undefined}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}
-      style={[
+      style={({ pressed, hovered }) => [
         styles.container,
         { backgroundColor, borderColor },
         fullWidth && styles.fullWidth,
         disabled && styles.disabled,
+        Platform.OS === 'web' && hovered && !disabled && {
+          shadowColor: theme.primary,
+          shadowOpacity: 0.18,
+          shadowRadius: 5,
+        },
+        Platform.OS === 'web' && focused && !disabled && {
+          borderColor: theme.primary,
+          borderWidth: 2,
+        },
+        pressed && !disabled && { opacity: 0.78 },
       ]}
     >
       {icon && <View style={styles.iconContainer}>{icon}</View>}
