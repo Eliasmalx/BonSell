@@ -202,6 +202,9 @@
     "title": "Chat",
     "typeMessage": "Escribe un mensaje...",
     "send": "Enviar",
+    "unknownUser": "Usuario",
+    "unknownListing": "Chat",
+    "accessibilityLabel": "Chat con {{user}} sobre {{listing}}",
     "empty": {
       "title": "A\u00fan no hay conversaciones",
       "description": "Tus mensajes con compradores y vendedores aparecer\u00e1n aqu\u00ed."

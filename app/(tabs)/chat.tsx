@@ -4,8 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { router } from 'expo-router';
 
 import { Screen } from '@/components/screen';
-import { LoadingState } from '@/components/states';
-import { EmptyState } from '@/components/states';
+import { EmptyState, LoadingState } from '@/components/states';
 import { Spacing, Radius, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
@@ -53,17 +52,20 @@ export default function ChatScreen() {
   const renderItem = ({ item }: { item: any }) => {
     const other = user.id === item.buyer_id ? item.seller : item.buyer;
     return (
-        <Pressable
+      <Pressable
           style={[styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
           onPress={() => router.push(`/chat/${item.id}` as any)}
           accessibilityRole="button"
-          accessibilityLabel={`Chat with ${other?.display_name || 'user'} about ${item.listings?.title || ''}`}
+          accessibilityLabel={t('chat.accessibilityLabel', {
+            user: other?.display_name || t('chat.unknownUser'),
+            listing: item.listings?.title || t('chat.unknownListing'),
+          })}
         >
           <View style={styles.info}>
-            <Text style={[styles.title, { color: theme.text }]}>{item.listings?.title || 'Chat'}</Text>
-            <Text style={[styles.sub, { color: theme.textSecondary }]}>{other?.display_name || 'User'}</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{item.listings?.title || t('chat.unknownListing')}</Text>
+            <Text style={[styles.sub, { color: theme.textSecondary }]}>{other?.display_name || t('chat.unknownUser')}</Text>
           </View>
-        </Pressable>
+      </Pressable>
     );
   };
 

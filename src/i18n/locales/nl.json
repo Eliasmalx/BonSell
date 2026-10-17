@@ -202,6 +202,9 @@
     "title": "Chat",
     "typeMessage": "Typ een bericht...",
     "send": "Versturen",
+    "unknownUser": "Gebruiker",
+    "unknownListing": "Chat",
+    "accessibilityLabel": "Chat met {{user}} over {{listing}}",
     "empty": {
       "title": "Nog geen gesprekken",
       "description": "Je berichten met kopers en verkopers verschijnen hier."

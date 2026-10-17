@@ -242,6 +242,9 @@
     },
     "typeMessage": "Type a message...",
     "send": "Send",
+    "unknownUser": "User",
+    "unknownListing": "Chat",
+    "accessibilityLabel": "Chat with {{user}} about {{listing}}",
     "rateUser": "Rate user",
     "alreadyRated": "You already rated this user"
   },

@@ -11,6 +11,8 @@ import { useAuth } from '@/lib/auth-provider';
 import { SignInRequired } from '@/components/sign-in-required';
 import { router } from 'expo-router';
 
+const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
+
 export default function FavoritesScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
@@ -78,7 +80,11 @@ export default function FavoritesScreen() {
       accessibilityRole="button"
       accessibilityLabel={item.title}
     >
-      <Image source={{ uri: item.image || 'https://via.placeholder.com/150' }} style={styles.img} />
+      <Image
+        source={item.image ? { uri: item.image } : PLACEHOLDER_IMAGE}
+        style={styles.img}
+        resizeMode={item.image ? 'cover' : 'contain'}
+      />
       <View style={styles.content}>
         <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>{item.title}</Text>
         <Text style={[styles.price, { color: theme.primary }]}>${(item.price_cents / 100).toFixed(2)}</Text>

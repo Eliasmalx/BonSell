@@ -12,12 +12,16 @@ import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import { SignInRequired } from '@/components/sign-in-required';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+
+const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
 
 export default function MyListingsScreen() {
   const supabase = useSupabase();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { isDesktop } = useResponsiveLayout();
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -112,6 +116,13 @@ export default function MyListingsScreen() {
     return `$${(cents / 100).toFixed(2)}`;
   };
 
+  const formatDate = (date: string) =>
+    new Intl.DateTimeFormat(i18n.language || 'en', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }).format(new Date(date));
+
   const formatStatus = (status: string) => {
     const supportedStatuses = ['active', 'paused', 'sold'];
     return t(supportedStatuses.includes(status) ? `listing.status.${status}` : 'listing.status.label');
@@ -119,7 +130,7 @@ export default function MyListingsScreen() {
 
   const renderItem = ({ item }: { item: any }) => (
     <View
-      style={[styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
+      style={[styles.item, !isDesktop && styles.itemMobile, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
     >
       <Pressable
         style={styles.itemMain}
@@ -128,28 +139,30 @@ export default function MyListingsScreen() {
         accessibilityLabel={item.title}
       >
         <Image
-          source={{ uri: item.images?.[0] || 'https://via.placeholder.com/100' }}
+          source={item.images?.[0] ? { uri: item.images[0] } : PLACEHOLDER_IMAGE}
           style={styles.itemImage}
-          resizeMode="cover"
+          resizeMode={item.images?.[0] ? 'cover' : 'contain'}
         />
         <View style={styles.itemInfo}>
           <Text style={[styles.itemTitle, { color: theme.text }]}>{item.title}</Text>
           <Text style={[styles.itemPrice, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
           <Text style={[styles.itemStatus, { color: theme.textSecondary }]}>{formatStatus(item.status)}</Text>
-          <Text style={[styles.itemDate, { color: theme.textSecondary }]}>{new Date(item.created_at).toLocaleDateString()}</Text>
+          <Text style={[styles.itemDate, { color: theme.textSecondary }]}>{formatDate(item.created_at)}</Text>
         </View>
       </Pressable>
-      <View style={styles.itemActions}>
+      <View style={[styles.itemActions, !isDesktop && styles.itemActionsMobile]}>
         <ThemedButton
           title={t('listing.edit')}
           onPress={() => router.push(`/profile/edit/${item.id}` as any)}
           variant="outline"
+          style={!isDesktop ? styles.mobileAction : undefined}
           accessibilityLabel={`${t('listing.edit')} ${item.title}`}
         />
         <ThemedButton
           title={t('listing.delete')}
           onPress={() => confirmDelete(item)}
           variant="secondary"
+          style={!isDesktop ? styles.mobileAction : undefined}
           accessibilityLabel={`${t('listing.delete')} ${item.title}`}
         />
       </View>
@@ -202,6 +215,7 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 12,
   },
+  itemMobile: { flexDirection: 'column' },
   itemMain: {
     flex: 1,
     flexDirection: 'row',
@@ -235,4 +249,6 @@ const styles = StyleSheet.create({
     gap: 8,
     justifyContent: 'center',
   },
+  itemActionsMobile: { flexDirection: 'row' },
+  mobileAction: { flex: 1 },
 });
