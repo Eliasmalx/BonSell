@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
 import { validateCredentials, AuthMode } from '@/lib/auth-validation';
@@ -56,7 +57,8 @@ export default function SignInScreen() {
 
   return (
     <Screen title={t(isSignUp ? 'auth.signin.tabSignUp' : 'auth.signin.tab')}>
-      <ThemedView style={styles.container}>
+      <FormScrollView contentContainerStyle={styles.scrollContent}>
+        <ThemedView style={styles.container}>
         <ThemedView style={[styles.segment, { borderColor: theme.border }]}>
           <Pressable
             style={[styles.segmentItem, !isSignUp && { backgroundColor: theme.backgroundSelected }]}
@@ -143,7 +145,8 @@ export default function SignInScreen() {
             </ThemedText>
           </Pressable>
         )}
-      </ThemedView>
+        </ThemedView>
+      </FormScrollView>
     </Screen>
   );
 }
@@ -153,6 +156,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingTop: Spacing.two,
   },
+  scrollContent: { flexGrow: 1 },
   segment: {
     flexDirection: 'row',
     borderWidth: 1,

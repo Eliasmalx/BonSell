@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { AreaPicker } from '@/components/area-picker';
 import { Spacing, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -15,6 +16,7 @@ import { getSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 
 export default function OnboardingScreen() {
+  const BIO_MAX_LENGTH = 300;
   const { t } = useTranslation();
   const { user, completeOnboarding } = useAuth();
   const supabase = getSupabase();
@@ -27,6 +29,7 @@ export default function OnboardingScreen() {
   const [bio, setBio] = useState('');
   const [phone, setPhone] = useState('');
   const [phoneRevealed, setPhoneRevealed] = useState(false);
+  const bioTooLong = bio.length > BIO_MAX_LENGTH;
 
   const markOnboarded = async (updates: Record<string, unknown>) => {
     const { error: profileError } = await supabase
@@ -37,7 +40,7 @@ export default function OnboardingScreen() {
   };
 
   const handleSave = async () => {
-    if (!displayName.trim()) return;
+    if (!displayName.trim() || bioTooLong) return;
     Keyboard.dismiss();
     setLoading(true);
     setError(null);
@@ -89,7 +92,8 @@ export default function OnboardingScreen() {
 
   return (
     <Screen title={t('auth.onboarding.title')}>
-      <ThemedView style={styles.container}>
+      <FormScrollView contentContainerStyle={styles.scrollContent}>
+        <ThemedView style={styles.container}>
         <ThemedText variant="muted" style={styles.subtitle}>
           {t('auth.onboarding.subtitle')}
         </ThemedText>
@@ -109,9 +113,14 @@ export default function OnboardingScreen() {
           placeholder={t('auth.onboarding.bioPlaceholder')}
           value={bio}
           onChangeText={setBio}
+          maxLength={BIO_MAX_LENGTH}
           multiline
           numberOfLines={3}
+          error={bioTooLong ? t('auth.onboarding.bioTooLong') : null}
         />
+        <ThemedText variant="muted" style={[styles.counter, bioTooLong && { color: theme.danger }]}>
+          {t('auth.onboarding.bioCount', { count: bio.length, max: BIO_MAX_LENGTH })}
+        </ThemedText>
 
         <ThemedText variant="label" style={styles.sectionLabel}>
           {t('auth.onboarding.phone')}
@@ -132,7 +141,7 @@ export default function OnboardingScreen() {
         <ThemedButton
           title={loading ? t('common.loading') : t('auth.onboarding.save')}
           onPress={handleSave}
-          disabled={loading || !displayName.trim()}
+          disabled={loading || !displayName.trim() || bioTooLong}
           fullWidth
         />
 
@@ -149,7 +158,8 @@ export default function OnboardingScreen() {
             {error}
           </ThemedText>
         )}
-      </ThemedView>
+        </ThemedView>
+      </FormScrollView>
     </Screen>
   );
 }
@@ -159,6 +169,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingTop: Spacing.two,
   },
+  scrollContent: { flexGrow: 1 },
   subtitle: {
     textAlign: 'center',
     marginBottom: Spacing.two,
@@ -178,4 +189,5 @@ const styles = StyleSheet.create({
   error: {
     textAlign: 'center',
   },
+  counter: { alignSelf: 'flex-end' },
 });

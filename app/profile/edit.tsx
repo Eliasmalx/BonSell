@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { AreaPicker } from '@/components/area-picker';
 import { Spacing, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -15,6 +16,7 @@ import { getSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 
 export default function EditProfileScreen() {
+  const BIO_MAX_LENGTH = 300;
   const { t } = useTranslation();
   const { user, refreshSession } = useAuth();
   const supabase = getSupabase();
@@ -29,6 +31,7 @@ export default function EditProfileScreen() {
   const [bio, setBio] = useState(user?.user_metadata?.bio || '');
   const [phone, setPhone] = useState('');
   const [phoneRevealed, setPhoneRevealed] = useState(false);
+  const bioTooLong = bio.length > BIO_MAX_LENGTH;
 
   useEffect(() => {
     if (!user?.id) return;
@@ -54,7 +57,7 @@ export default function EditProfileScreen() {
   }, [supabase, user?.id]);
 
   const handleSave = async () => {
-    if (!displayName.trim()) return;
+    if (!displayName.trim() || bioTooLong) return;
     setLoading(true);
     setError(null);
 
@@ -92,7 +95,8 @@ export default function EditProfileScreen() {
 
   return (
     <Screen title={t('profile.edit')}>
-      <ThemedView style={styles.container}>
+      <FormScrollView contentContainerStyle={styles.scrollContent}>
+        <ThemedView style={styles.container}>
         <ThemedText variant="muted" style={styles.subtitle}>
           {t('profile.editSubtitle')}
         </ThemedText>
@@ -115,9 +119,14 @@ export default function EditProfileScreen() {
           placeholder={t('auth.onboarding.bioPlaceholder')}
           value={bio}
           onChangeText={setBio}
+          maxLength={BIO_MAX_LENGTH}
           multiline
           numberOfLines={3}
+          error={bioTooLong ? t('profile.bioTooLong') : null}
         />
+        <ThemedText variant="muted" style={[styles.counter, bioTooLong && { color: theme.danger }]}>
+          {t('profile.bioCount', { count: bio.length, max: BIO_MAX_LENGTH })}
+        </ThemedText>
 
         <ThemedText variant="label" style={styles.sectionLabel}>
           {t('auth.onboarding.phone')}
@@ -142,7 +151,7 @@ export default function EditProfileScreen() {
         <ThemedButton
           title={loading ? t('common.loading') : t('profile.save')}
           onPress={handleSave}
-          disabled={loading || !displayName.trim()}
+          disabled={loading || !displayName.trim() || bioTooLong}
           fullWidth
         />
 
@@ -158,7 +167,8 @@ export default function EditProfileScreen() {
             {error}
           </ThemedText>
         )}
-      </ThemedView>
+        </ThemedView>
+      </FormScrollView>
     </Screen>
   );
 }
@@ -168,6 +178,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingTop: Spacing.two,
   },
+  scrollContent: { flexGrow: 1 },
   subtitle: {
     textAlign: 'center',
     marginBottom: Spacing.two,
@@ -188,4 +199,5 @@ const styles = StyleSheet.create({
   error: {
     textAlign: 'center',
   },
+  counter: { alignSelf: 'flex-end' },
 });

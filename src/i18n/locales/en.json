@@ -57,6 +57,8 @@
       "areaPlaceholder": "Select your area",
       "bio": "Bio (optional)",
       "bioPlaceholder": "Tell others about yourself",
+      "bioCount": "{{count}}/{{max}} characters",
+      "bioTooLong": "Bio must be 300 characters or fewer",
       "phone": "Phone (optional)",
       "phonePlaceholder": "+599 123 4567",
       "phoneRevealed": "Show my WhatsApp number on listings",
@@ -135,6 +137,8 @@
     "displayName": "Display name",
     "area": "Area",
     "bio": "Bio",
+    "bioCount": "{{count}}/{{max}} characters",
+    "bioTooLong": "Bio must be 300 characters or fewer",
     "save": "Save changes",
     "cancel": "Cancel",
     "saveError": "Could not save your profile. Please try again."

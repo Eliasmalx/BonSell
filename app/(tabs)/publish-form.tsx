@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Dispatch, SetStateAction } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { ThemedSelect } from '@/components/themed-select';
 import { LoadingState } from '@/components/states';
 import { AreaPicker } from '@/components/area-picker';
@@ -88,7 +89,7 @@ export function PublishForm({
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <FormScrollView contentContainerStyle={styles.container}>
       {loading && <LoadingState message={t('publish.creating')} />}
       <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
         <View style={styles.sectionHeader}>
@@ -220,7 +221,7 @@ export function PublishForm({
         disabled={loading}
         fullWidth
       />
-    </ScrollView>
+    </FormScrollView>
   );
 }
 
