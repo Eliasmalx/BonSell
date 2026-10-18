@@ -3,7 +3,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Alert,
   Linking,
   Platform,
   Pressable,
@@ -27,6 +26,11 @@ import { useFormatPrice } from '@/hooks/use-format-price';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { useAuth } from '@/lib/auth-provider';
 import { getCenteredSidePadding } from '@/lib/home-grid';
+import {
+  buildWhatsAppUrl,
+  fetchSellerWhatsApp,
+  findOrCreateConversation,
+} from '@/lib/listing-contact';
 import { useSupabase } from '@/lib/supabase';
 import { fontFamily, radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 
@@ -50,6 +54,7 @@ const stickySidebar = (Platform.OS === 'web'
   : null) as unknown as ViewStyle | null;
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
+type ListingStatus = 'active' | 'paused' | 'sold';
 
 export default function ListingDetailScreen() {
   const supabase = useSupabase();
@@ -70,6 +75,10 @@ export default function ListingDetailScreen() {
   const [images, setImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  /** Seller's WhatsApp digits for a given listing+viewer; null hides the button. */
+  const [contact, setContact] = useState<{ key: string; digits: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!supabase || !id) return;
@@ -122,6 +131,24 @@ export default function ListingDetailScreen() {
     void refreshFavorites();
   }, [refreshFavorites]);
 
+  // Only signed-in non-owners can see a seller's contact (enforced by the RPC).
+  const sellerId: string | undefined = listing?.user_id;
+  const viewerId = user?.id;
+  const contactKey = `${id}:${viewerId}`;
+  useEffect(() => {
+    if (!supabase || !id || !sellerId || !viewerId || viewerId === sellerId) return;
+    let active = true;
+    void fetchSellerWhatsApp(supabase, String(id)).then((digits) => {
+      if (active) setContact({ key: contactKey, digits });
+    });
+    return () => {
+      active = false;
+    };
+  }, [supabase, id, sellerId, viewerId, contactKey]);
+  // Ignore a result fetched for another listing or user.
+  const whatsappDigits =
+    viewerId && viewerId !== sellerId && contact?.key === contactKey ? contact.digits : null;
+
   if (!supabase) {
     return null;
   }
@@ -136,19 +163,52 @@ export default function ListingDetailScreen() {
     void toggleFavorite(String(id));
   };
 
-  const handleContact = async () => {
+  const handleChat = async () => {
     if (!listing) return;
     if (!user) {
       goToSignIn();
       return;
     }
-    const { data, error } = await supabase.rpc('get_seller_contact', { p_listing: id });
-    if (error || !data?.phone_e164) {
-      Alert.alert(t('common.info'), t('listing.noContact'));
-      return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const conversationId = await findOrCreateConversation(supabase, {
+        listingId: String(id),
+        buyerId: user.id,
+        sellerId: listing.user_id,
+      });
+      router.push(`/chat/${conversationId}` as any);
+    } catch (err) {
+      console.error('Open chat error:', err);
+      setActionError(t('listing.chatError'));
+    } finally {
+      setBusy(false);
     }
-    const whatsappUrl = `https://wa.me/${data.phone_e164.replace(/\D/g, '')}`;
-    Linking.openURL(whatsappUrl);
+  };
+
+  const handleWhatsApp = () => {
+    if (!whatsappDigits || !listing) return;
+    void Linking.openURL(
+      buildWhatsAppUrl(whatsappDigits, t('listing.whatsappMessage', { title: listing.title })),
+    );
+  };
+
+  // Owners manage visibility through `status` (there is no hard delete).
+  const handleStatus = async (status: ListingStatus) => {
+    if (!user || !listing) return;
+    setBusy(true);
+    setActionError(null);
+    const { error: statusError } = await supabase
+      .from('listings')
+      .update({ status })
+      .eq('id', id)
+      .eq('user_id', user.id);
+    if (statusError) {
+      setActionError(t('listing.statusError'));
+    } else {
+      setListing((current: any) => ({ ...current, status }));
+    }
+    setBusy(false);
   };
 
   const handleReport = () => {
@@ -196,6 +256,8 @@ export default function ListingDetailScreen() {
     ? DESKTOP_GALLERY_MAX_HEIGHT
     : Math.round(windowHeight * MOBILE_GALLERY_HEIGHT_RATIO);
 
+  const status: ListingStatus = listing.status;
+
   const actions = isOwner ? (
     <ThemedButton
       title={t('listing.edit')}
@@ -204,13 +266,90 @@ export default function ListingDetailScreen() {
       icon={<Ionicons name="create-outline" size={20} color={colors.primaryContrast} />}
     />
   ) : (
-    <ThemedButton
-      title={t('listing.contact')}
-      onPress={handleContact}
-      fullWidth
-      icon={<Ionicons name="logo-whatsapp" size={20} color={colors.primaryContrast} />}
-    />
+    <View style={styles.actionRow}>
+      <View style={styles.actionItem}>
+        <ThemedButton
+          title={t('listing.chat')}
+          onPress={handleChat}
+          disabled={busy}
+          fullWidth
+          icon={<Ionicons name="chatbubbles-outline" size={20} color={colors.primaryContrast} />}
+        />
+      </View>
+      {whatsappDigits ? (
+        <View style={styles.actionItem}>
+          <ThemedButton
+            title={t('listing.whatsapp')}
+            onPress={handleWhatsApp}
+            variant="outline"
+            fullWidth
+            icon={<Ionicons name="logo-whatsapp" size={20} color={colors.primary} />}
+          />
+        </View>
+      ) : null}
+    </View>
   );
+
+  // Status controls for the owner; "Edit" stays the main action.
+  const ownerPanel = isOwner ? (
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={styles.ownerHeader}>
+        <ThemedText variant="label">{t('listing.yourListing')}</ThemedText>
+        <View
+          style={[
+            styles.statusBadge,
+            { backgroundColor: status === 'active' ? colors.primarySoft : colors.border },
+          ]}
+        >
+          <ThemedText variant="label">{t(`listing.status.${status}`)}</ThemedText>
+        </View>
+      </View>
+      <View style={styles.actionRow}>
+        {status === 'active' ? (
+          <>
+            <View style={styles.actionItem}>
+              <ThemedButton
+                title={t('listing.markSold')}
+                onPress={() => void handleStatus('sold')}
+                disabled={busy}
+                variant="outline"
+                fullWidth
+              />
+            </View>
+            <View style={styles.actionItem}>
+              <ThemedButton
+                title={t('listing.pause')}
+                onPress={() => void handleStatus('paused')}
+                disabled={busy}
+                variant="outline"
+                fullWidth
+              />
+            </View>
+          </>
+        ) : (
+          <View style={styles.actionItem}>
+            <ThemedButton
+              title={t('listing.reactivate')}
+              onPress={() => void handleStatus('active')}
+              disabled={busy}
+              variant="outline"
+              fullWidth
+            />
+          </View>
+        )}
+      </View>
+    </View>
+  ) : null;
+
+  const actionErrorText = actionError ? (
+    <ThemedText
+      variant="bodySmall"
+      accessibilityLiveRegion="polite"
+      style={{ color: colors.error }}
+    >
+      {actionError}
+    </ThemedText>
+  ) : null;
 
   const summary = (
     <View style={styles.summary}>
@@ -336,8 +475,10 @@ export default function ListingDetailScreen() {
               >
                 {summary}
                 {actions}
+                {actionErrorText}
                 {reportLink}
               </View>
+              {ownerPanel}
               {seller}
             </View>
           </View>
@@ -345,6 +486,8 @@ export default function ListingDetailScreen() {
           <View style={styles.stack}>
             <ListingGallery images={images} title={listing.title} maxHeight={galleryMaxHeight} />
             {summary}
+            {actionErrorText}
+            {ownerPanel}
             {seller}
             {description}
             {details}
@@ -446,4 +589,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.two,
   },
   actionBar: { borderTopWidth: 1, paddingVertical: spacing.three },
+  actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.two },
+  // Buttons share the row and wrap (e.g. long Dutch labels) instead of shrinking.
+  actionItem: { flexGrow: 1, flexBasis: 140 },
+  ownerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.two,
+  },
+  statusBadge: {
+    paddingHorizontal: spacing.two,
+    paddingVertical: spacing.half,
+    borderRadius: radius.pill,
+  },
 });
