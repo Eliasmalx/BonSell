@@ -37,22 +37,5 @@ create trigger set_profile_contact_updated_at
   before update on public.profile_contact
   for each row execute function public.set_updated_at();
 
--- Returns the seller's contact details for an active listing only when the
--- seller enabled phone_revealed. The caller must be authenticated and not the
--- owner. Phone numbers never pass through a publicly readable table/view.
-create or replace function public.get_seller_contact(p_listing uuid)
-returns table (phone_e164 text, whatsapp_number text)
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select c.phone_e164, c.whatsapp_number
-  from public.listings l
-  join public.profile_contact c on c.user_id = l.user_id
-  where l.id = p_listing
-    and l.status = 'active'
-    and c.phone_revealed
-    and auth.uid() is not null
-    and l.user_id <> auth.uid();
-$$;
+-- get_seller_contact() is created in 20261019100000_get_seller_contact.sql:
+-- it reads public.listings, which does not exist yet at this point.
