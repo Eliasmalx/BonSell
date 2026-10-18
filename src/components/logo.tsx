@@ -61,12 +61,9 @@ export function Logo({ variant = 'full', height = 32, style, testID }: LogoProps
       testID={testID}
       style={[styles.container, { padding: size.height / 4 }, style]}
     >
-      <Asset
-        width={size.width}
-        height={size.height}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
+      {/* The accessible wrapper already groups the SVG; RN-only a11y props on the SVG
+          would leak to the DOM <svg> on web and trigger React warnings. */}
+      <Asset width={size.width} height={size.height} />
     </View>
   );
 }

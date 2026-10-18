@@ -37,15 +37,16 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" color={color} size={size} />,
         }}
       />
-      {user && (
-        <Tabs.Screen
-          name="publish"
-          options={{
-            title: t('tabs.publish'),
-            tabBarIcon: ({ color, size }) => <Ionicons name="add-circle-outline" color={color} size={size} />,
-          }}
-        />
-      )}
+      {/* Always declared: an undeclared route would be auto-added as an untitled tab. */}
+      <Tabs.Screen
+        name="publish"
+        options={{
+          title: t('tabs.publish'),
+          href: user ? undefined : null,
+          tabBarIcon: ({ color, size }) => <Ionicons name="add-circle-outline" color={color} size={size} />,
+        }}
+      />
+
       <Tabs.Screen
         name="favorites"
         options={{
