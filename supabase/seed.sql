@@ -1,5 +1,7 @@
 -- Seed test data: 5 users + 30 listings (6 each), all active. No images.
 -- Password for all test accounts: Test1234!
+-- Auth token columns must be '' (not null): GoTrue cannot read null tokens and
+-- sign-in fails with "Database error querying schema".
 
 -- 1. Auth users (fixed UUIDs for idempotency)
 insert into auth.users (
@@ -46,13 +48,13 @@ insert into auth.users (
     'ana.bonaire@example.com',
     crypt('Test1234!', gen_salt('bf')),
     now(),
-    null, null, null, null, null, null, null, null, null,
+    null, '', null, '', null, '', '', null, null,
     '{"provider":"email","providers":["email"]}',
     '{"display_name":"Ana B."}',
     false,
     now(),
     now(),
-    null,null,null,null,null,null,0,null,null,null,false,null,false
+    null, null, '', '', null, '', 0, null, '', null, false, null, false
   ),
   (
     '22222222-2222-4222-8222-222222222222',
@@ -62,13 +64,13 @@ insert into auth.users (
     'jeroen.dive@example.com',
     crypt('Test1234!', gen_salt('bf')),
     now(),
-    null, null, null, null, null, null, null, null, null,
+    null, '', null, '', null, '', '', null, null,
     '{"provider":"email","providers":["email"]}',
     '{"display_name":"Jeroen D."}',
     false,
     now(),
     now(),
-    null,null,null,null,null,null,0,null,null,null,false,null,false
+    null, null, '', '', null, '', 0, null, '', null, false, null, false
   ),
   (
     '33333333-3333-4333-8333-333333333333',
@@ -78,13 +80,13 @@ insert into auth.users (
     'marisol.market@example.com',
     crypt('Test1234!', gen_salt('bf')),
     now(),
-    null, null, null, null, null, null, null, null, null,
+    null, '', null, '', null, '', '', null, null,
     '{"provider":"email","providers":["email"]}',
     '{"display_name":"Marisol R."}',
     false,
     now(),
     now(),
-    null,null,null,null,null,null,0,null,null,null,false,null,false
+    null, null, '', '', null, '', 0, null, '', null, false, null, false
   ),
   (
     '44444444-4444-4444-8444-444444444444',
@@ -94,13 +96,13 @@ insert into auth.users (
     'kevin.repairs@example.com',
     crypt('Test1234!', gen_salt('bf')),
     now(),
-    null, null, null, null, null, null, null, null, null,
+    null, '', null, '', null, '', '', null, null,
     '{"provider":"email","providers":["email"]}',
     '{"display_name":"Kevin T."}',
     false,
     now(),
     now(),
-    null,null,null,null,null,null,0,null,null,null,false,null,false
+    null, null, '', '', null, '', 0, null, '', null, false, null, false
   ),
   (
     '55555555-5555-4555-8555-555555555555',
@@ -110,13 +112,13 @@ insert into auth.users (
     'dana.community@example.com',
     crypt('Test1234!', gen_salt('bf')),
     now(),
-    null, null, null, null, null, null, null, null, null,
+    null, '', null, '', null, '', '', null, null,
     '{"provider":"email","providers":["email"]}',
     '{"display_name":"Dana S."}',
     false,
     now(),
     now(),
-    null,null,null,null,null,null,0,null,null,null,false,null,false
+    null, null, '', '', null, '', 0, null, '', null, false, null, false
   )
 on conflict (id) do nothing;
 

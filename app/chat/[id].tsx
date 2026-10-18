@@ -38,8 +38,10 @@ export default function ChatThread() {
   const [alreadyRated, setAlreadyRated] = useState(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
 
+  const userId = user?.id;
+
   useEffect(() => {
-    if (!supabase || !user || !id) return;
+    if (!supabase || !userId || !id) return;
     const load = async () => {
       setLoading(true);
       const [messagesResult, conversationResult] = await Promise.all([
@@ -63,13 +65,18 @@ export default function ChatThread() {
       if (!conversationResult.error && conversationResult.data) {
         setConversation(conversationResult.data as any);
       }
-      setAlreadyRated(await hasRatedConversation(supabase, id, user.id));
+      setAlreadyRated(await hasRatedConversation(supabase, id, userId));
       setLoading(false);
     };
     load();
 
+    // supabase.channel() returns an existing channel with the same topic, and
+    // removeChannel() only drops it after the server acknowledges. A remount
+    // (React Strict Mode, or coming back to this chat) would otherwise get the
+    // old, already subscribed channel and throw on .on(). A unique topic per
+    // subscription avoids that; the filter below selects the messages.
     const channel = supabase
-      .channel(`conv:${id}`)
+      .channel(`conv:${id}:${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         {
@@ -88,7 +95,7 @@ export default function ChatThread() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [supabase, user, id]);
+  }, [supabase, userId, id]);
 
   const send = async () => {
     if (!text.trim() || !supabase || !user) return;
