@@ -30,6 +30,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           image: './assets/brand/generated/splash-mark-dark.png',
           backgroundColor: darkColors.background,
         },
+        // Android 12+ masks the splash icon to a 192dp circle. The mark's farthest
+        // point (rounded corner) is 0.614 x its side, so it must stay <= 156dp to
+        // keep its shape intact.
+        android: {
+          imageWidth: 150,
+        },
       },
     ],
   ],
