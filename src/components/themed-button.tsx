@@ -108,6 +108,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   iconContainer: {
-    flex: 0,
+    // Not `flex: 0`: react-native-web turns it into a 0% flex-basis, which
+    // collapses the icon box and draws the icon over the label.
+    flexShrink: 0,
   },
 });

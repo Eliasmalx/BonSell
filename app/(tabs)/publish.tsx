@@ -7,6 +7,8 @@ import { router } from 'expo-router';
 import { Screen } from '@/components/screen';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
+import { listingTextLimits, validateListingText, type ListingTextErrors } from '@/lib/listing-validation';
+import { parsePriceToCents } from '@/lib/price';
 import { PublishForm } from './publish-form';
 
 const MAX_IMAGES = 8;
@@ -20,7 +22,7 @@ export default function PublishScreen() {
   const [images, setImages] = useState<string[]>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [priceCents, setPriceCents] = useState('');
+  const [price, setPrice] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [areaId, setAreaId] = useState<string | null>(null);
   const [condition, setCondition] = useState<string | null>(null);
@@ -28,6 +30,7 @@ export default function PublishScreen() {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [textErrors, setTextErrors] = useState<ListingTextErrors>({});
 
   const pickImages = useCallback(async () => {
     if (images.length >= MAX_IMAGES) {
@@ -73,8 +76,11 @@ export default function PublishScreen() {
   }, []);
 
   const handleSubmit = useCallback(async () => {
-    if (!title.trim() || title.trim().length < 5 || title.trim().length > 100) {
-      setError(t('publish.titleRequired'));
+    const nextTextErrors = validateListingText(title, description);
+    setTextErrors(nextTextErrors);
+    const firstTextError = nextTextErrors.title ?? nextTextErrors.description;
+    if (firstTextError) {
+      setError(t(firstTextError, listingTextLimits));
       return;
     }
     if (!categoryId) {
@@ -85,7 +91,8 @@ export default function PublishScreen() {
       setError(t('publish.areaRequired'));
       return;
     }
-    if (!priceCents || parseInt(priceCents, 10) < 0) {
+    const priceCents = parsePriceToCents(price);
+    if (priceCents === null) {
       setError(t('publish.priceRequired'));
       return;
     }
@@ -108,7 +115,7 @@ export default function PublishScreen() {
           area_id: parseInt(areaId, 10),
           title: title.trim(),
           description: description.trim() || '',
-          price_cents: parseInt(priceCents, 10),
+          price_cents: priceCents,
           condition,
           is_negotiable: isNegotiable,
           status: 'active',
@@ -145,12 +152,13 @@ export default function PublishScreen() {
       setImages([]);
       setTitle('');
       setDescription('');
-      setPriceCents('');
+      setPrice('');
       setCategoryId(null);
       setAreaId(null);
       setCondition(null);
       setIsNegotiable(false);
       setError(null);
+      setTextErrors({});
 
       router.replace('/(tabs)');
       Alert.alert(t('common.success'), t('publish.created'));
@@ -163,7 +171,7 @@ export default function PublishScreen() {
   }, [
     title,
     description,
-    priceCents,
+    price,
     categoryId,
     areaId,
     condition,
@@ -187,8 +195,8 @@ export default function PublishScreen() {
         setTitle={setTitle}
         description={description}
         setDescription={setDescription}
-        priceCents={priceCents}
-        setPriceCents={setPriceCents}
+        price={price}
+        setPrice={setPrice}
         categoryId={categoryId}
         setCategoryId={setCategoryId}
         areaId={areaId}
@@ -200,6 +208,8 @@ export default function PublishScreen() {
         loading={loading}
         uploading={uploading}
         error={error}
+        titleError={textErrors.title ? t(textErrors.title, listingTextLimits) : null}
+        descriptionError={textErrors.description ? t(textErrors.description, listingTextLimits) : null}
         pickImages={pickImages}
         removeImage={removeImage}
         handleSubmit={handleSubmit}

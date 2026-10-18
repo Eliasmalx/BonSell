@@ -77,11 +77,11 @@ describe('AppHeader', () => {
 
   it('keeps the back button behavior', async () => {
     await renderHeader(360, { title: 'Edit', showBack: true });
-    fireEvent.press(screen.getByLabelText('Back'));
+    await fireEvent.press(screen.getByLabelText('Back'));
     expect(mockRouter.back).toHaveBeenCalled();
 
     jest.mocked(mockRouter.canGoBack).mockReturnValueOnce(false);
-    fireEvent.press(screen.getByLabelText('Back'));
+    await fireEvent.press(screen.getByLabelText('Back'));
     expect(mockRouter.replace).toHaveBeenCalledWith('/(tabs)');
   });
 });

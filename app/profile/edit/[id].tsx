@@ -4,14 +4,24 @@ import { StyleSheet, Alert } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 
 import { Screen } from '@/components/screen';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
+import { ThemedSelect } from '@/components/themed-select';
+import { ThemedCheckbox } from '@/components/themed-checkbox';
+import { CharacterCount } from '@/components/character-count';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { LoadingState } from '@/components/states';
 import { Spacing } from '@/constants/theme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
+import {
+  LISTING_DESCRIPTION_MAX,
+  LISTING_TITLE_MAX,
+  listingTextLimits,
+  validateListingText,
+  type ListingTextErrors,
+} from '@/lib/listing-validation';
+import { formatCentsForInput, nextPriceInput, parsePriceToCents } from '@/lib/price';
 
 export default function EditListingScreen() {
   const supabase = useSupabase();
@@ -23,10 +33,12 @@ export default function EditListingScreen() {
   const [saving, setSaving] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [priceCents, setPriceCents] = useState('');
+  const [price, setPrice] = useState('');
+  const [priceError, setPriceError] = useState(false);
   const [status, setStatus] = useState('active');
   const [condition, setCondition] = useState<string | null>(null);
   const [isNegotiable, setIsNegotiable] = useState(false);
+  const [textErrors, setTextErrors] = useState<ListingTextErrors>({});
 
   useEffect(() => {
     if (!supabase || !id || !user) return;
@@ -41,7 +53,7 @@ export default function EditListingScreen() {
       if (!error && data) {
         setTitle(data.title);
         setDescription(data.description);
-        setPriceCents(String(data.price_cents));
+        setPrice(formatCentsForInput(data.price_cents));
         setStatus(data.status);
         setCondition(data.condition);
         setIsNegotiable(data.is_negotiable);
@@ -56,6 +68,12 @@ export default function EditListingScreen() {
   }
 
   const handleSave = async () => {
+    const nextTextErrors = validateListingText(title, description);
+    setTextErrors(nextTextErrors);
+    const priceCents = parsePriceToCents(price);
+    setPriceError(priceCents === null);
+    if (nextTextErrors.title || nextTextErrors.description || priceCents === null) return;
+
     setSaving(true);
     try {
       const { error } = await supabase
@@ -63,7 +81,7 @@ export default function EditListingScreen() {
         .update({
           title: title.trim(),
           description: description.trim(),
-          price_cents: parseInt(priceCents, 10) || 0,
+          price_cents: priceCents,
           condition,
           is_negotiable: isNegotiable,
           status,
@@ -100,31 +118,60 @@ export default function EditListingScreen() {
 
   return (
     <Screen title={t('listing.edit')}>
-      <ThemedView style={styles.container}>
-        <ThemedTextInput label={t('publish.titleLabel')} value={title} onChangeText={setTitle} />
-        <ThemedTextInput label={t('publish.descriptionLabel')} value={description} onChangeText={setDescription} multiline numberOfLines={4} />
-        <ThemedTextInput label={t('publish.priceLabel')} value={priceCents} onChangeText={setPriceCents} keyboardType="numeric" />
-        <ThemedText variant="label">{t('listing.status.label')}</ThemedText>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} style={styles.select}>
-          {statusOptions.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
-        <ThemedText variant="label">{t('publish.conditionLabel')}</ThemedText>
-        <select value={condition || ''} onChange={(e) => setCondition(e.target.value || null)} style={styles.select}>
-          <option value="">{t('publish.conditionPlaceholder')}</option>
-          {conditionOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-        </select>
-        <ThemedView style={styles.checkboxRow}>
-          <input type="checkbox" checked={isNegotiable} onChange={(e) => setIsNegotiable(e.target.checked)} />
-          <ThemedText>{t('publish.negotiableLabel')}</ThemedText>
-        </ThemedView>
+      <FormScrollView contentContainerStyle={styles.container}>
+        <ThemedTextInput
+          label={t('publish.titleLabel')}
+          value={title}
+          onChangeText={setTitle}
+          maxLength={LISTING_TITLE_MAX}
+          error={textErrors.title ? t(textErrors.title, listingTextLimits) : null}
+        />
+        <CharacterCount count={title.length} max={LISTING_TITLE_MAX} />
+        <ThemedTextInput
+          label={t('publish.descriptionLabel')}
+          value={description}
+          onChangeText={setDescription}
+          maxLength={LISTING_DESCRIPTION_MAX}
+          multiline
+          numberOfLines={4}
+          style={styles.descriptionInput}
+          error={textErrors.description ? t(textErrors.description, listingTextLimits) : null}
+        />
+        <CharacterCount count={description.length} max={LISTING_DESCRIPTION_MAX} />
+        <ThemedTextInput
+          label={t('publish.priceLabel')}
+          placeholder={t('publish.pricePlaceholder')}
+          value={price}
+          onChangeText={(text) => setPrice((previous) => nextPriceInput(previous, text))}
+          keyboardType="decimal-pad"
+          error={priceError ? t('publish.priceRequired') : null}
+        />
+        <ThemedSelect
+          label={t('listing.status.label')}
+          value={status}
+          onChange={setStatus}
+          accessibilityLabel={t('listing.status.label')}
+          options={statusOptions}
+        />
+        <ThemedSelect
+          label={t('publish.conditionLabel')}
+          value={condition}
+          onChange={setCondition}
+          accessibilityLabel={t('publish.conditionLabel')}
+          options={conditionOptions}
+        />
+        <ThemedCheckbox
+          label={t('publish.negotiableLabel')}
+          checked={isNegotiable}
+          onChange={setIsNegotiable}
+        />
         <ThemedButton title={saving ? t('common.loading') : t('common.save')} onPress={handleSave} disabled={saving} fullWidth />
-      </ThemedView>
+      </FormScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: Spacing.three, paddingTop: Spacing.two },
-  select: { padding: 10, borderWidth: 1, borderRadius: 8 },
-  checkboxRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  descriptionInput: { minHeight: 112, textAlignVertical: 'top' },
 });

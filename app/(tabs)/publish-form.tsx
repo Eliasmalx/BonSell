@@ -11,8 +11,12 @@ import { FormScrollView } from '@/components/form-scroll-view';
 import { ThemedSelect } from '@/components/themed-select';
 import { LoadingState } from '@/components/states';
 import { AreaPicker } from '@/components/area-picker';
+import { CharacterCount } from '@/components/character-count';
+import { ThemedCheckbox } from '@/components/themed-checkbox';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX } from '@/lib/listing-validation';
+import { nextPriceInput } from '@/lib/price';
 
 const categoryOptions = [
   { id: '1', labelKey: 'categories.housing' },
@@ -43,8 +47,9 @@ type PublishFormProps = {
   setTitle: Dispatch<SetStateAction<string>>;
   description: string;
   setDescription: Dispatch<SetStateAction<string>>;
-  priceCents: string;
-  setPriceCents: Dispatch<SetStateAction<string>>;
+  /** Price as typed, in dollars (e.g. "2" or "2,50"). */
+  price: string;
+  setPrice: Dispatch<SetStateAction<string>>;
   categoryId: string | null;
   setCategoryId: Dispatch<SetStateAction<string | null>>;
   areaId: string | null;
@@ -56,6 +61,8 @@ type PublishFormProps = {
   loading: boolean;
   uploading: boolean;
   error: string | null;
+  titleError: string | null;
+  descriptionError: string | null;
   pickImages: () => Promise<void>;
   removeImage: (index: number) => void;
   handleSubmit: () => Promise<void>;
@@ -68,8 +75,8 @@ export function PublishForm({
   setTitle,
   description,
   setDescription,
-  priceCents,
-  setPriceCents,
+  price,
+  setPrice,
   categoryId,
   setCategoryId,
   areaId,
@@ -81,6 +88,8 @@ export function PublishForm({
   loading,
   uploading,
   error,
+  titleError,
+  descriptionError,
   pickImages,
   removeImage,
   handleSubmit,
@@ -102,17 +111,22 @@ export function PublishForm({
           value={title}
           onChangeText={setTitle}
           autoCapitalize="words"
-          error={error === t('publish.titleRequired') ? error : null}
+          maxLength={LISTING_TITLE_MAX}
+          error={titleError}
         />
+        <CharacterCount count={title.length} max={LISTING_TITLE_MAX} />
         <ThemedTextInput
           label={t('publish.descriptionLabel')}
           placeholder={t('publish.descriptionPlaceholder')}
           value={description}
           onChangeText={setDescription}
+          maxLength={LISTING_DESCRIPTION_MAX}
           multiline
           numberOfLines={4}
           style={styles.descriptionInput}
+          error={descriptionError}
         />
+        <CharacterCount count={description.length} max={LISTING_DESCRIPTION_MAX} />
       </ThemedView>
 
       <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
@@ -123,27 +137,16 @@ export function PublishForm({
         <ThemedTextInput
           label={t('publish.priceLabel')}
           placeholder={t('publish.pricePlaceholder')}
-          value={priceCents}
-          onChangeText={setPriceCents}
-          keyboardType="numeric"
+          value={price}
+          onChangeText={(text) => setPrice((previous) => nextPriceInput(previous, text))}
+          keyboardType="decimal-pad"
+          error={error === t('publish.priceRequired') ? error : null}
         />
-        <Pressable
-          onPress={() => setIsNegotiable(!isNegotiable)}
-          accessibilityRole="checkbox"
-          accessibilityLabel={t('publish.negotiableLabel')}
-          accessibilityState={{ checked: isNegotiable }}
-          style={[
-            styles.checkboxRow,
-            { borderColor: isNegotiable ? theme.primary : theme.border, backgroundColor: isNegotiable ? theme.primarySoft : theme.background },
-          ]}
-        >
-          <Ionicons
-            name={isNegotiable ? 'checkbox' : 'square-outline'}
-            size={22}
-            color={isNegotiable ? theme.primary : theme.textSecondary}
-          />
-          <ThemedText>{t('publish.negotiableLabel')}</ThemedText>
-        </Pressable>
+        <ThemedCheckbox
+          label={t('publish.negotiableLabel')}
+          checked={isNegotiable}
+          onChange={setIsNegotiable}
+        />
       </ThemedView>
 
       <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
@@ -236,7 +239,6 @@ const styles = StyleSheet.create({
   section: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.three },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   descriptionInput: { minHeight: 112, textAlignVertical: 'top' },
-  checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.two },
   label: { marginTop: Spacing.two },
   imagesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   imageWrapper: {
