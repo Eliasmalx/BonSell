@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import {
   Image,
@@ -8,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors, Radius, Spacing } from '@/constants/theme';
@@ -40,6 +42,7 @@ export function FullscreenImageViewer({
   onNext,
 }: FullscreenImageViewerProps) {
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const insets = useSafeAreaInsets();
   const closeRef = useRef<React.ElementRef<typeof Pressable>>(null);
   const previousRef = useRef<React.ElementRef<typeof Pressable>>(null);
   const nextRef = useRef<React.ElementRef<typeof Pressable>>(null);
@@ -82,8 +85,9 @@ export function FullscreenImageViewer({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={[styles.overlay, { backgroundColor: theme.background }]} accessibilityViewIsModal>
-        <Pressable ref={closeRef} onPress={onClose} style={[styles.closeButton, { backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={closeLabel}>
-          <Text style={[styles.buttonText, { color: theme.text }]}>{'×'}</Text>
+        {/* Icons instead of "×"/"‹"/"›" glyphs: font glyphs sit off-center in round buttons. */}
+        <Pressable ref={closeRef} onPress={onClose} style={[styles.closeButton, { top: insets.top + Spacing.three, right: insets.right + Spacing.three, backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={closeLabel}>
+          <Ionicons name="close" size={26} color={theme.text} />
         </Pressable>
         <View style={styles.imageFrame}>
           {failedIndex === index || !image ? (
@@ -100,15 +104,18 @@ export function FullscreenImageViewer({
         </View>
         {canGoPrevious && (
           <Pressable ref={previousRef} onPress={onPrevious} style={[styles.navButton, styles.leftButton, { backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={previousLabel}>
-            <Text style={[styles.buttonText, { color: theme.text }]}>{'‹'}</Text>
+            <Ionicons name="chevron-back" size={26} color={theme.text} />
           </Pressable>
         )}
         {canGoNext && (
           <Pressable ref={nextRef} onPress={onNext} style={[styles.navButton, styles.rightButton, { backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={nextLabel}>
-            <Text style={[styles.buttonText, { color: theme.text }]}>{'›'}</Text>
+            <Ionicons name="chevron-forward" size={26} color={theme.text} />
           </Pressable>
         )}
-        <Text style={[styles.counter, { color: theme.text }]}>{`${index + 1}/${images.length}`}</Text>
+        {images.length > 1 && (
+          // Own background: the counter can overlap the photo.
+          <Text style={[styles.counter, { bottom: insets.bottom + Spacing.four, color: theme.text, backgroundColor: theme.primarySoft }]}>{`${index + 1}/${images.length}`}</Text>
+        )}
       </View>
     </Modal>
   );
@@ -118,10 +125,9 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   imageFrame: { width: '100%', height: '100%', padding: Spacing.five },
   image: { width: '100%', height: '100%' },
-  closeButton: { position: 'absolute', top: Spacing.four, right: Spacing.four, zIndex: 2, width: 44, height: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  closeButton: { position: 'absolute', zIndex: 2, width: 44, height: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   navButton: { position: 'absolute', top: '50%', width: 48, height: 48, marginTop: -24, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   leftButton: { left: Spacing.two },
   rightButton: { right: Spacing.two },
-  buttonText: { fontFamily: fontFamily.regular, fontSize: 34, lineHeight: 38 },
-  counter: { position: 'absolute', bottom: Spacing.four, fontFamily: fontFamily.regular, fontSize: 16 },
+  counter: { position: 'absolute', fontFamily: fontFamily.regular, fontSize: 16, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.pill, overflow: 'hidden' },
 });

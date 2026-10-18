@@ -261,6 +261,7 @@
     "negotiable": "Negociable",
     "description": "Descripci\u00f3n",
     "noDescription": "Sin descripci\u00f3n",
+    "details": "Detalles",
     "sellerInfo": "Informaci\u00f3n del vendedor",
     "status": {
       "label": "Estado",

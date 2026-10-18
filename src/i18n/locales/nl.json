@@ -274,6 +274,7 @@
     "negotiable": "Bespreekbaar",
     "description": "Beschrijving",
     "noDescription": "Geen beschrijving",
+    "details": "Kenmerken",
     "sellerInfo": "Informatie over de verkoper",
     "status": {
       "label": "Status",

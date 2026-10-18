@@ -224,6 +224,7 @@
     "negotiable": "Negotiable",
     "description": "Description",
     "noDescription": "No description",
+    "details": "Details",
     "sellerInfo": "Seller info",
     "status": {
       "label": "Status",

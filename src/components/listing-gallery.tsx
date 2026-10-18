@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -9,7 +10,12 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
 
-type ListingGalleryProps = { images: string[]; title: string };
+type ListingGalleryProps = {
+  images: string[];
+  title: string;
+  /** Caps the 4:3 photo area so the price and title stay in view. */
+  maxHeight?: number;
+};
 
 function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: string; thumbnail?: boolean }) {
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
@@ -38,7 +44,7 @@ function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: 
   );
 }
 
-export function ListingGallery({ images, title }: ListingGalleryProps) {
+export function ListingGallery({ images, title, maxHeight }: ListingGalleryProps) {
   const { t } = useTranslation();
   const { isDesktop } = useResponsiveLayout();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
@@ -57,7 +63,7 @@ export function ListingGallery({ images, title }: ListingGalleryProps) {
   return (
     <View style={styles.wrapper}>
       <View
-        style={[styles.gallery, { backgroundColor: theme.surface }]}
+        style={[styles.gallery, { backgroundColor: theme.surface, maxHeight }]}
         onLayout={(event) => {
           setGalleryWidth(event.nativeEvent.layout.width);
           setGalleryHeight(event.nativeEvent.layout.height);
@@ -86,8 +92,8 @@ export function ListingGallery({ images, title }: ListingGalleryProps) {
         </ScrollView>
         {galleryImages.length > 1 && Platform.OS === 'web' && (
           <>
-            {index > 0 && <Pressable onPress={() => goTo(index - 1)} style={[styles.arrow, styles.leftArrow, { backgroundColor: theme.primary }]} accessibilityLabel={t('common.previous')}><ThemedText style={[styles.arrowText, { color: theme.primaryContrast }]}>‹</ThemedText></Pressable>}
-            {index < galleryImages.length - 1 && <Pressable onPress={() => goTo(index + 1)} style={[styles.arrow, styles.rightArrow, { backgroundColor: theme.primary }]} accessibilityLabel={t('common.next')}><ThemedText style={[styles.arrowText, { color: theme.primaryContrast }]}>›</ThemedText></Pressable>}
+            {index > 0 && <Pressable onPress={() => goTo(index - 1)} style={[styles.arrow, styles.leftArrow, { backgroundColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={t('common.previous')}><Ionicons name="chevron-back" size={24} color={theme.primaryContrast} /></Pressable>}
+            {index < galleryImages.length - 1 && <Pressable onPress={() => goTo(index + 1)} style={[styles.arrow, styles.rightArrow, { backgroundColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={t('common.next')}><Ionicons name="chevron-forward" size={24} color={theme.primaryContrast} /></Pressable>}
           </>
         )}
         {galleryImages.length > 1 && <ThemedText style={[styles.counter, { backgroundColor: theme.primary, color: theme.primaryContrast }]}>{`${index + 1}/${galleryImages.length}`}</ThemedText>}
@@ -128,7 +134,6 @@ const styles = StyleSheet.create({
   arrow: { position: 'absolute', top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   leftArrow: { left: Spacing.two },
   rightArrow: { right: Spacing.two },
-  arrowText: { fontSize: 32, lineHeight: 36 },
   thumbnails: { gap: Spacing.two, paddingHorizontal: Spacing.one },
   thumbnail: { width: 88, height: 66, borderWidth: 2, borderColor: 'transparent', borderRadius: Radius.sm, overflow: 'hidden' },
   thumbnailFrame: { width: '100%', height: '100%' },

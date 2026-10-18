@@ -1,42 +1,75 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  StyleSheet,
-  View,
-  Text,
-  ScrollView,
   Alert,
   Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type ViewStyle,
 } from 'react-native';
-import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
 
-import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedButton } from '@/components/themed-button';
 import { ListingGallery } from '@/components/listing-gallery';
+import { Screen } from '@/components/screen';
 import { EmptyState, LoadingState } from '@/components/states';
-import { Spacing, Colors } from '@/constants/theme';
+import { ThemedButton } from '@/components/themed-button';
+import { ThemedText } from '@/components/themed-text';
+import { areas } from '@/constants/areas';
+import { getCategoryIcon } from '@/hooks/use-categories';
+import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
-import { fontFamily } from '@/theme/tokens';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { useAuth } from '@/lib/auth-provider';
+import { getCenteredSidePadding } from '@/lib/home-grid';
 import { useSupabase } from '@/lib/supabase';
-import { Ionicons } from '@expo/vector-icons';
+import { fontFamily, radius, spacing, typeScale, useTheme } from '@/theme/tokens';
+
+/** listings.condition values -> publish.conditions.* i18n keys. */
+const CONDITION_KEYS: Record<string, string> = {
+  new: 'new',
+  like_new: 'likeNew',
+  good: 'good',
+  fair: 'fair',
+  poor: 'poor',
+};
+
+const DESKTOP_GALLERY_MAX_HEIGHT = 560;
+/** On phones the photo takes at most this share of the screen height. */
+const MOBILE_GALLERY_HEIGHT_RATIO = 0.45;
+const SIDEBAR_GAP = spacing.five;
+
+// Web only: keeps the desktop sidebar in view while the page scrolls.
+const stickySidebar = (Platform.OS === 'web'
+  ? { position: 'sticky', top: spacing.three }
+  : null) as unknown as ViewStyle | null;
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export default function ListingDetailScreen() {
   const supabase = useSupabase();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const formatPrice = useFormatPrice();
+  const { colors } = useTheme();
   const { user } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { width, isDesktop, horizontalPadding, maxContentWidth } = useResponsiveLayout();
+  const { height: windowHeight } = useWindowDimensions();
+  const {
+    ids: favoriteIds,
+    refresh: refreshFavorites,
+    toggle: toggleFavorite,
+    signedIn,
+  } = useFavoriteIds();
   const [listing, setListing] = useState<any>(null);
   const [images, setImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isFavorite, setIsFavorite] = useState(false);
-  const [favLoading, setFavLoading] = useState(false);
 
   useEffect(() => {
     if (!supabase || !id) return;
@@ -86,55 +119,27 @@ export default function ListingDetailScreen() {
   }, [supabase, id, t]);
 
   useEffect(() => {
-    if (!supabase || !user || !id) return;
-    const checkFav = async () => {
-      const { data } = await supabase
-        .from('favorites')
-        .select('listing_id')
-        .eq('user_id', user.id)
-        .eq('listing_id', id)
-        .single();
-      setIsFavorite(!!data);
-    };
-    checkFav();
-  }, [supabase, user, id]);
+    void refreshFavorites();
+  }, [refreshFavorites]);
 
   if (!supabase) {
     return null;
   }
 
-  const promptSignIn = (message: string) => {
-    Alert.alert(t('auth.required'), message, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('auth.signInAction'), onPress: () => router.push('/(auth)/signin' as any) },
-    ]);
-  };
+  const goToSignIn = () => router.push('/(auth)/signin' as any);
 
-  const handleToggleFavorite = async () => {
-    if (!user) {
-      promptSignIn(t('auth.signInToFavorite'));
+  const handleToggleFavorite = () => {
+    if (!signedIn) {
+      goToSignIn();
       return;
     }
-    setFavLoading(true);
-    try {
-      if (isFavorite) {
-        await supabase.from('favorites').delete().eq('user_id', user.id).eq('listing_id', id);
-        setIsFavorite(false);
-      } else {
-        await supabase.from('favorites').insert({ user_id: user.id, listing_id: id });
-        setIsFavorite(true);
-      }
-    } catch (err) {
-      Alert.alert(t('common.error'), String(err));
-    } finally {
-      setFavLoading(false);
-    }
+    void toggleFavorite(String(id));
   };
 
   const handleContact = async () => {
     if (!listing) return;
     if (!user) {
-      promptSignIn(t('auth.signInToContact'));
+      goToSignIn();
       return;
     }
     const { data, error } = await supabase.rpc('get_seller_contact', { p_listing: id });
@@ -148,29 +153,15 @@ export default function ListingDetailScreen() {
 
   const handleReport = () => {
     if (!user) {
-      promptSignIn(t('auth.signInToReport'));
+      goToSignIn();
       return;
     }
     router.push(`/report/${id}` as any);
   };
 
-  const handleDelete = async () => {
-    Alert.alert(t('listing.deleteConfirm'), '', [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.delete'),
-        style: 'destructive',
-        onPress: async () => {
-          const { error } = await supabase.from('listings').delete().eq('id', id);
-          if (!error) router.back();
-        },
-      },
-    ]);
-  };
-
   if (loading) {
     return (
-      <Screen>
+      <Screen showBack>
         <LoadingState message={t('common.loading')} />
       </Screen>
     );
@@ -178,7 +169,7 @@ export default function ListingDetailScreen() {
 
   if (error || !listing) {
     return (
-      <Screen>
+      <Screen showBack>
         <EmptyState
           title={t('listing.notFound')}
           description={error || t('listing.notFoundDesc')}
@@ -187,170 +178,272 @@ export default function ListingDetailScreen() {
     );
   }
 
+  const locale = i18n.resolvedLanguage || 'en';
   const isOwner = listing.user_id === user?.id;
-  const priceText = formatPrice(listing.price_cents);
+  const isFavorite = favoriteIds.has(String(id));
+  const categorySlug = listing.categories ? String(listing.categories.slug) : undefined;
+  const areaSlug = listing.areas ? String(listing.areas.slug) : undefined;
+  const areaLabel = areaSlug
+    ? (areas.find((area) => area.slug === areaSlug)?.label ?? areaSlug)
+    : undefined;
+  const conditionKey = listing.condition ? CONDITION_KEYS[listing.condition] : undefined;
+  const publishedOn = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
+    new Date(listing.created_at),
+  );
+  const meta = [areaLabel, publishedOn].filter(Boolean).join(' · ');
+  const sidePadding = getCenteredSidePadding(width, horizontalPadding, maxContentWidth);
+  const galleryMaxHeight = isDesktop
+    ? DESKTOP_GALLERY_MAX_HEIGHT
+    : Math.round(windowHeight * MOBILE_GALLERY_HEIGHT_RATIO);
+
+  const actions = isOwner ? (
+    <ThemedButton
+      title={t('listing.edit')}
+      onPress={() => router.push(`/profile/edit/${id}` as any)}
+      fullWidth
+      icon={<Ionicons name="create-outline" size={20} color={colors.primaryContrast} />}
+    />
+  ) : (
+    <ThemedButton
+      title={t('listing.contact')}
+      onPress={handleContact}
+      fullWidth
+      icon={<Ionicons name="logo-whatsapp" size={20} color={colors.primaryContrast} />}
+    />
+  );
+
+  const summary = (
+    <View style={styles.summary}>
+      <View style={styles.priceRow}>
+        <Text style={[styles.price, { color: colors.primary }]}>
+          {formatPrice(listing.price_cents)}
+        </Text>
+        <Pressable
+          onPress={handleToggleFavorite}
+          accessibilityRole="button"
+          accessibilityLabel={t('listing.favorite')}
+          accessibilityState={{ selected: isFavorite }}
+          style={({ pressed }) => [
+            styles.favorite,
+            { borderColor: colors.border, backgroundColor: colors.surface },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Ionicons
+            name={isFavorite ? 'heart' : 'heart-outline'}
+            size={22}
+            color={isFavorite ? colors.accent : colors.text}
+          />
+        </Pressable>
+      </View>
+      <ThemedText variant="h2">{listing.title}</ThemedText>
+      {meta ? (
+        <View style={styles.metaRow}>
+          <Ionicons name="location-outline" size={16} color={colors.textSecondary} />
+          <ThemedText variant="bodySmall">{meta}</ThemedText>
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const seller = (
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <ThemedText variant="label" style={{ color: colors.textSecondary }}>
+        {t('listing.sellerInfo')}
+      </ThemedText>
+      <View style={styles.sellerRow}>
+        <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
+          <Text style={[styles.avatarText, { color: colors.primary }]}>
+            {listing.profiles?.display_name?.[0]?.toUpperCase() || '?'}
+          </Text>
+        </View>
+        <ThemedText variant="h3" numberOfLines={1} style={styles.sellerName}>
+          {listing.profiles?.display_name || t('common.unknown')}
+        </ThemedText>
+      </View>
+    </View>
+  );
+
+  const description = (
+    <View style={styles.section}>
+      <ThemedText variant="h3">{t('listing.description')}</ThemedText>
+      <ThemedText>{listing.description || t('listing.noDescription')}</ThemedText>
+    </View>
+  );
+
+  const details = (
+    <View style={styles.section}>
+      <ThemedText variant="h3">{t('listing.details')}</ThemedText>
+      <View style={[styles.detailsList, { borderColor: colors.border }]}>
+        {categorySlug ? (
+          <DetailRow
+            icon={getCategoryIcon(categorySlug)}
+            label={t('publish.categoryLabel')}
+            value={t(`categories.${categorySlug}`)}
+          />
+        ) : null}
+        {areaLabel ? (
+          <DetailRow icon="location-outline" label={t('publish.areaLabel')} value={areaLabel} />
+        ) : null}
+        {conditionKey ? (
+          <DetailRow
+            icon="sparkles-outline"
+            label={t('publish.conditionLabel')}
+            value={t(`publish.conditions.${conditionKey}`)}
+          />
+        ) : null}
+        {listing.is_negotiable ? (
+          <DetailRow
+            icon="pricetag-outline"
+            label={t('publish.priceLabel')}
+            value={t('listing.negotiable')}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+
+  const reportLink = isOwner ? null : (
+    <Pressable
+      onPress={handleReport}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.reportLink, pressed && styles.pressed]}
+    >
+      <Ionicons name="flag-outline" size={16} color={colors.textSecondary} />
+      <ThemedText variant="bodySmall">{t('listing.report')}</ThemedText>
+    </Pressable>
+  );
 
   return (
-    <Screen>
+    <Screen fullBleed showBack>
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator
+        style={styles.flex}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: sidePadding }]}
       >
-        <ThemedView style={styles.container}>
-          <ListingGallery images={images} title={listing.title} />
-
-          <ThemedView style={styles.content}>
-          <ThemedView style={styles.header}>
-            <ThemedView style={styles.headerLeft}>
-              <ThemedText variant="title" style={styles.title}>
-                {listing.title}
-              </ThemedText>
-              <ThemedText variant="subtitle" style={[styles.price, { color: theme.primary }]}>
-                {priceText}
-              </ThemedText>
-            </ThemedView>
-            <ThemedView style={styles.headerRight}>
-              <ThemedButton
-                title={isFavorite ? t('listing.unfavorite') : t('listing.favorite')}
-                onPress={handleToggleFavorite}
-                disabled={favLoading}
-                variant={isFavorite ? 'secondary' : 'outline'}
-                icon={<Ionicons name={isFavorite ? 'heart' : 'heart-outline'} size={20} />}
-              />
-            </ThemedView>
-          </ThemedView>
-
-          <ThemedView style={styles.meta}>
-            {listing.categories && (
-              <ThemedView style={styles.metaItem}>
-                <Ionicons name="grid-outline" size={16} color={theme.textSecondary} />
-                <ThemedText variant="muted">
-                  {t(`categories.${String(listing.categories.slug)}`)}
-                </ThemedText>
-              </ThemedView>
-            )}
-            {listing.areas && (
-              <ThemedView style={styles.metaItem}>
-                <Ionicons name="location-outline" size={16} color={theme.textSecondary} />
-                <ThemedText variant="muted">{listing.areas.slug}</ThemedText>
-              </ThemedView>
-            )}
-            {listing.condition && (
-              <ThemedView style={styles.metaItem}>
-                <Ionicons name="build-outline" size={16} color={theme.textSecondary} />
-                <ThemedText variant="muted">{listing.condition}</ThemedText>
-              </ThemedView>
-            )}
-            {listing.is_negotiable && (
-              <ThemedView style={styles.metaItem}>
-                <Ionicons name="cash-outline" size={16} color={theme.textSecondary} />
-                <ThemedText variant="muted">{t('listing.negotiable')}</ThemedText>
-              </ThemedView>
-            )}
-          </ThemedView>
-
-          <ThemedView style={styles.descriptionSection}>
-            <ThemedText variant="subtitle" style={styles.sectionTitle}>
-              {t('listing.description')}
-            </ThemedText>
-            <ThemedText variant="default">
-              {listing.description || t('listing.noDescription')}
-            </ThemedText>
-          </ThemedView>
-
-          <ThemedView style={styles.sellerSection}>
-            <ThemedText variant="subtitle" style={styles.sectionTitle}>
-              {t('listing.sellerInfo')}
-            </ThemedText>
-            <ThemedView style={styles.sellerRow}>
+        {isDesktop ? (
+          <View style={styles.columns}>
+            <View style={styles.mainColumn}>
+              <ListingGallery images={images} title={listing.title} maxHeight={galleryMaxHeight} />
+              {description}
+              {details}
+            </View>
+            <View style={[styles.sideColumn, stickySidebar]}>
               <View
                 style={[
-                  styles.sellerAvatar,
-                  { backgroundColor: theme.primary },
-                  !listing.profiles?.avatar_url && [
-                    styles.avatarPlaceholder,
-                    { backgroundColor: theme.backgroundElement },
-                  ],
+                  styles.card,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
                 ]}
               >
-                <Text
-                  style={{
-                    fontFamily: fontFamily.semibold,
-                    fontSize: 24,
-                    color: listing.profiles?.avatar_url ? theme.primaryContrast : theme.text,
-                  }}
-                >
-                  {listing.profiles?.display_name?.[0]?.toUpperCase() || 'U'}
-                </Text>
+                {summary}
+                {actions}
+                {reportLink}
               </View>
-              <ThemedView style={styles.sellerInfo}>
-                <ThemedText variant="default" style={styles.sellerName}>
-                  {listing.profiles?.display_name || t('common.unknown')}
-                </ThemedText>
-              </ThemedView>
-            </ThemedView>
-          </ThemedView>
-
-          <ThemedView style={styles.actions}>
-            <ThemedButton
-              title={t('listing.contact')}
-              onPress={handleContact}
-              fullWidth
-              icon={<Ionicons name="chatbubbles-outline" size={20} />}
-            />
-            {isOwner && (
-              <ThemedButton
-                title={t('common.delete')}
-                onPress={handleDelete}
-                variant="secondary"
-                fullWidth
-              />
-            )}
-            <ThemedButton
-              title={t('listing.report')}
-              onPress={handleReport}
-              variant="outline"
-              fullWidth
-            />
-          </ThemedView>
-          </ThemedView>
-        </ThemedView>
+              {seller}
+            </View>
+          </View>
+        ) : (
+          <View style={styles.stack}>
+            <ListingGallery images={images} title={listing.title} maxHeight={galleryMaxHeight} />
+            {summary}
+            {seller}
+            {description}
+            {details}
+            {reportLink}
+          </View>
+        )}
       </ScrollView>
+      {isDesktop ? null : (
+        // Contact actions stay reachable while scrolling on phones and tablets.
+        <View
+          style={[
+            styles.actionBar,
+            {
+              paddingHorizontal: sidePadding,
+              backgroundColor: colors.surface,
+              borderTopColor: colors.border,
+            },
+          ]}
+        >
+          {actions}
+        </View>
+      )}
     </Screen>
   );
 }
 
+function DetailRow({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.detailRow}>
+      <Ionicons name={icon} size={18} color={colors.primary} />
+      <ThemedText variant="bodySmall" style={styles.detailLabel}>
+        {label}
+      </ThemedText>
+      <ThemedText style={styles.detailValue}>{value}</ThemedText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  scroll: { flex: 1 },
-  scrollContent: { flexGrow: 1 },
-  container: { width: '100%' },
-  content: { padding: Spacing.four, gap: Spacing.four },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  headerLeft: { flex: 1 },
-  headerRight: { marginLeft: Spacing.two },
-  title: { marginBottom: Spacing.half },
-  price: { fontFamily: fontFamily.bold, fontSize: 24 },
-  meta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  descriptionSection: { gap: Spacing.half },
-  sectionTitle: { marginBottom: Spacing.half },
-  sellerSection: { gap: Spacing.two, paddingTop: Spacing.two, borderTopWidth: 1 },
-  sellerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  sellerAvatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+  flex: { flex: 1 },
+  pressed: { opacity: 0.8 },
+  scrollContent: { paddingTop: spacing.three, paddingBottom: spacing.five },
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: SIDEBAR_GAP },
+  mainColumn: { flex: 3, minWidth: 0, gap: spacing.four },
+  sideColumn: { flex: 2, minWidth: 0, gap: spacing.three },
+  stack: { gap: spacing.four },
+  card: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.four, gap: spacing.three },
+  summary: { gap: spacing.two },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.two,
+  },
+  price: {
+    fontFamily: fontFamily.extrabold,
+    fontSize: 30,
+    lineHeight: 36,
+    letterSpacing: -0.5,
+    flexShrink: 1,
+  },
+  favorite: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarPlaceholder: {},
-  sellerInfo: { flex: 1, gap: 2 },
-  sellerName: { fontFamily: fontFamily.semibold },
-  actions: {
-    gap: Spacing.two,
-    marginTop: Spacing.four,
-    paddingTop: Spacing.four,
-    borderTopWidth: 1,
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.one },
+  sellerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.three },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  avatarText: { ...typeScale.h3, fontFamily: fontFamily.bold },
+  sellerName: { flexShrink: 1 },
+  section: { gap: spacing.two },
+  detailsList: { borderTopWidth: 1 },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.two,
+    paddingVertical: spacing.two,
+    minHeight: 44,
+  },
+  detailLabel: { flex: 1 },
+  detailValue: { flexShrink: 1, textAlign: 'right', fontFamily: fontFamily.medium },
+  reportLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    gap: spacing.one,
+    minHeight: 44,
+    paddingHorizontal: spacing.two,
+  },
+  actionBar: { borderTopWidth: 1, paddingVertical: spacing.three },
 });
