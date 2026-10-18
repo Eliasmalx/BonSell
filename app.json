@@ -11,7 +11,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/adaptive-foreground.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.bonsell"
     },
     "web": {
       "output": "static",
