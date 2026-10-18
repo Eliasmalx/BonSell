@@ -145,6 +145,9 @@
   },
   "home": {
     "categories": "Browse by category",
+    "categoriesError": "Categories could not be loaded",
+    "categoryCount_one": "{{count}} listing",
+    "categoryCount_other": "{{count}} listings",
     "search": "Search",
     "fetchError": "Could not load listings",
     "retry": "Retry",

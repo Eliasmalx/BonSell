@@ -4,6 +4,7 @@ export const lightColors = {
   primary: '#0E7C86',
   primaryPressed: '#0A5F67',
   primarySoft: '#E0F4F5',
+  primarySoftPressed: '#C9EBED',
   accent: '#E5533D',
   accentAccessible: '#D3443D',
   highlight: '#F5B93A',
@@ -27,6 +28,7 @@ export const darkColors = {
   primary: '#3FC1CC',
   primaryPressed: '#70D5DC',
   primarySoft: '#1B3F44',
+  primarySoftPressed: '#24525A',
   accent: '#FF8A7D',
   accentAccessible: '#FF8A7D',
   highlight: '#F2C14E',
@@ -81,6 +83,7 @@ export const typography = {
   },
   fontWeight: {
     regular: '400',
+    medium: '500',
     semibold: '600',
     bold: '700',
   },

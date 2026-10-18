@@ -221,6 +221,9 @@
   },
   "home": {
     "categories": "Explorar por categoría",
+    "categoriesError": "No se pudieron cargar las categorías",
+    "categoryCount_one": "{{count}} anuncio",
+    "categoryCount_other": "{{count}} anuncios",
     "search": "Buscar",
     "fetchError": "No se pudieron cargar los anuncios",
     "retry": "Intentar de nuevo",

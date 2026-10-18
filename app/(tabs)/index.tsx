@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Pressable, RefreshControl, Keyboard } from 'react-native';
 import { useState, useCallback } from 'react';
 import { FlashList } from '@shopify/flash-list';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -15,9 +15,10 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import { BrandMark } from '@/components/brand-mark';
-import { CategoryStrip, categoryOptions } from '@/components/category-strip';
+import { CategoryStrip } from '@/components/category-strip';
 import { areas } from '@/constants/areas';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+import { getCategoryIcon } from '@/hooks/use-categories';
 
 export default function HomeScreen() {
   const supabase = useSupabase();
@@ -32,6 +33,9 @@ export default function HomeScreen() {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(0);
   const [draftQuery, setDraftQuery] = useState('');
+  // The selected category lives in the URL (?category=<slug>) so the browser back button works.
+  const { category: categoryParam } = useLocalSearchParams<{ category?: string }>();
+  const categorySlug = typeof categoryParam === 'string' && categoryParam ? categoryParam : null;
   const columns = mode === 'desktop' ? (width >= 1280 ? 4 : 3) : mode === 'tablet' ? 2 : 1;
   const columnGap = mode === 'desktop' ? Spacing.three : Spacing.two;
   const contentWidth = Math.min(width, maxContentWidth) - horizontalPadding * 2;
@@ -39,7 +43,6 @@ export default function HomeScreen() {
 
   const [filters, setFilters] = useState({
     query: '',
-    categoryId: null as string | null,
     areaId: null as string | null,
     minPrice: '',
     maxPrice: '',
@@ -61,7 +64,7 @@ export default function HomeScreen() {
           price_cents,
           status,
           created_at,
-          categories (slug),
+          ${categorySlug ? 'categories!inner (slug)' : 'categories (slug)'},
           areas (slug),
           listing_images (storage_path)
         `)
@@ -72,8 +75,8 @@ export default function HomeScreen() {
       if (filters.query.trim()) {
         query = query.textSearch('title,description', filters.query.trim());
       }
-      if (filters.categoryId) {
-        query = query.eq('category_id', parseInt(filters.categoryId, 10));
+      if (categorySlug) {
+        query = query.eq('categories.slug', categorySlug);
       }
       if (filters.areaId) {
         query = query.eq('area_id', parseInt(filters.areaId, 10));
@@ -118,7 +121,7 @@ export default function HomeScreen() {
       setLoadingMore(false);
       setRefreshing(false);
     }
-  }, [filters, supabase, t]);
+  }, [categorySlug, filters, supabase, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -142,6 +145,10 @@ export default function HomeScreen() {
     setFilters((prev) => ({ ...prev, query: '' }));
   };
 
+  const selectCategory = (slug: string | null) => {
+    router.push(slug ? { pathname: '/', params: { category: slug } } : { pathname: '/', params: {} });
+  };
+
   const loadMore = () => {
     if (!loadingMore && hasMore) {
       fetchListings(page + 1, true);
@@ -153,7 +160,7 @@ export default function HomeScreen() {
   };
 
   const hasActiveFilters = Boolean(
-    filters.query || filters.categoryId || filters.areaId || filters.minPrice || filters.maxPrice,
+    filters.query || categorySlug || filters.areaId || filters.minPrice || filters.maxPrice,
   );
   const emptyTitle = hasActiveFilters ? t('home.emptyFilteredTitle') : t('home.empty.title');
   const emptyDescription = hasActiveFilters
@@ -176,16 +183,15 @@ export default function HomeScreen() {
     }).format(new Date(date));
 
   const renderItem = ({ item }: { item: any }) => {
-    const categorySlug = item.categories ? String(item.categories.slug) : undefined;
-    const category = categoryOptions.find((option) => option.labelKey === `categories.${categorySlug}`);
+    const itemCategorySlug = item.categories ? String(item.categories.slug) : undefined;
     const areaSlug = item.areas ? String(item.areas.slug) : undefined;
 
     return (
       <ListingCard
         title={item.title}
         priceLabel={formatPrice(item.price_cents)}
-        categoryLabel={categorySlug ? t(`categories.${categorySlug}`) : undefined}
-        categoryIcon={category?.icon || 'pricetag-outline'}
+        categoryLabel={itemCategorySlug ? t(`categories.${itemCategorySlug}`) : undefined}
+        categoryIcon={getCategoryIcon(itemCategorySlug)}
         areaLabel={areaSlug ? areas.find((area) => area.slug === areaSlug)?.label || areaSlug : undefined}
         dateLabel={formatDate(item.created_at)}
         imageUrl={item.images?.[0]}
@@ -240,18 +246,18 @@ export default function HomeScreen() {
           {t('home.categories')}
         </ThemedText>
         <CategoryStrip
-          selectedId={filters.categoryId}
-          onSelect={(categoryId) => setFilters((prev) => ({ ...prev, categoryId }))}
+          selectedSlug={categorySlug}
+          onSelect={selectCategory}
         />
-        {filters.categoryId ? (
+        {categorySlug ? (
           <Pressable
-            onPress={() => setFilters((prev) => ({ ...prev, categoryId: null }))}
+            onPress={() => selectCategory(null)}
             style={[styles.activeFilter, { backgroundColor: theme.primarySoft }]}
             accessibilityRole="button"
             accessibilityLabel={t('common.close')}
           >
             <ThemedText variant="label" style={{ color: theme.primary }}>
-              {t(categoryOptions.find((category) => category.id === filters.categoryId)?.labelKey || 'home.categories')}
+              {t(`categories.${categorySlug}`, { defaultValue: categorySlug })}
             </ThemedText>
             <Ionicons name="close-circle" size={18} color={theme.primary} />
           </Pressable>

@@ -2,16 +2,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 
-import { Colors, Radius } from '@/constants/theme';
+import { radius, useTheme } from '@/theme/tokens';
 
 type CategoryScrollArrowProps = {
   direction: 'previous' | 'next';
   label: string;
   onPress: () => void;
-  theme: typeof Colors.light | typeof Colors.dark;
 };
 
-export function CategoryScrollArrow({ direction, label, onPress, theme }: CategoryScrollArrowProps) {
+export function CategoryScrollArrow({ direction, label, onPress }: CategoryScrollArrowProps) {
+  const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const icon = direction === 'previous' ? 'chevron-back' : 'chevron-forward';
 
@@ -24,23 +24,22 @@ export function CategoryScrollArrow({ direction, label, onPress, theme }: Catego
       accessibilityLabel={label}
       style={({ pressed, hovered }) => [
         styles.arrow,
-        { backgroundColor: theme.surface, borderColor: theme.border },
-        Platform.OS === 'web' && hovered && { shadowColor: theme.primary, shadowOpacity: 0.16, shadowRadius: 5 },
-        Platform.OS === 'web' && focused && { borderColor: theme.primary, borderWidth: 2 },
+        { backgroundColor: colors.surface, borderColor: colors.border },
+        Platform.OS === 'web' && hovered && { shadowColor: colors.primary, shadowOpacity: 0.16, shadowRadius: 5 },
+        Platform.OS === 'web' && focused && { borderColor: colors.primary, borderWidth: 2 },
         pressed && { opacity: 0.8 },
       ]}
     >
-      <Ionicons name={icon} size={20} color={theme.primary} />
+      <Ionicons name={icon} size={20} color={colors.primary} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   arrow: {
-    zIndex: 1,
     width: 44,
     height: 44,
-    borderRadius: Radius.pill,
+    borderRadius: radius.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

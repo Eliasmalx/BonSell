@@ -234,6 +234,9 @@
   },
   "home": {
     "categories": "Bladeren per categorie",
+    "categoriesError": "Categorieën konden niet worden geladen",
+    "categoryCount_one": "{{count}} advertentie",
+    "categoryCount_other": "{{count}} advertenties",
     "search": "Zoeken",
     "fetchError": "Advertenties konden niet worden geladen",
     "retry": "Opnieuw proberen",
