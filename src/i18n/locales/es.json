@@ -216,9 +216,7 @@
     "empty": {
       "title": "A\u00fan no hay conversaciones",
       "description": "Tus mensajes con compradores y vendedores aparecer\u00e1n aqu\u00ed."
-    },
-    "rateUser": "Valorar usuario",
-    "alreadyRated": "Ya has valorado a este usuario"
+    }
   },
   "tabs": {
     "home": "Inicio",
@@ -310,16 +308,19 @@
     }
   },
   "ratings": {
+    "rateName": "Valorar a {{name}}",
+    "starLabel_one": "{{count}} estrella",
+    "starLabel_other": "{{count}} estrellas",
+    "chooseStars": "Elige de 1 a 5 estrellas.",
+    "error": "No se pudo enviar tu valoración. Inténtalo de nuevo.",
+    "notYet": "Podrás valorar a {{name}} cuando los dos hayáis escrito en este chat.",
+    "reviews": "Valoraciones",
     "title": "Valora a este usuario",
     "yourRating": "Tu valoraci\u00f3n",
     "comment": "Comentario (opcional)",
     "commentPlaceholder": "Comparte tu experiencia...",
     "submit": "Enviar valoraci\u00f3n",
     "thankYou": "Gracias por tu valoraci\u00f3n",
-    "average": "{{avg}} de 5",
-    "count": "({{count}} rese\u00f1as)",
-    "noReviews": "A\u00fan no hay rese\u00f1as",
-    "rateUser": "Valorar usuario",
     "alreadyRated": "Ya has valorado a este usuario"
   },
   "report": {

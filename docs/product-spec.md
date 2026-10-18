@@ -18,6 +18,8 @@
 - Create listing: up to 8 photos, title, price (USD), category, area, description
 - Search and filters: category, area, price; sort by date
 - In-app chat plus WhatsApp button
+- Seller ratings: 1–5 stars and an optional comment, given from a chat once both people
+  have written; one rating per conversation; shown on listings, profiles and chats
 - Favorites and push alerts for saved searches
 - Report listing and basic moderation
 - Languages: en, nl, es
@@ -26,4 +28,4 @@
 Kralendijk, Rincon, Playa, Hato, Antriol, Nikiboko, Sorobon, Belnem (confirm list with the user).
 
 ## Later
-Verified business profiles, promoted listings, seller ratings, map view.
+Verified business profiles, promoted listings, map view.

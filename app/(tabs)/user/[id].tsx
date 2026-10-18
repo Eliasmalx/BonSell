@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ListingCard } from '@/components/listing-card';
 import { RatingSummary } from '@/components/rating-summary';
+import { ReviewList } from '@/components/review-list';
 import { Screen } from '@/components/screen';
 import {
   PUBLIC_PROFILE_FIELDS,
@@ -21,6 +22,7 @@ import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getHomeGrid } from '@/lib/home-grid';
+import { fetchReviews, type Review } from '@/lib/ratings';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 
@@ -42,6 +44,7 @@ export default function UserProfileScreen() {
   } = useFavoriteIds();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [listings, setListings] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const { name, facts, average, count } = useProfileFacts(profile);
@@ -63,6 +66,10 @@ export default function UserProfileScreen() {
         if (!active) return;
         setProfile(profileData as PublicProfile | null);
         if (!profileData) return;
+
+        const latestReviews = await fetchReviews(supabase, String(id));
+        if (!active) return;
+        setReviews(latestReviews);
 
         // RLS only exposes active listings to other users.
         const { data, error: listingsError } = await supabase
@@ -198,6 +205,13 @@ export default function UserProfileScreen() {
         <View style={[styles.section, { borderColor: colors.border }]}>
           <ThemedText variant="h3">{t('user.about')}</ThemedText>
           <ThemedText>{profile.bio}</ThemedText>
+        </View>
+      ) : null}
+
+      {reviews.length > 0 ? (
+        <View style={[styles.section, { borderColor: colors.border }]}>
+          <ThemedText variant="h3">{t('ratings.reviews')}</ThemedText>
+          <ReviewList reviews={reviews} />
         </View>
       ) : null}
 

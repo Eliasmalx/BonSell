@@ -1,82 +1,80 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors, Spacing } from '@/constants/theme';
+import { spacing, useTheme } from '@/theme/tokens';
+
+const MAX_STARS = 5;
+/** Minimum touch target for each star when interactive. */
+const TOUCH_SIZE = 44;
 
 type StarRatingProps = {
-  rating?: number;
-  max?: number;
+  /** Selected/shown rating, 0–5. */
+  rating: number;
   size?: number;
-  interactive?: boolean;
+  /** When set, stars are buttons that choose a rating. */
   onChange?: (rating: number) => void;
-  showCount?: boolean;
-  count?: number;
-  avg?: number;
 };
 
-export function StarRating({
-  rating = 0,
-  max = 5,
-  size = 20,
-  interactive = false,
-  onChange,
-  showCount = false,
-  count = 0,
-  avg = 0,
-}: StarRatingProps) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const filledColor = theme.highlight;
-  const emptyColor = theme.textSecondary;
+/** Five stars: a read-only display, or a picker when `onChange` is given. */
+export function StarRating({ rating, size = 20, onChange }: StarRatingProps) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const stars = Array.from({ length: MAX_STARS }, (_, index) => index + 1);
+
+  if (!onChange) {
+    return (
+      <View
+        style={styles.row}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={t('ratings.starLabel', { count: rating })}
+      >
+        {stars.map((star) => (
+          <Ionicons
+            key={star}
+            name={star <= rating ? 'star' : 'star-outline'}
+            size={size}
+            color={star <= rating ? colors.highlight : colors.textSecondary}
+          />
+        ))}
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.stars}>
-        {Array.from({ length: max }).map((_, i) => {
-          const starNumber = i + 1;
-          const isFilled = starNumber <= rating;
-          return (
-            <Pressable
-              key={i}
-              disabled={!interactive}
-              onPress={() => interactive && onChange?.(starNumber)}
-              accessibilityRole="button"
-              accessibilityLabel={`${starNumber} ${starNumber === 1 ? 'star' : 'stars'}`}
-              style={styles.star}
-            >
-              <Ionicons
-                name={isFilled ? 'star' : 'star-outline'}
-                size={size}
-                color={isFilled ? filledColor : emptyColor}
-              />
-            </Pressable>
-          );
-        })}
-      </View>
-      {showCount && (
-        <ThemedText variant="muted" style={styles.count}>
-          {avg > 0 ? `${avg.toFixed(1)}/5 (${count})` : `(${count})`}
-        </ThemedText>
-      )}
+    <View style={styles.row} accessibilityRole="radiogroup">
+      {stars.map((star) => {
+        const filled = star <= rating;
+        return (
+          <Pressable
+            key={star}
+            onPress={() => onChange(star)}
+            accessibilityRole="radio"
+            accessibilityLabel={t('ratings.starLabel', { count: star })}
+            accessibilityState={{ checked: star === rating }}
+            testID={`star-${star}`}
+            style={({ pressed }) => [styles.touch, pressed && styles.pressed]}
+          >
+            <Ionicons
+              name={filled ? 'star' : 'star-outline'}
+              size={size}
+              color={filled ? colors.highlight : colors.textSecondary}
+            />
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.half },
+  touch: {
+    minWidth: TOUCH_SIZE,
+    minHeight: TOUCH_SIZE,
     alignItems: 'center',
-    gap: Spacing.one,
+    justifyContent: 'center',
   },
-  stars: {
-    flexDirection: 'row',
-    gap: Spacing.half,
-  },
-  star: {
-    padding: 2,
-  },
-  count: {
-    fontSize: 12,
-  },
+  pressed: { opacity: 0.7 },
 });

@@ -216,9 +216,7 @@
     "empty": {
       "title": "Nog geen gesprekken",
       "description": "Je berichten met kopers en verkopers verschijnen hier."
-    },
-    "rateUser": "Gebruiker beoordelen",
-    "alreadyRated": "Je hebt deze gebruiker al beoordeeld"
+    }
   },
   "report": {
     "reason": "Reden",
@@ -323,16 +321,19 @@
     }
   },
   "ratings": {
+    "rateName": "Beoordeel {{name}}",
+    "starLabel_one": "{{count}} ster",
+    "starLabel_other": "{{count}} sterren",
+    "chooseStars": "Kies van 1 tot 5 sterren.",
+    "error": "Je beoordeling kon niet worden verstuurd. Probeer het opnieuw.",
+    "notYet": "Je kunt {{name}} beoordelen zodra jullie allebei in deze chat hebben geschreven.",
+    "reviews": "Beoordelingen",
     "title": "Beoordeel deze gebruiker",
     "yourRating": "Je beoordeling",
     "comment": "Opmerking (optioneel)",
     "commentPlaceholder": "Deel je ervaring...",
     "submit": "Beoordeling versturen",
     "thankYou": "Bedankt voor je beoordeling",
-    "average": "{{avg}} van 5",
-    "count": "({{count}} beoordelingen)",
-    "noReviews": "Nog geen beoordelingen",
-    "rateUser": "Gebruiker beoordelen",
     "alreadyRated": "Je hebt deze gebruiker al beoordeeld"
   }
 }

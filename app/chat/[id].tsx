@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
 import { ChatHeader } from '@/components/chat-header';
+import { RateUserPanel } from '@/components/rate-user-panel';
 import { Screen } from '@/components/screen';
 import { PUBLIC_PROFILE_FIELDS, type PublicProfile } from '@/components/seller-summary';
 import { LoadingState } from '@/components/states';
@@ -15,6 +16,7 @@ import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
+import { canRateConversation, hasRatedConversation, submitRating } from '@/lib/ratings';
 
 export default function ChatThread() {
   const supabase = useSupabase();
@@ -28,10 +30,12 @@ export default function ChatThread() {
   const [conversation, setConversation] = useState<{
     listing_id: string;
     buyer_id: string;
+    seller_id: string;
     listings: { title: string } | null;
     buyer: PublicProfile | null;
     seller: PublicProfile | null;
   } | null>(null);
+  const [alreadyRated, setAlreadyRated] = useState(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
 
   useEffect(() => {
@@ -48,7 +52,7 @@ export default function ChatThread() {
         supabase
           .from('conversations')
           .select(
-            `listing_id, buyer_id, listings (title),
+            `listing_id, buyer_id, seller_id, listings (title),
              buyer:profiles!conversations_buyer_id_fkey (${PUBLIC_PROFILE_FIELDS}),
              seller:profiles!conversations_seller_id_fkey (${PUBLIC_PROFILE_FIELDS})`,
           )
@@ -59,6 +63,7 @@ export default function ChatThread() {
       if (!conversationResult.error && conversationResult.data) {
         setConversation(conversationResult.data as any);
       }
+      setAlreadyRated(await hasRatedConversation(supabase, id, user.id));
       setLoading(false);
     };
     load();
@@ -111,6 +116,32 @@ export default function ChatThread() {
     );
   };
 
+  const otherPerson = conversation
+    ? conversation.buyer_id === user?.id
+      ? conversation.seller
+      : conversation.buyer
+    : null;
+  // Mirrors the ratings insert policy: both participants must have written.
+  const rateState = alreadyRated
+    ? 'rated'
+    : conversation && canRateConversation(messages, conversation.buyer_id, conversation.seller_id)
+      ? 'available'
+      : 'not-yet';
+
+  const rate = async (rating: number, comment: string) => {
+    if (!supabase || !user || !conversation || !otherPerson) return 'error' as const;
+    const result = await submitRating(supabase, {
+      reviewerId: user.id,
+      reviewedUserId: otherPerson.id,
+      conversationId: id,
+      listingId: conversation.listing_id,
+      rating,
+      comment,
+    });
+    if (result !== 'error') setAlreadyRated(true);
+    return result;
+  };
+
   return (
     <Screen title={t('chat.title')}>
       {loading ? (
@@ -118,16 +149,23 @@ export default function ChatThread() {
       ) : (
         <>
         {conversation ? (
-          <ChatHeader
-            person={conversation.buyer_id === user?.id ? conversation.seller : conversation.buyer}
-            listingTitle={conversation.listings?.title}
-            onOpenProfile={() => {
-              const other =
-                conversation.buyer_id === user?.id ? conversation.seller : conversation.buyer;
-              if (other) router.push(`/user/${other.id}` as any);
-            }}
-            onOpenListing={() => router.push(`/listing/${conversation.listing_id}` as any)}
-          />
+          <View style={styles.header}>
+            <ChatHeader
+              person={otherPerson}
+              listingTitle={conversation.listings?.title}
+              onOpenProfile={() => {
+                if (otherPerson) router.push(`/user/${otherPerson.id}` as any);
+              }}
+              onOpenListing={() => router.push(`/listing/${conversation.listing_id}` as any)}
+            />
+            {otherPerson ? (
+              <RateUserPanel
+                name={otherPerson.display_name || t('common.unknown')}
+                state={rateState}
+                onSubmit={rate}
+              />
+            ) : null}
+          </View>
         ) : null}
         <KeyboardAvoidingView
           style={styles.flex}
@@ -157,6 +195,7 @@ export default function ChatThread() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  header: { gap: Spacing.two, paddingBottom: Spacing.two },
   list: { padding: Spacing.four, gap: Spacing.two },
   msg: { maxWidth: '80%', borderRadius: Radius.md, padding: Spacing.two },
   mine: { alignSelf: 'flex-end' },

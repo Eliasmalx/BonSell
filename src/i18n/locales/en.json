@@ -276,9 +276,7 @@
     "send": "Send",
     "unknownUser": "User",
     "unknownListing": "Chat",
-    "accessibilityLabel": "Chat with {{user}} about {{listing}}",
-    "rateUser": "Rate user",
-    "alreadyRated": "You already rated this user"
+    "accessibilityLabel": "Chat with {{user}} about {{listing}}"
   },
   "report": {
     "reason": "Reason",
@@ -300,16 +298,19 @@
     }
   },
   "ratings": {
+    "rateName": "Rate {{name}}",
+    "starLabel_one": "{{count}} star",
+    "starLabel_other": "{{count}} stars",
+    "chooseStars": "Choose from 1 to 5 stars.",
+    "error": "Could not send your rating. Please try again.",
+    "notYet": "You can rate {{name}} once you have both written in this chat.",
+    "reviews": "Reviews",
     "title": "Rate this user",
     "yourRating": "Your rating",
     "comment": "Comment (optional)",
     "commentPlaceholder": "Share your experience...",
     "submit": "Submit rating",
     "thankYou": "Thank you for your rating",
-    "average": "{avg} out of 5",
-    "count": "({count} reviews)",
-    "noReviews": "No reviews yet",
-    "rateUser": "Rate user",
     "alreadyRated": "You already rated this user"
   },
   "settings": {
