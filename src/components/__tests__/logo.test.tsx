@@ -44,6 +44,14 @@ describe('Logo', () => {
     expect(StyleSheet.flatten(screen.getByTestId('logo').props.style).padding).toBe(8);
   });
 
+  it('is hidden from assistive tech when decorative', async () => {
+    await renderLogo(<Logo variant="mark" decorative testID="logo" />);
+    expect(screen.queryByTestId('logo')).toBeNull();
+    const logo = screen.getByTestId('logo', { includeHiddenElements: true });
+    expect(logo.props.accessibilityLabel).toBeUndefined();
+    expect(logo.props['aria-hidden']).toBe(true);
+  });
+
   it('never renders below the minimum width', () => {
     expect(logoSize('full', 20).width).toBe(LOGO_MIN_WIDTH.full);
     expect(logoSize('mark', 10)).toEqual({ width: 24, height: 24 });

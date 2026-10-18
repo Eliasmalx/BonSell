@@ -1,6 +1,7 @@
 import {
   MAX_PRICE_CENTS,
   formatCentsForInput,
+  formatPrice,
   nextPriceInput,
   parsePriceToCents,
 } from '@/lib/price';
@@ -65,5 +66,19 @@ describe('formatCentsForInput', () => {
     for (const cents of [0, 1, 99, 100, 250, 123456]) {
       expect(parsePriceToCents(formatCentsForInput(cents))).toBe(cents);
     }
+  });
+});
+
+describe('formatPrice', () => {
+  it('drops the cents for whole amounts and keeps them otherwise', () => {
+    expect(formatPrice(55000, 'en')).toBe('$550');
+    expect(formatPrice(250, 'en')).toBe('$2.50');
+    expect(formatPrice(375000, 'en')).toBe('$3,750');
+  });
+
+  it('follows the locale conventions', () => {
+    // Intl separates the amount and the currency with a non-breaking space.
+    expect(formatPrice(250, 'es').replace(/\s/g, ' ')).toBe('2,50 US$');
+    expect(formatPrice(375000, 'nl').replace(/\s/g, ' ')).toBe('US$ 3.750');
   });
 });

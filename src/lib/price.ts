@@ -37,3 +37,16 @@ export function formatCentsForInput(cents: number): string {
   const rest = cents % 100;
   return rest === 0 ? String(whole) : `${whole}.${String(rest).padStart(2, '0')}`;
 }
+
+/**
+ * Display price in USD for the given locale. Whole amounts drop the cents
+ * ("$550", "550 US$"); others keep two decimals ("$2.50", "2,50 US$").
+ */
+export function formatPrice(cents: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+}

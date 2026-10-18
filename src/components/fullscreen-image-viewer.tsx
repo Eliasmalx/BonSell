@@ -12,8 +12,7 @@ import {
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { fontFamily } from '@/theme/tokens';
-
-const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
+import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
 
 type FullscreenImageViewerProps = {
   images: string[];
@@ -87,13 +86,17 @@ export function FullscreenImageViewer({
           <Text style={[styles.buttonText, { color: theme.text }]}>{'×'}</Text>
         </Pressable>
         <View style={styles.imageFrame}>
-          <Image
-            source={failedIndex === index || !image ? PLACEHOLDER_IMAGE : { uri: image }}
-            style={styles.image}
-            resizeMode="contain"
-            onError={() => setFailedIndex(index)}
-            accessibilityLabel={title}
-          />
+          {failedIndex === index || !image ? (
+            <ListingImagePlaceholder markSize={96} style={styles.image} />
+          ) : (
+            <Image
+              source={{ uri: image }}
+              style={styles.image}
+              resizeMode="contain"
+              onError={() => setFailedIndex(index)}
+              accessibilityLabel={title}
+            />
+          )}
         </View>
         {canGoPrevious && (
           <Pressable ref={previousRef} onPress={onPrevious} style={[styles.navButton, styles.leftButton, { backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={previousLabel}>

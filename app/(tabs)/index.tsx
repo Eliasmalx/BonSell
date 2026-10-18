@@ -1,12 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Pressable, RefreshControl, Keyboard } from 'react-native';
+import { StyleSheet, Pressable, RefreshControl, Keyboard, View } from 'react-native';
 import { useState, useCallback } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { ListingCard } from '@/components/listing-card';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
@@ -18,11 +17,16 @@ import { CategoryStrip } from '@/components/category-strip';
 import { areas } from '@/constants/areas';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getCategoryIcon } from '@/hooks/use-categories';
+import { useFavoriteIds } from '@/hooks/use-favorite-ids';
+import { getHomeGrid } from '@/lib/home-grid';
+import { parsePriceToCents } from '@/lib/price';
+import { useFormatPrice } from '@/hooks/use-format-price';
 
 export default function HomeScreen() {
   const supabase = useSupabase();
   const { t, i18n } = useTranslation();
-  const { width, mode, horizontalPadding, maxContentWidth } = useResponsiveLayout();
+  const formatPrice = useFormatPrice();
+  const { width, mode, isMobile, horizontalPadding, maxContentWidth } = useResponsiveLayout();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,10 +39,15 @@ export default function HomeScreen() {
   // The selected category lives in the URL (?category=<slug>) so the browser back button works.
   const { category: categoryParam } = useLocalSearchParams<{ category?: string }>();
   const categorySlug = typeof categoryParam === 'string' && categoryParam ? categoryParam : null;
-  const columns = mode === 'desktop' ? (width >= 1280 ? 4 : 3) : mode === 'tablet' ? 2 : 1;
-  const columnGap = mode === 'desktop' ? Spacing.three : Spacing.two;
-  const contentWidth = Math.min(width, maxContentWidth) - horizontalPadding * 2;
-  const itemWidth = columns > 1 ? (contentWidth - columnGap * columns) / columns : contentWidth;
+  const grid = getHomeGrid(width, mode, horizontalPadding, maxContentWidth);
+  // Each cell pads half the gap on both sides, so gaps between cards are uniform.
+  const halfGap = grid.gap / 2;
+  const {
+    ids: favoriteIds,
+    refresh: refreshFavorites,
+    toggle: toggleFavorite,
+    signedIn,
+  } = useFavoriteIds();
 
   const [filters, setFilters] = useState({
     query: '',
@@ -80,11 +89,14 @@ export default function HomeScreen() {
       if (filters.areaId) {
         query = query.eq('area_id', parseInt(filters.areaId, 10));
       }
-      if (filters.minPrice) {
-        query = query.gte('price_cents', parseInt(filters.minPrice, 10));
+      // Price filters are typed in dollars, like the publish form.
+      const minPriceCents = parsePriceToCents(filters.minPrice);
+      const maxPriceCents = parsePriceToCents(filters.maxPrice);
+      if (minPriceCents !== null) {
+        query = query.gte('price_cents', minPriceCents);
       }
-      if (filters.maxPrice) {
-        query = query.lte('price_cents', parseInt(filters.maxPrice, 10));
+      if (maxPriceCents !== null) {
+        query = query.lte('price_cents', maxPriceCents);
       }
 
       const { data, error } = await query;
@@ -127,7 +139,9 @@ export default function HomeScreen() {
       if (!supabase) return;
 
       void fetchListings(0, false);
-    }, [fetchListings, supabase]),
+      // Favorites may have changed on the listing detail screen.
+      void refreshFavorites();
+    }, [fetchListings, refreshFavorites, supabase]),
   );
 
   if (!supabase) {
@@ -166,58 +180,64 @@ export default function HomeScreen() {
     ? t('home.emptyFilteredDescription')
     : t('home.empty.description');
 
-  const formatPrice = (cents: number) => {
-    if (cents === 0) return t('listing.free');
-    return new Intl.NumberFormat(i18n.resolvedLanguage || 'en', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 2,
-    }).format(cents / 100);
-  };
-
   const formatDate = (date: string) =>
     new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
       month: 'short',
       day: 'numeric',
     }).format(new Date(date));
 
+  const handleToggleFavorite = (listingId: string) => {
+    if (!signedIn) {
+      router.push('/(auth)/signin' as any);
+      return;
+    }
+    void toggleFavorite(listingId);
+  };
+
   const renderItem = ({ item }: { item: any }) => {
     const itemCategorySlug = item.categories ? String(item.categories.slug) : undefined;
     const areaSlug = item.areas ? String(item.areas.slug) : undefined;
+    const priceLabel = formatPrice(item.price_cents);
+    const listingId = String(item.id);
 
     return (
-      <ListingCard
-        title={item.title}
-        priceLabel={formatPrice(item.price_cents)}
-        categoryLabel={itemCategorySlug ? t(`categories.${itemCategorySlug}`) : undefined}
-        categoryIcon={getCategoryIcon(itemCategorySlug)}
-        areaLabel={areaSlug ? areas.find((area) => area.slug === areaSlug)?.label || areaSlug : undefined}
-        dateLabel={formatDate(item.created_at)}
-        imageUrl={item.images?.[0]}
-        horizontalMargin={columns > 1 ? columnGap / 2 : 0}
-        onPress={() => router.push(`/listing/${item.id}` as any)}
-        accessibilityLabel={item.title}
-      />
+      <View style={{ paddingHorizontal: halfGap, paddingBottom: grid.gap }}>
+        <ListingCard
+          title={item.title}
+          priceLabel={priceLabel}
+          categoryLabel={itemCategorySlug ? t(`categories.${itemCategorySlug}`) : undefined}
+          categoryIcon={getCategoryIcon(itemCategorySlug)}
+          areaLabel={areaSlug ? areas.find((area) => area.slug === areaSlug)?.label || areaSlug : undefined}
+          dateLabel={formatDate(item.created_at)}
+          imageUrl={item.images?.[0]}
+          onPress={() => router.push(`/listing/${listingId}` as any)}
+          accessibilityLabel={`${item.title}, ${priceLabel}`}
+          isFavorite={favoriteIds.has(listingId)}
+          onToggleFavorite={() => handleToggleFavorite(listingId)}
+          favoriteLabel={t('listing.favorite')}
+        />
+      </View>
     );
   };
 
-  return (
-    <Screen>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.hero}>
-          <ThemedText variant="subtitle" style={styles.welcome}>
-            {t('home.welcome')}
-          </ThemedText>
-        </ThemedView>
-
-        {/* Search Bar */}
-        <ThemedView style={[styles.searchBar, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
+  // A stable element (not an inline component) so the search field keeps focus while typing.
+  const header = (
+    <View style={{ paddingHorizontal: halfGap }}>
+      <View style={[styles.hero, !isMobile && styles.heroRow]}>
+        <ThemedText
+          variant={mode === 'desktop' ? 'display' : mode === 'tablet' ? 'h1' : 'h2'}
+          style={!isMobile && styles.taglineRow}
+        >
+          {t('brand.tagline')}
+        </ThemedText>
+        <View style={[styles.searchBar, !isMobile && styles.searchBarRow]}>
           <ThemedTextInput
             placeholder={t('home.searchPlaceholder')}
             value={draftQuery}
             onChangeText={setDraftQuery}
             onSubmitEditing={handleSearchSubmit}
             returnKeyType="search"
+            accessibilityLabel={t('home.searchPlaceholder')}
             style={styles.searchInput}
           />
           {draftQuery ? (
@@ -238,88 +258,97 @@ export default function HomeScreen() {
           >
             <Ionicons name="search-outline" size={22} color={theme.primaryContrast} />
           </Pressable>
-        </ThemedView>
+        </View>
+      </View>
 
-        <ThemedText variant="subtitle" style={styles.sectionTitle}>
-          {t('home.categories')}
-        </ThemedText>
-        <CategoryStrip
-          selectedSlug={categorySlug}
-          onSelect={selectCategory}
-        />
-        {categorySlug ? (
-          <Pressable
-            onPress={() => selectCategory(null)}
-            style={[styles.activeFilter, { backgroundColor: theme.primarySoft }]}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.close')}
-          >
-            <ThemedText variant="label" style={{ color: theme.primary }}>
-              {t(`categories.${categorySlug}`, { defaultValue: categorySlug })}
-            </ThemedText>
-            <Ionicons name="close-circle" size={18} color={theme.primary} />
-          </Pressable>
-        ) : null}
+      <ThemedText variant="subtitle" style={styles.sectionTitle}>
+        {t('home.categories')}
+      </ThemedText>
+      <CategoryStrip selectedSlug={categorySlug} onSelect={selectCategory} />
+      {categorySlug ? (
+        <Pressable
+          onPress={() => selectCategory(null)}
+          style={[styles.activeFilter, { backgroundColor: theme.primarySoft }]}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+        >
+          <ThemedText variant="label" style={{ color: theme.primary }}>
+            {t(`categories.${categorySlug}`, { defaultValue: categorySlug })}
+          </ThemedText>
+          <Ionicons name="close-circle" size={18} color={theme.primary} />
+        </Pressable>
+      ) : null}
+      <View style={styles.headerSpacer} />
+    </View>
+  );
 
-        {/* Results */}
-        {loading ? (
-          <LoadingState message={t('common.loading')} />
-        ) : error && listings.length === 0 ? (
-          <ErrorState
-            title={error}
-            actionLabel={t('home.retry')}
-            onAction={() => void fetchListings(0, false)}
-          />
-        ) : listings.length === 0 ? (
-          <EmptyState
-            title={emptyTitle}
-            description={emptyDescription}
-          />
-        ) : (
-          // @ts-ignore
-          <FlashList
-            data={listings}
-            renderItem={renderItem}
-            // @ts-ignore
-            estimatedItemSize={280}
-            numColumns={columns}
-            columnWidth={itemWidth}
-            onEndReached={loadMore}
-            onEndReachedThreshold={0.5}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            ListEmptyComponent={
-              <EmptyState
-                title={emptyTitle}
-                description={emptyDescription}
-              />
-            }
-          />
-        )}
-      </ThemedView>
+  const emptyState = (
+    <View style={{ paddingHorizontal: halfGap }}>
+      {loading ? (
+        <LoadingState message={t('common.loading')} />
+      ) : error ? (
+        <ErrorState title={error} actionLabel={t('home.retry')} onAction={() => void fetchListings(0, false)} />
+      ) : (
+        <EmptyState title={emptyTitle} description={emptyDescription} />
+      )}
+    </View>
+  );
+
+  return (
+    <Screen fullBleed>
+      {/* The whole page scrolls: hero, search and categories are the list header. */}
+      <FlashList
+        // A different column count needs a fresh layout.
+        key={grid.columns}
+        data={loading ? [] : listings}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={renderItem}
+        extraData={favoriteIds}
+        numColumns={grid.columns}
+        ListHeaderComponent={header}
+        ListEmptyComponent={emptyState}
+        contentContainerStyle={{
+          paddingHorizontal: grid.sidePadding - halfGap,
+          paddingTop: Spacing.three,
+          paddingBottom: Spacing.five,
+        }}
+        keyboardShouldPersistTaps="handled"
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   hero: {
-    paddingBottom: Spacing.two,
-    gap: Spacing.one,
+    gap: Spacing.three,
   },
-  welcome: {
-    maxWidth: 320,
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.four,
+  },
+  taglineRow: {
+    flex: 1,
+    minWidth: 0,
   },
   sectionTitle: {
-    marginTop: Spacing.three,
+    marginTop: Spacing.four,
     marginBottom: Spacing.two,
   },
   searchBar: {
     flexDirection: 'row',
-    gap: 8,
-    padding: 16,
-    borderBottomWidth: 1,
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  // Shorter search next to the tagline on tablet and desktop.
+  searchBarRow: {
+    flexBasis: 440,
+    flexShrink: 1,
+    minWidth: 280,
   },
   searchInput: {
     flex: 1,
@@ -346,5 +375,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     minHeight: 36,
     borderRadius: Radius.pill,
+  },
+  headerSpacer: {
+    height: Spacing.three,
   },
 });

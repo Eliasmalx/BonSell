@@ -7,16 +7,17 @@ import { EmptyState, LoadingState } from '@/components/states';
 import { Colors, Spacing, Radius } from '@/constants/theme';
 import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useFormatPrice } from '@/hooks/use-format-price';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
 import { SignInRequired } from '@/components/sign-in-required';
 import { router } from 'expo-router';
-
-const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
+import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
 
 export default function FavoritesScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
+  const formatPrice = useFormatPrice();
   const { user } = useAuth();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [favorites, setFavorites] = useState<any[]>([]);
@@ -81,14 +82,14 @@ export default function FavoritesScreen() {
       accessibilityRole="button"
       accessibilityLabel={item.title}
     >
-      <Image
-        source={item.image ? { uri: item.image } : PLACEHOLDER_IMAGE}
-        style={styles.img}
-        resizeMode={item.image ? 'cover' : 'contain'}
-      />
+      {item.image ? (
+        <Image source={{ uri: item.image }} style={styles.img} resizeMode="cover" />
+      ) : (
+        <ListingImagePlaceholder markSize={28} style={styles.img} />
+      )}
       <View style={styles.content}>
         <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>{item.title}</Text>
-        <Text style={[styles.price, { color: theme.primary }]}>${(item.price_cents / 100).toFixed(2)}</Text>
+        <Text style={[styles.price, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
       </View>
     </Pressable>
   );

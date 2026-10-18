@@ -17,6 +17,7 @@ import { ThemedButton } from '@/components/themed-button';
 import { ListingGallery } from '@/components/listing-gallery';
 import { EmptyState, LoadingState } from '@/components/states';
 import { Spacing, Colors } from '@/constants/theme';
+import { useFormatPrice } from '@/hooks/use-format-price';
 import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
@@ -26,6 +27,7 @@ import { Ionicons } from '@expo/vector-icons';
 export default function ListingDetailScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
+  const formatPrice = useFormatPrice();
   const { user } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
@@ -186,8 +188,7 @@ export default function ListingDetailScreen() {
   }
 
   const isOwner = listing.user_id === user?.id;
-  const priceText =
-    listing.price_cents === 0 ? t('listing.free') : `$${(listing.price_cents / 100).toFixed(2)}`;
+  const priceText = formatPrice(listing.price_cents);
 
   return (
     <Screen>

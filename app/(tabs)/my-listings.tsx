@@ -14,12 +14,13 @@ import { useSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import { SignInRequired } from '@/components/sign-in-required';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
-
-const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
+import { useFormatPrice } from '@/hooks/use-format-price';
+import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
 
 export default function MyListingsScreen() {
   const supabase = useSupabase();
   const { t, i18n } = useTranslation();
+  const formatPrice = useFormatPrice();
   const { user } = useAuth();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const { isDesktop } = useResponsiveLayout();
@@ -112,11 +113,6 @@ export default function MyListingsScreen() {
     ]);
   };
 
-  const formatPrice = (cents: number) => {
-    if (cents === 0) return t('listing.free');
-    return `$${(cents / 100).toFixed(2)}`;
-  };
-
   const formatDate = (date: string) =>
     new Intl.DateTimeFormat(i18n.language || 'en', {
       year: 'numeric',
@@ -139,11 +135,11 @@ export default function MyListingsScreen() {
         accessibilityRole="button"
         accessibilityLabel={item.title}
       >
-        <Image
-          source={item.images?.[0] ? { uri: item.images[0] } : PLACEHOLDER_IMAGE}
-          style={styles.itemImage}
-          resizeMode={item.images?.[0] ? 'cover' : 'contain'}
-        />
+        {item.images?.[0] ? (
+          <Image source={{ uri: item.images[0] }} style={styles.itemImage} resizeMode="cover" />
+        ) : (
+          <ListingImagePlaceholder markSize={24} style={styles.itemImage} />
+        )}
         <View style={styles.itemInfo}>
           <Text style={[styles.itemTitle, { color: theme.text }]}>{item.title}</Text>
           <Text style={[styles.itemPrice, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>

@@ -1,4 +1,4 @@
-import { StyleSheet, type ViewProps } from 'react-native';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSegments } from 'expo-router';
 
@@ -11,10 +11,15 @@ import { Spacing } from '@/constants/theme';
 export type ScreenProps = ViewProps & {
   title?: string;
   showBack?: boolean;
+  /**
+   * Render children edge to edge (no max width or side padding), for screens
+   * whose own scroll view centers its content, so the side gutters scroll too.
+   */
+  fullBleed?: boolean;
 };
 
 /** Base screen container: themed background, safe area and max content width. */
-export function Screen({ title, showBack, style, children, ...rest }: ScreenProps) {
+export function Screen({ title, showBack, fullBleed = false, style, children, ...rest }: ScreenProps) {
   const segments = useSegments();
   const route = segments[1];
   const rootTabs = ['index', 'favorites', 'chat', 'profile', 'publish'];
@@ -25,14 +30,20 @@ export function Screen({ title, showBack, style, children, ...rest }: ScreenProp
     <ThemedView style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top']}>
         <AppHeader title={title} showBack={shouldShowBack} />
-        <ResponsiveContainer style={[styles.content, style]} {...rest}>
-          {title && !shouldShowBack ? (
-            <ThemedText variant="title" style={styles.title}>
-              {title}
-            </ThemedText>
-          ) : null}
-          {children}
-        </ResponsiveContainer>
+        {fullBleed ? (
+          <View style={[styles.flex, style]} {...rest}>
+            {children}
+          </View>
+        ) : (
+          <ResponsiveContainer style={[styles.content, style]} {...rest}>
+            {title && !shouldShowBack ? (
+              <ThemedText variant="title" style={styles.title}>
+                {title}
+              </ThemedText>
+            ) : null}
+            {children}
+          </ResponsiveContainer>
+        )}
       </SafeAreaView>
     </ThemedView>
   );

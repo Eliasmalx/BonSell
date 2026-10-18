@@ -7,8 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
-
-const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
+import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
 
 type ListingGalleryProps = { images: string[]; title: string };
 
@@ -19,14 +18,22 @@ function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: 
   return (
     <View style={[styles.imageFrame, { backgroundColor: theme.surface }, thumbnail && styles.thumbnailFrame]}>
       {!loaded && !failed && <ActivityIndicator color={theme.primary} />}
-      <Image
-        source={failed ? PLACEHOLDER_IMAGE : { uri }}
-        style={[StyleSheet.absoluteFill, thumbnail ? styles.thumbnailImage : styles.image]}
-        resizeMode={failed ? 'contain' : thumbnail ? 'cover' : 'contain'}
-        onLoad={() => setLoaded(true)}
-        onError={() => { setFailed(true); setLoaded(true); }}
-        accessibilityLabel={title}
-      />
+      {failed ? (
+        <ListingImagePlaceholder
+          markSize={thumbnail ? 24 : 64}
+          // Keep the frame's surface color: the gallery sits on the page background.
+          style={[StyleSheet.absoluteFill, thumbnail ? styles.thumbnailImage : styles.image, { backgroundColor: theme.surface }]}
+        />
+      ) : (
+        <Image
+          source={{ uri }}
+          style={[StyleSheet.absoluteFill, thumbnail ? styles.thumbnailImage : styles.image]}
+          resizeMode={thumbnail ? 'cover' : 'contain'}
+          onLoad={() => setLoaded(true)}
+          onError={() => { setFailed(true); setLoaded(true); }}
+          accessibilityLabel={title}
+        />
+      )}
     </View>
   );
 }

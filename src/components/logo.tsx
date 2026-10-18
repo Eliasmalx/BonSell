@@ -33,6 +33,11 @@ type LogoProps = {
   /** Wrapper positioning only (margins, alignment). Never size or recolor the logo here. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /**
+   * Hide it from assistive tech when it only decorates (e.g. a missing-photo
+   * placeholder inside a card that already has its own label).
+   */
+  decorative?: boolean;
 };
 
 /** Size of the logo after applying the minimum-width rule. */
@@ -47,7 +52,13 @@ export function logoSize(variant: LogoVariant, height: number) {
  * Adds clear space of 1/4 of the mark height on every side. In both variants
  * the mark fills the full asset height, so that is a quarter of `height`.
  */
-export function Logo({ variant = 'full', height = 32, style, testID }: LogoProps) {
+export function Logo({
+  variant = 'full',
+  height = 32,
+  style,
+  testID,
+  decorative = false,
+}: LogoProps) {
   const { t } = useTranslation();
   const { scheme } = useTheme();
   const size = logoSize(variant, height);
@@ -55,9 +66,13 @@ export function Logo({ variant = 'full', height = 32, style, testID }: LogoProps
 
   return (
     <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={t('brand.logoLabel')}
+      {...(decorative
+        ? { 'aria-hidden': true }
+        : {
+            accessible: true,
+            accessibilityRole: 'image' as const,
+            accessibilityLabel: t('brand.logoLabel'),
+          })}
       testID={testID}
       style={[styles.container, { padding: size.height / 4 }, style]}
     >
