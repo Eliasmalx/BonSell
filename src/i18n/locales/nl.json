@@ -295,6 +295,20 @@
     "openGallery": "Fotogalerij openen",
     "thumbnail": "Foto"
   },
+  "user": {
+    "memberSince": "Lid sinds {{date}}",
+    "noRatings": "Nog geen beoordelingen",
+    "ratingCount_one": "{{count}} beoordeling",
+    "ratingCount_other": "{{count}} beoordelingen",
+    "ratingLabel_one": "Beoordeeld met {{average}} van 5 op basis van {{count}} beoordeling",
+    "ratingLabel_other": "Beoordeeld met {{average}} van 5 op basis van {{count}} beoordelingen",
+    "viewProfile": "Profiel bekijken",
+    "about": "Over",
+    "listings": "Advertenties van {{name}}",
+    "noListings": "Op dit moment geen actieve advertenties.",
+    "notFound": "Profiel niet gevonden",
+    "notFoundDesc": "Deze gebruiker bestaat niet meer."
+  },
   "favorites": {
     "title": "Favorieten",
     "empty": {

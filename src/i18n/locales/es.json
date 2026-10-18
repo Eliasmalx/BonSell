@@ -282,6 +282,20 @@
     "openGallery": "Abrir galería de imágenes",
     "thumbnail": "Foto"
   },
+  "user": {
+    "memberSince": "Miembro desde {{date}}",
+    "noRatings": "Sin valoraciones aún",
+    "ratingCount_one": "{{count}} valoración",
+    "ratingCount_other": "{{count}} valoraciones",
+    "ratingLabel_one": "Valorado con {{average}} de 5 en {{count}} valoración",
+    "ratingLabel_other": "Valorado con {{average}} de 5 en {{count}} valoraciones",
+    "viewProfile": "Ver perfil",
+    "about": "Acerca de",
+    "listings": "Anuncios de {{name}}",
+    "noListings": "Ahora mismo no tiene anuncios activos.",
+    "notFound": "Perfil no encontrado",
+    "notFoundDesc": "Este usuario ya no existe."
+  },
   "favorites": {
     "title": "Favoritos",
     "empty": {

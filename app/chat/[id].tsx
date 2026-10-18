@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, FlatList, Text, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { useEffect, useState, useRef } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
+import { ChatHeader } from '@/components/chat-header';
 import { Screen } from '@/components/screen';
+import { PUBLIC_PROFILE_FIELDS, type PublicProfile } from '@/components/seller-summary';
 import { LoadingState } from '@/components/states';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
@@ -23,18 +25,40 @@ export default function ChatThread() {
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState('');
+  const [conversation, setConversation] = useState<{
+    listing_id: string;
+    buyer_id: string;
+    listings: { title: string } | null;
+    buyer: PublicProfile | null;
+    seller: PublicProfile | null;
+  } | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
 
   useEffect(() => {
     if (!supabase || !user || !id) return;
     const load = async () => {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('messages')
-        .select('id, sender_id, body, created_at')
-        .eq('conversation_id', id)
-        .order('created_at', { ascending: true });
-      if (!error && data) setMessages(data);
+      const [messagesResult, conversationResult] = await Promise.all([
+        supabase
+          .from('messages')
+          .select('id, sender_id, body, created_at')
+          .eq('conversation_id', id)
+          .order('created_at', { ascending: true }),
+        // Both participants' public profiles; RLS limits this to participants.
+        supabase
+          .from('conversations')
+          .select(
+            `listing_id, buyer_id, listings (title),
+             buyer:profiles!conversations_buyer_id_fkey (${PUBLIC_PROFILE_FIELDS}),
+             seller:profiles!conversations_seller_id_fkey (${PUBLIC_PROFILE_FIELDS})`,
+          )
+          .eq('id', id)
+          .maybeSingle(),
+      ]);
+      if (!messagesResult.error && messagesResult.data) setMessages(messagesResult.data);
+      if (!conversationResult.error && conversationResult.data) {
+        setConversation(conversationResult.data as any);
+      }
       setLoading(false);
     };
     load();
@@ -92,6 +116,19 @@ export default function ChatThread() {
       {loading ? (
         <LoadingState message={t('common.loading')} />
       ) : (
+        <>
+        {conversation ? (
+          <ChatHeader
+            person={conversation.buyer_id === user?.id ? conversation.seller : conversation.buyer}
+            listingTitle={conversation.listings?.title}
+            onOpenProfile={() => {
+              const other =
+                conversation.buyer_id === user?.id ? conversation.seller : conversation.buyer;
+              if (other) router.push(`/user/${other.id}` as any);
+            }}
+            onOpenListing={() => router.push(`/listing/${conversation.listing_id}` as any)}
+          />
+        ) : null}
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -112,6 +149,7 @@ export default function ChatThread() {
             <ThemedButton title={t('chat.send')} onPress={send} />
           </View>
         </KeyboardAvoidingView>
+        </>
       )}
     </Screen>
   );

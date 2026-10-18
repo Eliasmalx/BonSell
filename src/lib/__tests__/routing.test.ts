@@ -6,6 +6,7 @@ describe('isPublicRoute', () => {
     [['(tabs)', 'favorites']],
     [['(tabs)', 'chat']],
     [['(tabs)', 'listing', '[id]']],
+    [['(tabs)', 'user', '[id]']],
     [['+not-found']],
   ])('allows %j without an account', (segments) => {
     expect(isPublicRoute(segments)).toBe(true);

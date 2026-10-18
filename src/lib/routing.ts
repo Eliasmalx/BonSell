@@ -1,13 +1,20 @@
 /**
  * Routes a signed-out visitor may open without an account: the home feed, the
- * listing detail, the tabs that render their own "sign in" prompt, and the
- * not-found page (a broken link should say so instead of asking to sign in).
+ * listing detail, public seller profiles, the tabs that render their own
+ * "sign in" prompt, and the not-found page (a broken link should say so
+ * instead of asking to sign in).
  */
 export function isPublicRoute(segments: readonly string[]): boolean {
   if (segments[0] === '+not-found') return true;
   if (segments[0] !== '(tabs)') return false;
   const tab = segments[1];
-  return tab === undefined || tab === 'listing' || tab === 'favorites' || tab === 'chat';
+  return (
+    tab === undefined ||
+    tab === 'listing' ||
+    tab === 'user' ||
+    tab === 'favorites' ||
+    tab === 'chat'
+  );
 }
 
 // `expo run:android|ios` opens the app with `<scheme>://expo-development-client/?url=…`.

@@ -1,0 +1,244 @@
+import { FlashList } from '@shopify/flash-list';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { ListingCard } from '@/components/listing-card';
+import { RatingSummary } from '@/components/rating-summary';
+import { Screen } from '@/components/screen';
+import {
+  PUBLIC_PROFILE_FIELDS,
+  useProfileFacts,
+  type PublicProfile,
+} from '@/components/seller-summary';
+import { EmptyState, ErrorState, LoadingState } from '@/components/states';
+import { ThemedText } from '@/components/themed-text';
+import { UserAvatar } from '@/components/user-avatar';
+import { areas } from '@/constants/areas';
+import { getCategoryIcon } from '@/hooks/use-categories';
+import { useFavoriteIds } from '@/hooks/use-favorite-ids';
+import { useFormatPrice } from '@/hooks/use-format-price';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+import { getHomeGrid } from '@/lib/home-grid';
+import { useSupabase } from '@/lib/supabase';
+import { spacing, useTheme } from '@/theme/tokens';
+
+/** Public seller profile: who they are, their rating and their active listings. */
+export default function UserProfileScreen() {
+  const supabase = useSupabase();
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const formatPrice = useFormatPrice();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { width, mode, isMobile, horizontalPadding, maxContentWidth } = useResponsiveLayout();
+  const grid = getHomeGrid(width, mode, horizontalPadding, maxContentWidth);
+  const halfGap = grid.gap / 2;
+  const {
+    ids: favoriteIds,
+    refresh: refreshFavorites,
+    toggle: toggleFavorite,
+    signedIn,
+  } = useFavoriteIds();
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [listings, setListings] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const { name, facts, average, count } = useProfileFacts(profile);
+
+  // Bumped by "retry" to run the load effect again.
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (!supabase || !id) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const { data: profileData, error: profileError } = await supabase
+          .from('profiles')
+          .select(PUBLIC_PROFILE_FIELDS)
+          .eq('id', id)
+          .maybeSingle();
+        if (profileError) throw profileError;
+        if (!active) return;
+        setProfile(profileData as PublicProfile | null);
+        if (!profileData) return;
+
+        // RLS only exposes active listings to other users.
+        const { data, error: listingsError } = await supabase
+          .from('listings')
+          .select(
+            'id, title, price_cents, created_at, categories (slug), areas (slug), listing_images (storage_path)',
+          )
+          .eq('user_id', id)
+          .eq('status', 'active')
+          .order('created_at', { ascending: false });
+        if (listingsError) throw listingsError;
+        if (!active) return;
+        setListings(
+          (data || []).map((listing: any) => ({
+            ...listing,
+            images: (listing.listing_images || []).map(
+              (img: { storage_path: string }) =>
+                supabase.storage.from('listing-images').getPublicUrl(img.storage_path).data
+                  .publicUrl,
+            ),
+          })),
+        );
+      } catch (err) {
+        console.error('Fetch profile error:', err);
+        if (active) setError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [supabase, id, reloadKey]);
+
+  useEffect(() => {
+    void refreshFavorites();
+  }, [refreshFavorites]);
+
+  if (!supabase) return null;
+
+  if (loading) {
+    return (
+      <Screen showBack>
+        <LoadingState message={t('common.loading')} />
+      </Screen>
+    );
+  }
+
+  if (error || !profile) {
+    return (
+      <Screen showBack>
+        {error ? (
+          <ErrorState
+            title={t('common.error')}
+            actionLabel={t('common.retry')}
+            onAction={() => {
+              setLoading(true);
+              setError(false);
+              setReloadKey((key) => key + 1);
+            }}
+          />
+        ) : (
+          <EmptyState title={t('user.notFound')} description={t('user.notFoundDesc')} />
+        )}
+      </Screen>
+    );
+  }
+
+  const formatDate = (date: string) =>
+    new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
+      month: 'short',
+      day: 'numeric',
+    }).format(new Date(date));
+
+  const handleToggleFavorite = (listingId: string) => {
+    if (!signedIn) {
+      router.push('/(auth)/signin' as any);
+      return;
+    }
+    void toggleFavorite(listingId);
+  };
+
+  const renderItem = ({ item }: { item: any }) => {
+    const categorySlug = item.categories ? String(item.categories.slug) : undefined;
+    const areaSlug = item.areas ? String(item.areas.slug) : undefined;
+    const priceLabel = formatPrice(item.price_cents);
+    const listingId = String(item.id);
+    return (
+      <View style={{ paddingHorizontal: halfGap, paddingBottom: grid.gap }}>
+        <ListingCard
+          title={item.title}
+          priceLabel={priceLabel}
+          categoryLabel={categorySlug ? t(`categories.${categorySlug}`) : undefined}
+          categoryIcon={getCategoryIcon(categorySlug)}
+          areaLabel={
+            areaSlug ? (areas.find((area) => area.slug === areaSlug)?.label ?? areaSlug) : undefined
+          }
+          dateLabel={formatDate(item.created_at)}
+          imageUrl={item.images?.[0]}
+          onPress={() => router.push(`/listing/${listingId}` as any)}
+          accessibilityLabel={`${item.title}, ${priceLabel}`}
+          isFavorite={favoriteIds.has(listingId)}
+          onToggleFavorite={() => handleToggleFavorite(listingId)}
+          favoriteLabel={t('listing.favorite')}
+        />
+      </View>
+    );
+  };
+
+  const header = (
+    <View style={[styles.header, { paddingHorizontal: halfGap }]}>
+      <View style={[styles.identity, !isMobile && styles.identityRow]}>
+        <UserAvatar
+          name={profile.display_name}
+          url={profile.avatar_url}
+          size={isMobile ? 80 : 96}
+        />
+        <View style={[styles.identityText, isMobile && styles.identityTextCentered]}>
+          <ThemedText variant="h1" style={isMobile && styles.centered}>
+            {name}
+          </ThemedText>
+          {facts ? (
+            <ThemedText variant="bodySmall" style={isMobile && styles.centered}>
+              {facts}
+            </ThemedText>
+          ) : null}
+          <RatingSummary average={average} count={count} />
+        </View>
+      </View>
+
+      {profile.bio ? (
+        <View style={[styles.section, { borderColor: colors.border }]}>
+          <ThemedText variant="h3">{t('user.about')}</ThemedText>
+          <ThemedText>{profile.bio}</ThemedText>
+        </View>
+      ) : null}
+
+      <ThemedText variant="h3" style={styles.listingsTitle}>
+        {t('user.listings', { name })}
+      </ThemedText>
+    </View>
+  );
+
+  return (
+    <Screen fullBleed showBack>
+      <FlashList
+        key={grid.columns}
+        data={listings}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={renderItem}
+        extraData={favoriteIds}
+        numColumns={grid.columns}
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          <View style={{ paddingHorizontal: halfGap }}>
+            <EmptyState title={t('user.noListings')} />
+          </View>
+        }
+        contentContainerStyle={{
+          paddingHorizontal: grid.sidePadding - halfGap,
+          paddingTop: spacing.four,
+          paddingBottom: spacing.five,
+        }}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { gap: spacing.four, paddingBottom: spacing.three },
+  identity: { alignItems: 'center', gap: spacing.three },
+  identityRow: { flexDirection: 'row', gap: spacing.four },
+  identityText: { gap: spacing.one, flexShrink: 1 },
+  identityTextCentered: { alignItems: 'center' },
+  centered: { textAlign: 'center' },
+  section: { gap: spacing.two, borderTopWidth: 1, paddingTop: spacing.four },
+  listingsTitle: { marginTop: spacing.two },
+});

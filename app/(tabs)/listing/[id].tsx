@@ -18,6 +18,7 @@ import { ListingGallery } from '@/components/listing-gallery';
 import { Screen } from '@/components/screen';
 import { EmptyState, LoadingState } from '@/components/states';
 import { ThemedButton } from '@/components/themed-button';
+import { PUBLIC_PROFILE_FIELDS, SellerSummary } from '@/components/seller-summary';
 import { ThemedText } from '@/components/themed-text';
 import { areas } from '@/constants/areas';
 import { getCategoryIcon } from '@/hooks/use-categories';
@@ -32,7 +33,7 @@ import {
   findOrCreateConversation,
 } from '@/lib/listing-contact';
 import { useSupabase } from '@/lib/supabase';
-import { fontFamily, radius, spacing, typeScale, useTheme } from '@/theme/tokens';
+import { fontFamily, radius, spacing, useTheme } from '@/theme/tokens';
 
 /** listings.condition values -> publish.conditions.* i18n keys. */
 const CONDITION_KEYS: Record<string, string> = {
@@ -92,7 +93,7 @@ export default function ListingDetailScreen() {
             *,
             categories (slug, sort_order),
             areas (slug, sort_order),
-            profiles!listings_user_id_fkey (id, display_name, avatar_url, created_at)
+            profiles!listings_user_id_fkey (${PUBLIC_PROFILE_FIELDS})
           `,
           )
           .eq('id', id)
@@ -386,21 +387,11 @@ export default function ListingDetailScreen() {
   );
 
   const seller = (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <ThemedText variant="label" style={{ color: colors.textSecondary }}>
-        {t('listing.sellerInfo')}
-      </ThemedText>
-      <View style={styles.sellerRow}>
-        <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
-          <Text style={[styles.avatarText, { color: colors.primary }]}>
-            {listing.profiles?.display_name?.[0]?.toUpperCase() || '?'}
-          </Text>
-        </View>
-        <ThemedText variant="h3" numberOfLines={1} style={styles.sellerName}>
-          {listing.profiles?.display_name || t('common.unknown')}
-        </ThemedText>
-      </View>
-    </View>
+    <SellerSummary
+      profile={listing.profiles}
+      label={t('listing.sellerInfo')}
+      onPress={() => router.push(`/user/${listing.user_id}` as any)}
+    />
   );
 
   const description = (
@@ -559,16 +550,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.one },
-  sellerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.three },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { ...typeScale.h3, fontFamily: fontFamily.bold },
-  sellerName: { flexShrink: 1 },
   section: { gap: spacing.two },
   detailsList: { borderTopWidth: 1 },
   detailRow: {
