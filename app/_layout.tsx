@@ -1,7 +1,14 @@
 import '@/i18n';
 
+import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
+import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
+import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
+import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
+import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as ExpoThemeProvider, useRouter, useSegments } from 'expo-router';
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -11,6 +18,19 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
 import { ThemeProvider } from '@/contexts/theme-context';
+import { fontFiles } from '@/theme/tokens';
+
+// Keep the native splash visible until the brand fonts are ready.
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Only the five weights the type scale uses are bundled.
+const brandFonts = {
+  [fontFiles.regular]: PlusJakartaSans_400Regular,
+  [fontFiles.medium]: PlusJakartaSans_500Medium,
+  [fontFiles.semibold]: PlusJakartaSans_600SemiBold,
+  [fontFiles.bold]: PlusJakartaSans_700Bold,
+  [fontFiles.extrabold]: PlusJakartaSans_800ExtraBold,
+};
 
 /**
  * Routes a signed-out visitor may open without an account: the home feed, the
@@ -87,6 +107,17 @@ function RootNavigation() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(brandFonts);
+  const fontsReady = fontsLoaded || !!fontError;
+
+  useEffect(() => {
+    if (fontsReady) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsReady]);
+
+  // Rendering nothing until the fonts resolve avoids a layout shift on web.
+  // If loading fails, the token stacks fall back to system-ui.
+  if (!fontsReady) return null;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>

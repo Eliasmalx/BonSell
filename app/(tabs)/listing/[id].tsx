@@ -17,6 +17,7 @@ import { ThemedButton } from '@/components/themed-button';
 import { ListingGallery } from '@/components/listing-gallery';
 import { EmptyState, LoadingState } from '@/components/states';
 import { Spacing, Colors } from '@/constants/theme';
+import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
@@ -274,8 +275,8 @@ export default function ListingDetailScreen() {
               >
                 <Text
                   style={{
+                    fontFamily: fontFamily.semibold,
                     fontSize: 24,
-                    fontWeight: '600',
                     color: listing.profiles?.avatar_url ? theme.primaryContrast : theme.text,
                   }}
                 >
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
   headerLeft: { flex: 1 },
   headerRight: { marginLeft: Spacing.two },
   title: { marginBottom: Spacing.half },
-  price: { fontSize: 24, fontWeight: '700' },
+  price: { fontFamily: fontFamily.bold, fontSize: 24 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   descriptionSection: { gap: Spacing.half },
@@ -344,7 +345,7 @@ const styles = StyleSheet.create({
   },
   avatarPlaceholder: {},
   sellerInfo: { flex: 1, gap: 2 },
-  sellerName: { fontWeight: '600' },
+  sellerName: { fontFamily: fontFamily.semibold },
   actions: {
     gap: Spacing.two,
     marginTop: Spacing.four,

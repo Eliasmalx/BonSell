@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth-provider';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+import { typeScale } from '@/theme/tokens';
 
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textSecondary,
+        tabBarLabelStyle: { fontFamily: typeScale.caption.fontFamily },
         tabBarStyle: {
           backgroundColor: theme.background,
           borderTopColor: theme.border,

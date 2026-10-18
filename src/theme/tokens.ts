@@ -1,3 +1,5 @@
+import { Platform, type TextStyle } from 'react-native';
+
 import { useTheme as useThemeContext } from '@/contexts/theme-context';
 
 export const lightColors = {
@@ -66,7 +68,76 @@ export const radius = {
   pill: 999,
 } as const;
 
+/**
+ * Plus Jakarta Sans font files loaded at startup (see app/_layout.tsx).
+ * Keys are the family names registered with expo-font.
+ */
+export const fontFiles = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extrabold: 'PlusJakartaSans_800ExtraBold',
+} as const;
+
+type FontWeightName = keyof typeof fontFiles;
+
+const webFallback = ', system-ui, sans-serif';
+
+/**
+ * One family per weight: custom fonts must not rely on `fontWeight`, which
+ * would make Android and web synthesize a fake bold.
+ */
+export const fontFamily = Object.fromEntries(
+  Object.entries(fontFiles).map(([weight, name]) => [
+    weight,
+    Platform.OS === 'web' ? `${name}${webFallback}` : name,
+  ]),
+) as { readonly [K in FontWeightName]: string };
+
+const weightToFamily: Record<string, FontWeightName> = {
+  '100': 'regular',
+  '200': 'regular',
+  '300': 'regular',
+  '400': 'regular',
+  normal: 'regular',
+  '500': 'medium',
+  '600': 'semibold',
+  '700': 'bold',
+  bold: 'bold',
+  '800': 'extrabold',
+  '900': 'extrabold',
+};
+
+/** Maps a `fontWeight` value to the matching Plus Jakarta Sans family. */
+export function fontFamilyForWeight(weight: TextStyle['fontWeight'] | undefined): string {
+  return fontFamily[weightToFamily[String(weight ?? '400')] ?? 'regular'];
+}
+
+export type TypeScaleName =
+  | 'display'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'body'
+  | 'bodySmall'
+  | 'caption'
+  | 'button';
+
+export const typeScale = {
+  display: { fontFamily: fontFamily.extrabold, fontSize: 36, lineHeight: 44, letterSpacing: -1 },
+  h1: { fontFamily: fontFamily.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
+  h2: { fontFamily: fontFamily.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.25 },
+  h3: { fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 26, letterSpacing: 0 },
+  body: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
+  bodySmall: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, letterSpacing: 0 },
+  caption: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
+  button: { fontFamily: fontFamily.semibold, fontSize: 16, lineHeight: 20, letterSpacing: 0 },
+} as const satisfies Record<TypeScaleName, TextStyle>;
+
 export const typography = {
+  fontFamily,
+  scale: typeScale,
   fontSize: {
     label: 13,
     muted: 15,
@@ -80,12 +151,6 @@ export const typography = {
     body: 24,
     subtitle: 26,
     title: 34,
-  },
-  fontWeight: {
-    regular: '400',
-    medium: '500',
-    semibold: '600',
-    bold: '700',
   },
 } as const;
 

@@ -7,6 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
 import { EmptyState, LoadingState } from '@/components/states';
 import { Radius, Colors } from '@/constants/theme';
+import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuth } from '@/lib/auth-provider';
 import { useSupabase } from '@/lib/supabase';
@@ -233,15 +234,17 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   itemTitle: {
-    fontWeight: '600',
+    fontFamily: fontFamily.semibold,
   },
   itemPrice: {
-    fontWeight: '600',
+    fontFamily: fontFamily.semibold,
   },
   itemStatus: {
+    fontFamily: fontFamily.regular,
     fontSize: 12,
   },
   itemDate: {
+    fontFamily: fontFamily.regular,
     fontSize: 11,
   },
   itemActions: {

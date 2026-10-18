@@ -2,9 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
-import { Fonts } from '@/constants/theme';
 import type { CategoryIconName } from '@/hooks/use-categories';
-import { radius, spacing, typography, useTheme } from '@/theme/tokens';
+import { fontFamily, radius, spacing, typography, useTheme } from '@/theme/tokens';
 
 export const CATEGORY_TILE_WIDTH = 84;
 const ICON_BOX_SIZE = 56;
@@ -110,7 +109,7 @@ export function CategoryTile({
               styles.label,
               {
                 color: colors.text,
-                fontWeight: selected ? typography.fontWeight.medium : typography.fontWeight.regular,
+                fontFamily: selected ? fontFamily.medium : fontFamily.regular,
               },
             ]}
           >
@@ -155,14 +154,14 @@ const styles = StyleSheet.create({
   label: {
     alignSelf: 'stretch',
     textAlign: 'center',
-    fontFamily: Fonts?.sans,
+    fontFamily: fontFamily.regular,
     fontSize: typography.fontSize.label,
     lineHeight: typography.lineHeight.label,
   },
   caption: {
     alignSelf: 'stretch',
     textAlign: 'center',
-    fontFamily: Fonts?.sans,
+    fontFamily: fontFamily.regular,
     fontSize: typography.fontSize.label,
     lineHeight: typography.lineHeight.label,
   },

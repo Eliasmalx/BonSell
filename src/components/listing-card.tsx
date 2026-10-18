@@ -4,7 +4,7 @@ import { Platform, Image, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { typography } from '@/theme/tokens';
+import { fontFamily, typography } from '@/theme/tokens';
 
 const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
 
@@ -106,10 +106,10 @@ const styles = StyleSheet.create({
   },
   image: { width: '100%', height: '100%' },
   content: { padding: Spacing.three, gap: Spacing.one },
-  title: { fontSize: typography.fontSize.muted, lineHeight: 20, fontWeight: '600' },
-  price: { fontSize: typography.fontSize.subtitle, lineHeight: typography.lineHeight.subtitle, fontWeight: '700' },
+  title: { fontFamily: fontFamily.semibold, fontSize: typography.fontSize.muted, lineHeight: 20 },
+  price: { fontFamily: fontFamily.bold, fontSize: typography.fontSize.subtitle, lineHeight: typography.lineHeight.subtitle },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, flexShrink: 1 },
-  metaText: { fontSize: typography.fontSize.label, lineHeight: typography.lineHeight.label },
-  date: { fontSize: typography.fontSize.label, lineHeight: typography.lineHeight.label },
+  metaText: { fontFamily: fontFamily.regular, fontSize: typography.fontSize.label, lineHeight: typography.lineHeight.label },
+  date: { fontFamily: fontFamily.regular, fontSize: typography.fontSize.label, lineHeight: typography.lineHeight.label },
 });

@@ -2,7 +2,9 @@ import { Platform, Pressable, StyleSheet, Text, TextStyle, View } from 'react-na
 import { ReactNode, useState } from 'react';
 
 import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/theme/tokens';
+import { typeScale, useTheme } from '@/theme/tokens';
+
+import { resolveFontStyle } from '@/components/themed-text';
 
 type ThemedButtonProps = {
   title: string;
@@ -76,7 +78,7 @@ export function ThemedButton({
       ]}
     >
       {icon && <View style={styles.iconContainer}>{icon}</View>}
-      <Text style={[styles.text, { color: textColor }, style]}>{title}</Text>
+      <Text style={[styles.text, { color: textColor }, resolveFontStyle(style)]}>{title}</Text>
     </Pressable>
   );
 }
@@ -100,8 +102,10 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   text: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...typeScale.button,
+    // Long labels (e.g. Dutch) wrap instead of overflowing the button.
+    flexShrink: 1,
+    textAlign: 'center',
   },
   iconContainer: {
     flex: 0,

@@ -11,6 +11,7 @@ import {
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { fontFamily } from '@/theme/tokens';
 
 const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
 
@@ -118,6 +119,6 @@ const styles = StyleSheet.create({
   navButton: { position: 'absolute', top: '50%', width: 48, height: 48, marginTop: -24, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   leftButton: { left: Spacing.two },
   rightButton: { right: Spacing.two },
-  buttonText: { fontSize: 34, lineHeight: 38 },
-  counter: { position: 'absolute', bottom: Spacing.four, fontSize: 16 },
+  buttonText: { fontFamily: fontFamily.regular, fontSize: 34, lineHeight: 38 },
+  counter: { position: 'absolute', bottom: Spacing.four, fontFamily: fontFamily.regular, fontSize: 16 },
 });

@@ -9,6 +9,7 @@ import { LoadingState } from '@/components/states';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
 import { Colors, Spacing, Radius } from '@/constants/theme';
+import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
@@ -122,7 +123,7 @@ const styles = StyleSheet.create({
   msg: { maxWidth: '80%', borderRadius: Radius.md, padding: Spacing.two },
   mine: { alignSelf: 'flex-end' },
   their: { alignSelf: 'flex-start' },
-  body: {},
+  body: { fontFamily: fontFamily.regular },
   inputRow: { flexDirection: 'row', padding: Spacing.two, gap: Spacing.two },
   input: { flex: 1 },
 });

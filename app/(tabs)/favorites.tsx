@@ -5,6 +5,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { Screen } from '@/components/screen';
 import { EmptyState, LoadingState } from '@/components/states';
 import { Colors, Spacing, Radius } from '@/constants/theme';
+import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
@@ -118,6 +119,6 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', borderRadius: Radius.lg, overflow: 'hidden' },
   img: { width: 100, height: 100 },
   content: { flex: 1, padding: Spacing.two },
-  title: { fontWeight: '600', marginBottom: 4 },
-  price: { fontWeight: '600' },
+  title: { fontFamily: fontFamily.semibold, marginBottom: 4 },
+  price: { fontFamily: fontFamily.semibold },
 });

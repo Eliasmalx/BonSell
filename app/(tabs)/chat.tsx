@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { Screen } from '@/components/screen';
 import { EmptyState, LoadingState } from '@/components/states';
 import { Spacing, Radius, Colors } from '@/constants/theme';
+import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-provider';
@@ -94,6 +95,6 @@ const styles = StyleSheet.create({
   list: { padding: Spacing.four, gap: Spacing.two },
   item: { borderRadius: Radius.lg, padding: Spacing.three },
   info: { gap: 4 },
-  title: { fontWeight: '600' },
-  sub: {},
+  title: { fontFamily: fontFamily.semibold },
+  sub: { fontFamily: fontFamily.regular },
 });

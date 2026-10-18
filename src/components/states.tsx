@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { fontFamily } from '@/theme/tokens';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -95,6 +96,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   buttonLabel: {
-    fontWeight: '600',
+    fontFamily: fontFamily.semibold,
   },
 });

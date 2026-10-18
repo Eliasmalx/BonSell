@@ -3,6 +3,7 @@ import { StyleSheet, TextInput, TextInputProps } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Spacing, Radius } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { typeScale } from '@/theme/tokens';
 
 export type ThemedTextInputProps = TextInputProps & {
   label?: string;
@@ -50,7 +51,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    fontSize: 16,
+    fontFamily: typeScale.body.fontFamily,
+    fontSize: typeScale.body.fontSize,
   },
   errorText: {
     marginTop: Spacing.half,
