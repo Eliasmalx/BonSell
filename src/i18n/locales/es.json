@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "BonSell",
+    "appName": "bon trato",
     "loading": "Cargando...",
     "error": "Algo salió mal",
     "retry": "Intentar de nuevo",
@@ -16,6 +16,10 @@
     "next": "Siguiente",
     "submit": "Enviar",
     "save": "Guardar"
+  },
+  "brand": {
+    "logoLabel": "bon trato",
+    "tagline": "Island deals, made simple"
   },
   "auth": {
     "signin": {
