@@ -12,7 +12,7 @@ import { useAuth } from '@/lib/auth-provider';
 import { SignInRequired } from '@/components/sign-in-required';
 import { router } from 'expo-router';
 
-const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
+const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
 
 export default function FavoritesScreen() {
   const supabase = useSupabase();

@@ -8,7 +8,7 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 
-const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
+const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
 
 type ListingGalleryProps = { images: string[]; title: string };
 

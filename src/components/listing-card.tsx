@@ -6,7 +6,7 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { fontFamily, typography } from '@/theme/tokens';
 
-const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
+const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
 
 export type ListingCardProps = {
   title: string;

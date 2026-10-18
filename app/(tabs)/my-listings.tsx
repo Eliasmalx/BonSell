@@ -15,7 +15,7 @@ import { router } from 'expo-router';
 import { SignInRequired } from '@/components/sign-in-required';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 
-const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
+const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
 
 export default function MyListingsScreen() {
   const supabase = useSupabase();

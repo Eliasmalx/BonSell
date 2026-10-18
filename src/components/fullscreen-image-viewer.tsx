@@ -13,7 +13,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { fontFamily } from '@/theme/tokens';
 
-const PLACEHOLDER_IMAGE = require('../../assets/images/icon.png');
+const PLACEHOLDER_IMAGE = require('../../assets/brand/app-icon-1024.png');
 
 type FullscreenImageViewerProps = {
   images: string[];
