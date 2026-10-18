@@ -14,7 +14,6 @@ import { Spacing, Radius, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSupabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
-import { BrandMark } from '@/components/brand-mark';
 import { CategoryStrip } from '@/components/category-strip';
 import { areas } from '@/constants/areas';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
@@ -23,7 +22,7 @@ import { getCategoryIcon } from '@/hooks/use-categories';
 export default function HomeScreen() {
   const supabase = useSupabase();
   const { t, i18n } = useTranslation();
-  const { width, mode, horizontalPadding, maxContentWidth, isDesktop } = useResponsiveLayout();
+  const { width, mode, horizontalPadding, maxContentWidth } = useResponsiveLayout();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -206,7 +205,6 @@ export default function HomeScreen() {
     <Screen>
       <ThemedView style={styles.container}>
         <ThemedView style={styles.hero}>
-          {!isDesktop ? <BrandMark appName={t('common.appName')} /> : null}
           <ThemedText variant="subtitle" style={styles.welcome}>
             {t('home.welcome')}
           </ThemedText>

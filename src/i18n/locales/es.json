@@ -19,6 +19,7 @@
   },
   "brand": {
     "logoLabel": "bon trato",
+    "homeHint": "Ir a la página de inicio",
     "tagline": "Island deals, made simple"
   },
   "auth": {

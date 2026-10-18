@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Href, router, usePathname } from 'expo-router';
+import { Href, Link, router, usePathname } from 'expo-router';
 import { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { BrandMark } from '@/components/brand-mark';
 import { HeaderAction } from '@/components/header-action';
+import { Logo, logoSize, type LogoVariant } from '@/components/logo';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -30,9 +30,35 @@ const navItems: NavItem[] = [
   { href: '/(tabs)/profile', labelKey: 'tabs.profile', icon: 'person-outline' },
 ];
 
+/** Logo height in the header (smallest height that keeps the full logo at its 120 px minimum). */
+export const HEADER_LOGO_HEIGHT = 33;
+const HEADER_ACTION_SIZE = 44;
+/** Width kept free for the screen title before the logo falls back to the mark. */
+const MIN_TITLE_WIDTH = 120;
+
+/** Width the logo takes including its clear space (a quarter of its height per side). */
+function logoFootprint(variant: LogoVariant) {
+  const size = logoSize(variant, HEADER_LOGO_HEIGHT);
+  return size.width + size.height / 2;
+}
+
+/**
+ * Full logo when it fits next to the back button and the title; otherwise the
+ * mark only, so neither the logo nor the title gets squeezed.
+ */
+export function headerLogoVariant(
+  contentWidth: number,
+  { hasBack, hasTitle }: { hasBack: boolean; hasTitle: boolean },
+): LogoVariant {
+  const reserved =
+    (hasBack ? HEADER_ACTION_SIZE + Spacing.one : 0) +
+    (hasTitle ? MIN_TITLE_WIDTH + Spacing.one : 0);
+  return contentWidth - reserved >= logoFootprint('full') ? 'full' : 'mark';
+}
+
 export function AppHeader({ title, showBack = false }: AppHeaderProps) {
   const { t } = useTranslation();
-  const { isDesktop } = useResponsiveLayout();
+  const { isDesktop, width, horizontalPadding } = useResponsiveLayout();
   const { user } = useAuth();
   const pathname = usePathname();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
@@ -45,30 +71,57 @@ export function AppHeader({ title, showBack = false }: AppHeaderProps) {
     }
   };
 
+  const homeLink = (variant: LogoVariant) => (
+    <Link href="/" replace asChild>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={t('brand.logoLabel')}
+        accessibilityHint={t('brand.homeHint')}
+        style={styles.homeLink}
+        testID="header-home-link"
+      >
+        <Logo variant={variant} height={HEADER_LOGO_HEIGHT} />
+      </Pressable>
+    </Link>
+  );
+
   if (!isDesktop) {
-    if (!showBack) return null;
+    const hasTitle = showBack && Boolean(title);
+    const variant = headerLogoVariant(width - 2 * horizontalPadding, {
+      hasBack: showBack,
+      hasTitle,
+    });
+
     return (
-      <View style={[styles.mobileHeader, { borderBottomColor: theme.border }]}>
-        <HeaderAction accessibilityLabel={t('common.back')} onPress={goBack} theme={theme}>
-          <Ionicons name="arrow-back" size={22} color={theme.text} />
-        </HeaderAction>
-        <ThemedText variant="subtitle" numberOfLines={1} style={styles.mobileTitle}>
-          {title}
-        </ThemedText>
+      <View
+        style={[
+          styles.mobileHeader,
+          { borderBottomColor: theme.border, paddingHorizontal: horizontalPadding },
+        ]}
+      >
+        {showBack ? (
+          <HeaderAction accessibilityLabel={t('common.back')} onPress={goBack} theme={theme}>
+            <Ionicons name="arrow-back" size={22} color={theme.text} />
+          </HeaderAction>
+        ) : null}
+        {homeLink(variant)}
+        {hasTitle ? (
+          <ThemedText variant="subtitle" numberOfLines={1} style={styles.mobileTitle}>
+            {title}
+          </ThemedText>
+        ) : null}
       </View>
     );
   }
 
   return (
-    <View style={[styles.desktopHeader, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
-      <Pressable
-        onPress={() => router.replace('/(tabs)' as Href)}
-        accessibilityRole="button"
-        accessibilityLabel={t('tabs.home')}
-        style={styles.brand}
-      >
-        <BrandMark appName={t('common.appName')} />
-      </Pressable>
+    <View
+      style={[
+        styles.desktopHeader,
+        { backgroundColor: theme.surface, borderBottomColor: theme.border },
+      ]}
+    >
+      {homeLink('full')}
       {showBack ? (
         <HeaderAction accessibilityLabel={t('common.back')} onPress={goBack} theme={theme}>
           <Ionicons name="arrow-back" size={20} color={theme.text} />
@@ -76,9 +129,10 @@ export function AppHeader({ title, showBack = false }: AppHeaderProps) {
       ) : null}
       <View style={styles.nav}>
         {navItems.map((item) => {
-          const active = item.href === '/(tabs)'
-            ? pathname === '/' || pathname === '/(tabs)'
-            : pathname.includes(String(item.href).replace('/(tabs)', ''));
+          const active =
+            item.href === '/(tabs)'
+              ? pathname === '/' || pathname === '/(tabs)'
+              : pathname.includes(String(item.href).replace('/(tabs)', ''));
           return (
             <HeaderAction
               key={item.labelKey}
@@ -87,7 +141,11 @@ export function AppHeader({ title, showBack = false }: AppHeaderProps) {
               onPress={() => router.push(item.href)}
               theme={theme}
             >
-              <Ionicons name={item.icon} size={18} color={active ? theme.primary : theme.textSecondary} />
+              <Ionicons
+                name={item.icon}
+                size={18}
+                color={active ? theme.primary : theme.textSecondary}
+              />
               <ThemedText variant="label" style={{ color: active ? theme.primary : theme.text }}>
                 {t(item.labelKey)}
               </ThemedText>
@@ -123,16 +181,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.five,
     gap: Spacing.two,
   },
-  brand: { minHeight: 44, justifyContent: 'center' },
-  nav: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, marginLeft: Spacing.four, flex: 1 },
+  homeLink: { minHeight: HEADER_ACTION_SIZE, justifyContent: 'center' },
+  nav: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: Spacing.one,
+    marginLeft: Spacing.four,
+    flex: 1,
+  },
   mobileHeader: {
     minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1,
-    marginHorizontal: -Spacing.three,
-    paddingHorizontal: Spacing.two,
     gap: Spacing.one,
   },
-  mobileTitle: { flex: 1 },
+  mobileTitle: { flex: 1, minWidth: 0 },
 });
