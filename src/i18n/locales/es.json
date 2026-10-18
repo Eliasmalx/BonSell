@@ -137,7 +137,14 @@
     "save": "Guardar cambios",
     "cancel": "Cancelar",
     "changePassword": "Cambiar contraseña",
-    "saveError": "No se pudo guardar tu perfil. Inténtalo de nuevo."
+    "saveError": "No se pudo guardar tu perfil. Inténtalo de nuevo.",
+    "activity": "Mi actividad",
+    "preferences": "Preferencias",
+    "viewPublic": "Ver perfil público",
+    "email": "Correo electrónico",
+    "emailPrivate": "Solo visible para ti",
+    "activeListings_one": "{{count}} activo",
+    "activeListings_other": "{{count}} activos"
   },
   "settings": {
     "language": "Idioma",

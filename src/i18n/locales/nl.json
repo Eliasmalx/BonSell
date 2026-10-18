@@ -137,7 +137,14 @@
     "save": "Wijzigingen opslaan",
     "cancel": "Annuleren",
     "changePassword": "Wachtwoord wijzigen",
-    "saveError": "Je profiel kon niet worden opgeslagen. Probeer het opnieuw."
+    "saveError": "Je profiel kon niet worden opgeslagen. Probeer het opnieuw.",
+    "activity": "Mijn activiteit",
+    "preferences": "Voorkeuren",
+    "viewPublic": "Openbaar profiel bekijken",
+    "email": "E-mail",
+    "emailPrivate": "Alleen zichtbaar voor jou",
+    "activeListings_one": "{{count}} actief",
+    "activeListings_other": "{{count}} actief"
   },
   "settings": {
     "language": "Taal",

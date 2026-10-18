@@ -146,7 +146,14 @@
     "bioTooLong": "Bio must be 300 characters or fewer",
     "save": "Save changes",
     "cancel": "Cancel",
-    "saveError": "Could not save your profile. Please try again."
+    "saveError": "Could not save your profile. Please try again.",
+    "activity": "My activity",
+    "preferences": "Preferences",
+    "viewPublic": "View public profile",
+    "email": "Email",
+    "emailPrivate": "Only visible to you",
+    "activeListings_one": "{{count}} active",
+    "activeListings_other": "{{count}} active"
   },
   "home": {
     "categories": "Browse by category",

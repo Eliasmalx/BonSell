@@ -1,59 +1,125 @@
-import { useTranslation } from 'react-i18next';
-import { Alert, Platform, StyleSheet } from 'react-native';
-
-import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedButton } from '@/components/themed-button';
-import { Spacing, Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAuth } from '@/lib/auth-provider';
-import { getSupabase } from '@/lib/supabase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { areas } from '@/constants/areas';
+import { useTranslation } from 'react-i18next';
+import { Alert, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
-type ProfileData = {
-  display_name: string;
-  avatar_url: string | null;
-  area_id: number | null;
-  bio: string | null;
-};
+import { RatingSummary } from '@/components/rating-summary';
+import { Screen } from '@/components/screen';
+import {
+  useProfileFacts,
+  PUBLIC_PROFILE_FIELDS,
+  type PublicProfile,
+} from '@/components/seller-summary';
+import { SettingsRow, SettingsSection } from '@/components/settings-row';
+import { ErrorState, LoadingState } from '@/components/states';
+import { ThemedButton } from '@/components/themed-button';
+import { ThemedSelect } from '@/components/themed-select';
+import { ThemedText } from '@/components/themed-text';
+import { UserAvatar } from '@/components/user-avatar';
+import type { ThemeMode } from '@/contexts/theme-context';
+import {
+  isSupportedLanguage,
+  setLanguage as persistLanguage,
+  type SupportedLanguage,
+} from '@/i18n';
+import { useAuth } from '@/lib/auth-provider';
+import { getSupabase } from '@/lib/supabase';
+import { spacing, useTheme } from '@/theme/tokens';
 
+const THEME_KEY = 'bonsell_theme';
+
+type LoadState = 'loading' | 'ready' | 'error';
+
+/** Own profile hub: public summary, activity, privacy, preferences and account. */
 export default function ProfileScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, signOut } = useAuth();
   const supabase = getSupabase();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const { colors, mode, setMode } = useTheme();
+
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [activeCount, setActiveCount] = useState<number | null>(null);
+  const [phoneRevealed, setPhoneRevealed] = useState(false);
+  const [savingPhone, setSavingPhone] = useState(false);
+  const [phoneError, setPhoneError] = useState(false);
+  const [loadState, setLoadState] = useState<LoadState>('loading');
+
+  const resolvedLanguage = i18n.resolvedLanguage ?? '';
+  const language: SupportedLanguage = isSupportedLanguage(resolvedLanguage)
+    ? resolvedLanguage
+    : 'en';
+
+  const loadProfile = useCallback(
+    async (isActive: () => boolean = () => true) => {
+      if (!user?.id) return;
+      try {
+        const [profileRes, listingsRes, contactRes] = await Promise.all([
+          supabase.from('profiles').select(PUBLIC_PROFILE_FIELDS).eq('id', user.id).maybeSingle(),
+          supabase
+            .from('listings')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', user.id)
+            .eq('status', 'active'),
+          supabase
+            .from('profile_contact')
+            .select('phone_revealed')
+            .eq('user_id', user.id)
+            .maybeSingle(),
+        ]);
+        if (profileRes.error) throw profileRes.error;
+        if (!isActive()) return;
+        setProfile(profileRes.data as PublicProfile | null);
+        setActiveCount(listingsRes.error ? null : (listingsRes.count ?? 0));
+        setPhoneRevealed(Boolean(contactRes.data?.phone_revealed));
+        setLoadState('ready');
+      } catch {
+        // Keep showing what we have on a refocus; only block the first load.
+        if (isActive()) setLoadState((prev) => (prev === 'ready' ? prev : 'error'));
+      }
+    },
+    [supabase, user],
+  );
 
   useFocusEffect(
     useCallback(() => {
-      if (!user?.id) return undefined;
-
       let active = true;
-      const loadProfile = async () => {
-        const { data } = await supabase
-          .from('profiles')
-          .select('display_name, avatar_url, area_id, bio')
-          .eq('id', user.id)
-          .maybeSingle();
-
-        if (active && data) setProfile(data as ProfileData);
-      };
-
-      void loadProfile();
+      void loadProfile(() => active);
       return () => {
         active = false;
       };
-    }, [supabase, user]),
+    }, [loadProfile]),
   );
 
-  const displayName = profile?.display_name || user?.user_metadata?.full_name;
-  const areaName = areas.find((area) => area.id === profile?.area_id)?.label;
+  const { name, facts, average, count } = useProfileFacts(profile);
+  const displayName = profile?.display_name || user?.email || t('common.unknown');
 
-  const handleEditProfile = () => {
-    router.push('/profile/edit' as any);
+  const handleTogglePhone = async (value: boolean) => {
+    if (!user?.id) return;
+    setSavingPhone(true);
+    setPhoneError(false);
+    const previous = phoneRevealed;
+    setPhoneRevealed(value);
+    const { error } = await supabase
+      .from('profile_contact')
+      .upsert({ user_id: user.id, phone_revealed: value });
+    if (error) {
+      setPhoneRevealed(previous);
+      setPhoneError(true);
+    }
+    setSavingPhone(false);
+  };
+
+  const handleLanguageChange = (value: string) => {
+    if (isSupportedLanguage(value)) void persistLanguage(value);
+  };
+
+  const handleThemeChange = (value: string) => {
+    const next = value as ThemeMode;
+    setMode(next);
+    AsyncStorage.setItem(THEME_KEY, next).catch(() => {
+      // The choice still applies for this session.
+    });
   };
 
   const handleSignOut = () => {
@@ -73,124 +139,162 @@ export default function ProfileScreen() {
     ]);
   };
 
-  const handleMyListings = () => {
-    router.push('/(tabs)/my-listings' as any);
-  };
+  if (loadState === 'loading') {
+    return (
+      <Screen title={t('profile.title')}>
+        <LoadingState />
+      </Screen>
+    );
+  }
+
+  if (loadState === 'error') {
+    return (
+      <Screen title={t('profile.title')}>
+        <ErrorState
+          title={t('common.error')}
+          actionLabel={t('common.retry')}
+          onAction={() => {
+            setLoadState('loading');
+            void loadProfile();
+          }}
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen title={t('profile.title')}>
-      <ThemedView style={styles.container}>
-        {/* Avatar section */}
-        <ThemedView style={styles.avatarSection}>
-          <ThemedView style={[styles.avatarWrapper, { borderColor: theme.background }]}>
-            {user?.user_metadata?.avatar_url ? (
-              <ThemedView style={[styles.avatar, { backgroundColor: theme.primary }]}>
-                <ThemedText style={{ fontSize: 48, color: theme.primaryContrast }}>
-                  {user.user_metadata.avatar_url.startsWith('http')
-                    ? '🖼️'
-                    : displayName?.[0]?.toUpperCase() ||
-                      user?.email?.[0]?.toUpperCase() ||
-                      'U'}
-                </ThemedText>
-              </ThemedView>
-            ) : (
-              <ThemedView
-                style={[
-                  styles.avatar,
-                  styles.avatarPlaceholder,
-                  { backgroundColor: theme.backgroundElement },
-                ]}
-              >
-                <ThemedText style={{ fontSize: 48, fontWeight: '600', color: theme.text }}>
-                  {displayName?.[0]?.toUpperCase() ||
-                    user?.email?.[0]?.toUpperCase() ||
-                    'U'}
-                </ThemedText>
-              </ThemedView>
-            )}
-          </ThemedView>
-        </ThemedView>
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        {/* Header: what other users see */}
+        <View style={styles.header}>
+          <View style={styles.identity}>
+            <UserAvatar name={displayName} url={profile?.avatar_url} size={72} />
+            <View style={styles.identityText}>
+              <ThemedText variant="h2" numberOfLines={2}>
+                {profile?.display_name ? name : displayName}
+              </ThemedText>
+              {facts ? <ThemedText variant="bodySmall">{facts}</ThemedText> : null}
+              <RatingSummary average={average} count={count} />
+            </View>
+          </View>
+          <View style={styles.headerActions}>
+            <View style={styles.headerAction}>
+              <ThemedButton
+                title={t('profile.edit')}
+                onPress={() => router.push('/profile/edit' as any)}
+                variant="outline"
+                fullWidth
+              />
+            </View>
+            <View style={styles.headerAction}>
+              <ThemedButton
+                title={t('profile.viewPublic')}
+                onPress={() => user && router.push(`/user/${user.id}` as any)}
+                variant="outline"
+                fullWidth
+              />
+            </View>
+          </View>
+        </View>
 
-        {/* Name and email */}
-        <ThemedView style={styles.infoSection}>
-          <ThemedText variant="title" style={styles.name}>
-            {displayName || user?.email || t('common.appName')}
-          </ThemedText>
-          <ThemedText variant="muted">{user?.email || ''}</ThemedText>
-          {areaName ? <ThemedText variant="muted">{areaName}</ThemedText> : null}
-          {profile?.bio ? <ThemedText variant="muted">{profile.bio}</ThemedText> : null}
-        </ThemedView>
+        <SettingsSection title={t('profile.activity')}>
+          <SettingsRow
+            icon="pricetags-outline"
+            label={t('profile.myListings')}
+            value={
+              activeCount === null ? undefined : t('profile.activeListings', { count: activeCount })
+            }
+            onPress={() => router.push('/(tabs)/my-listings' as any)}
+            divider={false}
+          />
+          <SettingsRow
+            icon="heart-outline"
+            label={t('profile.favorites')}
+            onPress={() => router.push('/(tabs)/favorites' as any)}
+          />
+        </SettingsSection>
 
-        {/* Action buttons */}
-        <ThemedView style={styles.actionsSection}>
-          <ThemedButton
-            title={t('profile.myListings')}
-            onPress={handleMyListings}
-            variant="outline"
-            fullWidth
+        <SettingsSection title={t('profile.privacy')}>
+          <SettingsRow
+            icon="logo-whatsapp"
+            label={t('profile.phoneRevealed')}
+            description={
+              phoneError ? t('profile.phoneRevealedError') : t('profile.phoneRevealedDesc')
+            }
+            divider={false}
+            trailing={
+              <Switch
+                value={phoneRevealed}
+                onValueChange={(value) => void handleTogglePhone(value)}
+                disabled={savingPhone}
+                trackColor={{ true: colors.primary, false: colors.border }}
+                accessibilityLabel={t('profile.phoneRevealed')}
+              />
+            }
           />
-          <ThemedButton
-            title={t('profile.edit')}
-            onPress={handleEditProfile}
-            variant="outline"
-            fullWidth
-          />
-        </ThemedView>
+        </SettingsSection>
 
-        {/* Settings & Logout */}
-        <ThemedView style={styles.settingsSection}>
-          <ThemedButton
-            title={t('profile.settings')}
-            onPress={() => router.push('/profile/settings' as any)}
-            variant="outline"
-            fullWidth
+        <SettingsSection title={t('profile.preferences')}>
+          <SettingsRow icon="language-outline" label={t('settings.language')} divider={false}>
+            <ThemedSelect
+              value={language}
+              onChange={handleLanguageChange}
+              accessibilityLabel={t('settings.language')}
+              options={[
+                { value: 'en', label: t('settings.english') },
+                { value: 'nl', label: t('settings.dutch') },
+                { value: 'es', label: t('settings.spanish') },
+              ]}
+            />
+          </SettingsRow>
+          <SettingsRow icon="contrast-outline" label={t('settings.theme')}>
+            <ThemedSelect
+              value={mode}
+              onChange={handleThemeChange}
+              accessibilityLabel={t('settings.theme')}
+              options={[
+                { value: 'system', label: t('settings.system') },
+                { value: 'light', label: t('settings.light') },
+                { value: 'dark', label: t('settings.dark') },
+              ]}
+            />
+          </SettingsRow>
+        </SettingsSection>
+
+        <SettingsSection title={t('profile.account')}>
+          <SettingsRow
+            icon="mail-outline"
+            label={t('profile.email')}
+            description={t('profile.emailPrivate')}
+            value={user?.email ?? ''}
+            divider={false}
           />
-          <ThemedButton
-            title={t('profile.logout')}
+          <SettingsRow
+            icon="key-outline"
+            label={t('profile.changePassword')}
+            onPress={() => router.push('/profile/change-password' as any)}
+          />
+          <SettingsRow
+            icon="log-out-outline"
+            label={t('profile.logout')}
             onPress={handleSignOut}
-            variant="secondary"
-            fullWidth
+            destructive
           />
-        </ThemedView>
-      </ThemedView>
+        </SettingsSection>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: Spacing.four,
-    paddingTop: Spacing.two,
+    gap: spacing.four,
+    paddingTop: spacing.two,
+    paddingBottom: spacing.five,
   },
-  avatarSection: {
-    alignItems: 'center',
-    marginTop: Spacing.two,
-  },
-  avatarWrapper: { width: 100, height: 100, borderRadius: 50, borderWidth: 3 },
-  avatar: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarPlaceholder: {},
-  infoSection: {
-    alignItems: 'center',
-    gap: Spacing.half,
-    marginTop: Spacing.two,
-  },
-  name: {
-    textAlign: 'center',
-  },
-  actionsSection: {
-    gap: Spacing.two,
-    marginTop: Spacing.two,
-  },
-  settingsSection: {
-    gap: Spacing.two,
-    marginTop: Spacing.four,
-    paddingTop: Spacing.four,
-    borderTopWidth: 1,
-  },
+  header: { gap: spacing.three },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.three },
+  identityText: { flex: 1, minWidth: 0, gap: spacing.half },
+  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.two },
+  headerAction: { flexGrow: 1, flexBasis: 140 },
 });
