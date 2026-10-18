@@ -53,7 +53,7 @@
       "error": "Sign in failed. Please try again."
     },
     "onboarding": {
-      "title": "Welcome to BonSell",
+      "title": "Welcome to bon trato",
       "subtitle": "Complete your profile to start",
       "displayName": "Display name",
       "displayNamePlaceholder": "Your name",
@@ -157,7 +157,7 @@
     "retry": "Retry",
     "emptyFilteredTitle": "No matching listings",
     "emptyFilteredDescription": "Try changing your search or filters.",
-    "title": "BonSell",
+    "title": "bon trato",
     "welcome": "Buy and sell in Bonaire",
     "searchPlaceholder": "Search listings...",
     "allCategories": "All categories",

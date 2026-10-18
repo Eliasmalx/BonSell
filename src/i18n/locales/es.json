@@ -47,7 +47,7 @@
     },
     "signout": { "confirm": "¿Seguro que quieres cerrar sesión?" },
     "onboarding": {
-      "title": "Te damos la bienvenida a BonSell",
+      "title": "Te damos la bienvenida a bon trato",
       "subtitle": "Completa tu perfil para empezar",
       "displayName": "Nombre visible",
       "displayNamePlaceholder": "Tu nombre",
@@ -233,7 +233,7 @@
     "retry": "Intentar de nuevo",
     "emptyFilteredTitle": "No hay anuncios coincidentes",
     "emptyFilteredDescription": "Prueba a cambiar la búsqueda o los filtros.",
-    "title": "BonSell",
+    "title": "bon trato",
     "welcome": "Compra y vende en Bonaire",
     "searchPlaceholder": "Buscar anuncios...",
     "allCategories": "Todas las categor\u00edas",

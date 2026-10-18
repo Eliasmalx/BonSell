@@ -47,7 +47,7 @@
     },
     "signout": { "confirm": "Weet je zeker dat je wilt uitloggen?" },
     "onboarding": {
-      "title": "Welkom bij BonSell",
+      "title": "Welkom bij bon trato",
       "subtitle": "Vul je profiel aan om te beginnen",
       "displayName": "Weergavenaam",
       "displayNamePlaceholder": "Je naam",
@@ -246,7 +246,7 @@
     "retry": "Opnieuw proberen",
     "emptyFilteredTitle": "Geen passende advertenties",
     "emptyFilteredDescription": "Probeer je zoekopdracht of filters aan te passen.",
-    "title": "BonSell",
+    "title": "bon trato",
     "welcome": "Kopen en verkopen op Bonaire",
     "searchPlaceholder": "Advertenties zoeken...",
     "allCategories": "Alle categorieën",
