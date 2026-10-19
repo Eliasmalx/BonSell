@@ -292,6 +292,12 @@
       "description": "Save listings to find them here later."
     }
   },
+  "rateLimit": {
+    "listingsDaily": "You reached the limit of {{limit}} new listings a day. Please try again tomorrow.",
+    "conversationsDaily": "You reached the limit of {{limit}} new conversations a day. Please try again tomorrow.",
+    "messagesBurst": "You are sending messages too fast. Wait a moment and try again.",
+    "messagesDaily": "You reached the limit of {{limit}} messages a day. Please try again tomorrow."
+  },
   "chat": {
     "title": "Chat",
     "empty": {
@@ -315,6 +321,10 @@
     "sending": "Sending",
     "notSent": "Not sent. Tap to retry",
     "seen": "Seen",
+    "notSentLimit": {
+      "messagesBurst": "You are sending messages too fast. Wait a moment, then tap to retry",
+      "messagesDaily": "You reached the limit of {{limit}} messages a day. Tap to retry later"
+    },
     "startConversation": "Say hello to {{name}} and ask about the listing."
   },
   "report": {

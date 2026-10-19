@@ -115,3 +115,17 @@ describe('day labels', () => {
     expect(lastYear).toMatch(/Tuesday.*30 December 2025$/);
   });
 });
+
+describe('failed messages and rate limits', () => {
+  const pending = pendingMessage('tmp-1', ME, 'Hello');
+
+  it('remembers which limit refused the message', () => {
+    const failed = setStatus([pending], 'tmp-1', 'failed', 'messagesBurst');
+    expect(failed[0]).toMatchObject({ status: 'failed', failedLimit: 'messagesBurst' });
+  });
+
+  it('clears the reason when the message is retried', () => {
+    const failed = setStatus([pending], 'tmp-1', 'failed', 'messagesBurst');
+    expect(setStatus(failed, 'tmp-1', 'sending')[0].failedLimit).toBeNull();
+  });
+});

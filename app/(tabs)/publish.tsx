@@ -25,6 +25,7 @@ import {
   type PublishProgress,
   type PublishResume,
 } from '@/lib/publish-listing';
+import { getRateLimit, rateLimitMessage } from '@/lib/rate-limits';
 import { useSupabase } from '@/lib/supabase';
 
 const MAX_IMAGES = 8;
@@ -161,7 +162,13 @@ export default function PublishScreen() {
     if (!result.ok) {
       console.error('Publish error:', result.error);
       setResume(result.resume);
-      setMessage(t('publish.createError'));
+      const limit = getRateLimit(result.error);
+      if (limit) {
+        const { key, values: limitValues } = rateLimitMessage(limit);
+        setMessage(t(key, limitValues));
+      } else {
+        setMessage(t('publish.createError'));
+      }
       return;
     }
     setValues(emptyListingForm);

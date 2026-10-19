@@ -11,6 +11,8 @@ type MessageBubbleProps = {
   timeLabel: string;
   /** Show the "Seen" mark under this message. */
   seen?: boolean;
+  /** Replaces "Not sent. Tap to retry" (e.g. when a rate limit refused the message). */
+  failedLabel?: string;
   onRetry?: () => void;
 };
 
@@ -20,6 +22,7 @@ export function MessageBubble({
   mine,
   timeLabel,
   seen = false,
+  failedLabel,
   onRetry,
 }: MessageBubbleProps) {
   const { t } = useTranslation();
@@ -66,12 +69,14 @@ export function MessageBubble({
         <Pressable
           onPress={onRetry}
           accessibilityRole="button"
-          accessibilityLabel={t('chat.notSent')}
+          accessibilityLabel={failedLabel ?? t('chat.notSent')}
           hitSlop={spacing.two}
           style={styles.status}
         >
           <Ionicons name="alert-circle" size={14} color={colors.error} />
-          <Text style={[styles.statusText, { color: colors.error }]}>{t('chat.notSent')}</Text>
+          <Text style={[styles.statusText, styles.statusTextWrap, { color: colors.error }]}>
+            {failedLabel ?? t('chat.notSent')}
+          </Text>
         </Pressable>
       ) : seen ? (
         <Text style={[styles.statusText, styles.status, { color: colors.textSecondary }]}>
@@ -107,4 +112,5 @@ const styles = StyleSheet.create({
   time: { ...typeScale.caption, fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 14 },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.half, minHeight: 20 },
   statusText: { ...typeScale.caption },
+  statusTextWrap: { flexShrink: 1, textAlign: 'right' },
 });

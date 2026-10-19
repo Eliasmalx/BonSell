@@ -26,6 +26,7 @@ import {
   type ChatMessage,
   type MessageRow,
 } from '@/lib/chat-thread';
+import { getRateLimit, rateLimitMessage } from '@/lib/rate-limits';
 import { canRateConversation, hasRatedConversation, submitRating } from '@/lib/ratings';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
@@ -158,7 +159,7 @@ export default function ChatThread() {
       .single();
     if (error || !data) {
       console.error('Send message error:', error);
-      setMessages((prev) => setStatus(prev, tempId, 'failed'));
+      setMessages((prev) => setStatus(prev, tempId, 'failed', getRateLimit(error)));
       return;
     }
     setMessages((prev) => confirmSent(prev, tempId, data as MessageRow));
@@ -251,6 +252,14 @@ export default function ChatThread() {
           mine={item.sender_id === userId}
           timeLabel={formatMessageTime(item.created_at, locale)}
           seen={item.id === seenId}
+          failedLabel={
+            item.failedLimit
+              ? t(
+                  `chat.notSentLimit.${item.failedLimit}`,
+                  rateLimitMessage(item.failedLimit).values,
+                )
+              : undefined
+          }
           onRetry={() => retry(item)}
         />
       </View>

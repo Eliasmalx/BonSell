@@ -229,6 +229,12 @@
     },
     "created": "Tu anuncio ya está publicado"
   },
+  "rateLimit": {
+    "listingsDaily": "Has alcanzado el límite de {{limit}} anuncios nuevos al día. Inténtalo de nuevo mañana.",
+    "conversationsDaily": "Has alcanzado el límite de {{limit}} conversaciones nuevas al día. Inténtalo de nuevo mañana.",
+    "messagesBurst": "Estás enviando mensajes muy rápido. Espera un momento e inténtalo de nuevo.",
+    "messagesDaily": "Has alcanzado el límite de {{limit}} mensajes al día. Inténtalo de nuevo mañana."
+  },
   "chat": {
     "title": "Chat",
     "typeMessage": "Escribe un mensaje...",
@@ -248,6 +254,10 @@
     "sending": "Enviando",
     "notSent": "No enviado. Toca para reintentar",
     "seen": "Visto",
+    "notSentLimit": {
+      "messagesBurst": "Estás enviando mensajes muy rápido. Espera un momento y toca para reintentar",
+      "messagesDaily": "Has alcanzado el límite de {{limit}} mensajes al día. Toca para reintentar más tarde"
+    },
     "startConversation": "Saluda a {{name}} y pregunta por el anuncio.",
     "empty": {
       "title": "A\u00fan no hay conversaciones",

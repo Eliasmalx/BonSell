@@ -32,6 +32,7 @@ import {
   fetchSellerWhatsApp,
   findOrCreateConversation,
 } from '@/lib/listing-contact';
+import { getRateLimit, rateLimitMessage } from '@/lib/rate-limits';
 import { useSupabase } from '@/lib/supabase';
 import { fontFamily, radius, spacing, useTheme } from '@/theme/tokens';
 
@@ -183,7 +184,13 @@ export default function ListingDetailScreen() {
       router.push(`/chat/${conversationId}` as any);
     } catch (err) {
       console.error('Open chat error:', err);
-      setActionError(t('listing.chatError'));
+      const limit = getRateLimit(err);
+      if (limit) {
+        const { key, values } = rateLimitMessage(limit);
+        setActionError(t(key, values));
+      } else {
+        setActionError(t('listing.chatError'));
+      }
     } finally {
       setBusy(false);
     }

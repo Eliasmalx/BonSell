@@ -1,3 +1,5 @@
+import type { RateLimitKind } from '@/lib/rate-limits';
+
 /** Columns selected for messages (and returned by the insert). */
 export const MESSAGE_SELECT = 'id, sender_id, body, created_at, read_at';
 
@@ -13,7 +15,11 @@ export type MessageRow = {
 };
 
 /** `sending`/`failed` messages exist only on this device, with a temporary id. */
-export type ChatMessage = MessageRow & { status: 'sent' | 'sending' | 'failed' };
+export type ChatMessage = MessageRow & {
+  status: 'sent' | 'sending' | 'failed';
+  /** Why a `failed` message was refused, when it hit a rate limit. */
+  failedLimit?: RateLimitKind | null;
+};
 
 export function toChatMessage(row: MessageRow): ChatMessage {
   return { ...row, read_at: row.read_at ?? null, status: 'sent' };
@@ -67,12 +73,18 @@ export function confirmSent(
   return messages.map((message) => (message.id === tempId ? toChatMessage(saved) : message));
 }
 
+/** `failedLimit` only applies to `failed`; any other status clears it. */
 export function setStatus(
   messages: readonly ChatMessage[],
   id: string,
   status: ChatMessage['status'],
+  failedLimit: RateLimitKind | null = null,
 ): ChatMessage[] {
-  return messages.map((message) => (message.id === id ? { ...message, status } : message));
+  return messages.map((message) =>
+    message.id === id
+      ? { ...message, status, failedLimit: status === 'failed' ? failedLimit : null }
+      : message,
+  );
 }
 
 /** A Realtime UPDATE: only read_at can change. */
