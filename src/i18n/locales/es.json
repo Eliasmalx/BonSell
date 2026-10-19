@@ -228,6 +228,12 @@
     "listingUnavailable": "Anuncio ya no disponible",
     "unreadCount_one": "{{count}} mensaje sin leer",
     "unreadCount_other": "{{count}} mensajes sin leer",
+    "loadError": "No se pudo cargar esta conversación",
+    "today": "Hoy",
+    "sending": "Enviando",
+    "notSent": "No enviado. Toca para reintentar",
+    "seen": "Visto",
+    "startConversation": "Saluda a {{name}} y pregunta por el anuncio.",
     "empty": {
       "title": "A\u00fan no hay conversaciones",
       "description": "Tus mensajes con compradores y vendedores aparecer\u00e1n aqu\u00ed."

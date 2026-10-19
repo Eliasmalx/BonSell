@@ -228,6 +228,12 @@
     "listingUnavailable": "Advertentie niet meer beschikbaar",
     "unreadCount_one": "{{count}} ongelezen bericht",
     "unreadCount_other": "{{count}} ongelezen berichten",
+    "loadError": "Dit gesprek kon niet worden geladen",
+    "today": "Vandaag",
+    "sending": "Verzenden",
+    "notSent": "Niet verzonden. Tik om opnieuw te proberen",
+    "seen": "Gelezen",
+    "startConversation": "Zeg hallo tegen {{name}} en stel je vraag over de advertentie.",
     "empty": {
       "title": "Nog geen gesprekken",
       "description": "Je berichten met kopers en verkopers verschijnen hier."

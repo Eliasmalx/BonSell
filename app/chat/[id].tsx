@@ -1,144 +1,217 @@
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, FlatList, Text, View, KeyboardAvoidingView, Platform } from 'react-native';
-import { useEffect, useState, useRef } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
-import { RealtimeChannel } from '@supabase/supabase-js';
+import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 
+import { ChatComposer } from '@/components/chat-composer';
 import { ChatHeader } from '@/components/chat-header';
+import { MessageBubble } from '@/components/message-bubble';
 import { RateUserPanel } from '@/components/rate-user-panel';
 import { Screen } from '@/components/screen';
 import { PUBLIC_PROFILE_FIELDS, type PublicProfile } from '@/components/seller-summary';
-import { LoadingState } from '@/components/states';
-import { ThemedTextInput } from '@/components/themed-text-input';
-import { ThemedButton } from '@/components/themed-button';
-import { Colors, Spacing, Radius } from '@/constants/theme';
-import { fontFamily } from '@/theme/tokens';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useSupabase } from '@/lib/supabase';
+import { ErrorState, LoadingState } from '@/components/states';
 import { useAuth } from '@/lib/auth-provider';
+import {
+  MESSAGE_SELECT,
+  applyReadUpdate,
+  confirmSent,
+  formatDayLabel,
+  formatMessageTime,
+  isSameDay,
+  mergeIncoming,
+  pendingMessage,
+  seenMessageId,
+  setStatus,
+  toChatMessage,
+  type ChatMessage,
+  type MessageRow,
+} from '@/lib/chat-thread';
 import { canRateConversation, hasRatedConversation, submitRating } from '@/lib/ratings';
+import { useSupabase } from '@/lib/supabase';
+import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
+
+type Conversation = {
+  listing_id: string;
+  buyer_id: string;
+  seller_id: string;
+  listings: { title: string } | null;
+  buyer: PublicProfile | null;
+  seller: PublicProfile | null;
+};
 
 export default function ChatThread() {
   const supabase = useSupabase();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
   const { user } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const [messages, setMessages] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [text, setText] = useState('');
-  const [conversation, setConversation] = useState<{
-    listing_id: string;
-    buyer_id: string;
-    seller_id: string;
-    listings: { title: string } | null;
-    buyer: PublicProfile | null;
-    seller: PublicProfile | null;
-  } | null>(null);
-  const [alreadyRated, setAlreadyRated] = useState(false);
-  const channelRef = useRef<RealtimeChannel | null>(null);
-
   const userId = user?.id;
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [conversation, setConversation] = useState<Conversation | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [text, setText] = useState('');
+  const [alreadyRated, setAlreadyRated] = useState(false);
+  // Bumped by "retry" to run the load effect again.
+  const [reloadKey, setReloadKey] = useState(0);
+  const focusedRef = useRef(false);
+
+  const markRead = useCallback(() => {
+    if (!supabase || !id) return;
+    void supabase.rpc('mark_conversation_read', { p_conversation: id }).then(({ error }) => {
+      if (error) console.error('Mark conversation read error:', error);
+    });
+  }, [supabase, id]);
+
+  // Opening (or coming back to) the conversation reads what arrived meanwhile.
+  useFocusEffect(
+    useCallback(() => {
+      focusedRef.current = true;
+      markRead();
+      return () => {
+        focusedRef.current = false;
+      };
+    }, [markRead]),
+  );
 
   useEffect(() => {
     if (!supabase || !userId || !id) return;
+    let active = true;
+
     const load = async () => {
       setLoading(true);
-      const [messagesResult, conversationResult] = await Promise.all([
-        supabase
-          .from('messages')
-          .select('id, sender_id, body, created_at')
-          .eq('conversation_id', id)
-          .order('created_at', { ascending: true }),
-        // Both participants' public profiles; RLS limits this to participants.
-        supabase
-          .from('conversations')
-          .select(
-            `listing_id, buyer_id, seller_id, listings (title),
-             buyer:profiles!conversations_buyer_id_fkey (${PUBLIC_PROFILE_FIELDS}),
-             seller:profiles!conversations_seller_id_fkey (${PUBLIC_PROFILE_FIELDS})`,
-          )
-          .eq('id', id)
-          .maybeSingle(),
-      ]);
-      if (!messagesResult.error && messagesResult.data) setMessages(messagesResult.data);
-      if (!conversationResult.error && conversationResult.data) {
-        setConversation(conversationResult.data as any);
+      setLoadError(false);
+      try {
+        const [messagesResult, conversationResult, rated] = await Promise.all([
+          supabase
+            .from('messages')
+            .select(MESSAGE_SELECT)
+            .eq('conversation_id', id)
+            .order('created_at', { ascending: true }),
+          // Both participants' public profiles; RLS limits this to participants.
+          supabase
+            .from('conversations')
+            .select(
+              `listing_id, buyer_id, seller_id, listings (title),
+               buyer:profiles!conversations_buyer_id_fkey (${PUBLIC_PROFILE_FIELDS}),
+               seller:profiles!conversations_seller_id_fkey (${PUBLIC_PROFILE_FIELDS})`,
+            )
+            .eq('id', id)
+            .maybeSingle(),
+          hasRatedConversation(supabase, id, userId),
+        ]);
+        if (messagesResult.error) throw messagesResult.error;
+        if (conversationResult.error) throw conversationResult.error;
+        if (!active) return;
+        setMessages(((messagesResult.data ?? []) as MessageRow[]).map(toChatMessage));
+        setConversation(conversationResult.data as unknown as Conversation | null);
+        setAlreadyRated(rated);
+      } catch (err) {
+        console.error('Load conversation error:', err);
+        if (active) setLoadError(true);
+      } finally {
+        if (active) setLoading(false);
       }
-      setAlreadyRated(await hasRatedConversation(supabase, id, userId));
-      setLoading(false);
     };
-    load();
+    void load();
 
     // supabase.channel() returns an existing channel with the same topic, and
     // removeChannel() only drops it after the server acknowledges. A remount
     // (React Strict Mode, or coming back to this chat) would otherwise get the
     // old, already subscribed channel and throw on .on(). A unique topic per
     // subscription avoids that; the filter below selects the messages.
+    const filter = `conversation_id=eq.${id}`;
     const channel = supabase
       .channel(`conv:${id}:${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `conversation_id=eq.${id}`,
-        },
+        { event: 'INSERT', schema: 'public', table: 'messages', filter },
         (payload) => {
-          setMessages((prev) => [...prev, payload.new]);
+          const row = payload.new as MessageRow;
+          setMessages((prev) => mergeIncoming(prev, row, userId));
+          // A message arriving while the chat is open is read straight away.
+          if (row.sender_id !== userId && focusedRef.current) markRead();
+        },
+      )
+      // The other person reading my messages (read_at is the only updatable column).
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'messages', filter },
+        (payload) => {
+          setMessages((prev) => applyReadUpdate(prev, payload.new as MessageRow));
         },
       )
       .subscribe();
-    channelRef.current = channel;
 
     return () => {
-      supabase.removeChannel(channel);
+      active = false;
+      void supabase.removeChannel(channel);
     };
-  }, [supabase, userId, id]);
+  }, [supabase, userId, id, reloadKey, markRead]);
 
-  const send = async () => {
-    if (!text.trim() || !supabase || !user) return;
-    await supabase
+  const deliver = async (tempId: string, body: string) => {
+    if (!supabase || !userId) return;
+    const { data, error } = await supabase
       .from('messages')
-      .insert({ conversation_id: id, sender_id: user.id, body: text.trim() });
+      .insert({ conversation_id: id, sender_id: userId, body })
+      .select(MESSAGE_SELECT)
+      .single();
+    if (error || !data) {
+      console.error('Send message error:', error);
+      setMessages((prev) => setStatus(prev, tempId, 'failed'));
+      return;
+    }
+    setMessages((prev) => confirmSent(prev, tempId, data as MessageRow));
+  };
+
+  // Optimistic: the message shows at once and the field clears, so a double tap sends nothing.
+  const send = () => {
+    const body = text.trim();
+    if (!body || !userId) return;
+    const tempId = `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    setMessages((prev) => [...prev, pendingMessage(tempId, userId, body)]);
     setText('');
+    void deliver(tempId, body);
   };
 
-  const renderItem = ({ item }: { item: any }) => {
-    const mine = item.sender_id === user?.id;
+  const retry = (message: ChatMessage) => {
+    setMessages((prev) => setStatus(prev, message.id, 'sending'));
+    void deliver(message.id, message.body);
+  };
+
+  if (loading) {
     return (
-      <View
-        style={[
-          styles.msg,
-          mine
-            ? [styles.mine, { backgroundColor: theme.primary }]
-            : [styles.their, { backgroundColor: theme.backgroundElement }],
-        ]}
-      >
-        <Text style={[styles.body, { color: mine ? theme.primaryContrast : theme.text }]}>
-          {item.body}
-        </Text>
-      </View>
+      <Screen title={t('chat.title')}>
+        <LoadingState message={t('common.loading')} />
+      </Screen>
     );
-  };
+  }
 
-  const otherPerson = conversation
-    ? conversation.buyer_id === user?.id
-      ? conversation.seller
-      : conversation.buyer
-    : null;
+  if (loadError || !conversation) {
+    return (
+      <Screen title={t('chat.title')}>
+        <ErrorState
+          title={t('chat.loadError')}
+          actionLabel={t('common.retry')}
+          onAction={() => setReloadKey((key) => key + 1)}
+        />
+      </Screen>
+    );
+  }
+
+  const otherPerson = conversation.buyer_id === userId ? conversation.seller : conversation.buyer;
+  const sentMessages = messages.filter((message) => message.status === 'sent');
   // Mirrors the ratings insert policy: both participants must have written.
   const rateState = alreadyRated
     ? 'rated'
-    : conversation && canRateConversation(messages, conversation.buyer_id, conversation.seller_id)
+    : canRateConversation(sentMessages, conversation.buyer_id, conversation.seller_id)
       ? 'available'
       : 'not-yet';
 
   const rate = async (rating: number, comment: string) => {
-    if (!supabase || !user || !conversation || !otherPerson) return 'error' as const;
+    if (!supabase || !userId || !otherPerson) return 'error' as const;
     const result = await submitRating(supabase, {
-      reviewerId: user.id,
+      reviewerId: userId,
       reviewedUserId: otherPerson.id,
       conversationId: id,
       listingId: conversation.listing_id,
@@ -149,65 +222,100 @@ export default function ChatThread() {
     return result;
   };
 
-  return (
-    <Screen title={t('chat.title')}>
-      {loading ? (
-        <LoadingState message={t('common.loading')} />
-      ) : (
-        <>
-        {conversation ? (
-          <View style={styles.header}>
-            <ChatHeader
-              person={otherPerson}
-              listingTitle={conversation.listings?.title}
-              onOpenProfile={() => {
-                if (otherPerson) router.push(`/user/${otherPerson.id}` as any);
-              }}
-              onOpenListing={() => router.push(`/listing/${conversation.listing_id}` as any)}
-            />
-            {otherPerson ? (
-              <RateUserPanel
-                name={otherPerson.display_name || t('common.unknown')}
-                state={rateState}
-                onSubmit={rate}
-              />
-            ) : null}
+  const locale = i18n.resolvedLanguage || 'en';
+  const now = new Date();
+  const seenId = userId ? seenMessageId(messages, userId) : null;
+  // Inverted list: newest first, so it opens at the bottom and stays there as messages arrive.
+  const newestFirst = [...messages].reverse();
+
+  const renderItem = ({ item, index }: { item: ChatMessage; index: number }) => {
+    const older = newestFirst[index + 1];
+    const startsDay = !older || !isSameDay(older.created_at, item.created_at);
+    return (
+      <View style={styles.item}>
+        {startsDay ? (
+          <View style={styles.dayRow}>
+            <Text
+              style={[styles.day, { color: colors.textSecondary, backgroundColor: colors.surface }]}
+              accessibilityRole="header"
+            >
+              {formatDayLabel(item.created_at, now, locale, {
+                today: t('chat.today'),
+                yesterday: t('chat.yesterday'),
+              })}
+            </Text>
           </View>
         ) : null}
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
-          <FlatList
-            data={messages}
-            renderItem={renderItem}
-            keyExtractor={(i) => i.id}
-            contentContainerStyle={styles.list}
+        <MessageBubble
+          message={item}
+          mine={item.sender_id === userId}
+          timeLabel={formatMessageTime(item.created_at, locale)}
+          seen={item.id === seenId}
+          onRetry={() => retry(item)}
+        />
+      </View>
+    );
+  };
+
+  return (
+    <Screen title={t('chat.title')}>
+      <View style={styles.header}>
+        <ChatHeader
+          person={otherPerson}
+          listingTitle={conversation.listings?.title}
+          onOpenProfile={() => {
+            if (otherPerson) router.push(`/user/${otherPerson.id}` as any);
+          }}
+          onOpenListing={() => router.push(`/listing/${conversation.listing_id}` as any)}
+        />
+        {otherPerson ? (
+          <RateUserPanel
+            name={otherPerson.display_name || t('common.unknown')}
+            state={rateState}
+            onSubmit={rate}
           />
-          <View style={styles.inputRow}>
-            <ThemedTextInput
-              value={text}
-              onChangeText={setText}
-              placeholder={t('chat.typeMessage')}
-              style={styles.input}
-            />
-            <ThemedButton title={t('chat.send')} onPress={send} />
-          </View>
-        </KeyboardAvoidingView>
-        </>
-      )}
+        ) : null}
+      </View>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <FlatList
+          inverted
+          data={newestFirst}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          extraData={seenId}
+          contentContainerStyle={[styles.list, messages.length === 0 && styles.listEmpty]}
+          ListEmptyComponent={
+            <Text style={[styles.empty, { color: colors.textSecondary }]}>
+              {t('chat.startConversation', {
+                name: otherPerson?.display_name || t('chat.unknownUser'),
+              })}
+            </Text>
+          }
+          keyboardShouldPersistTaps="handled"
+        />
+        <ChatComposer value={text} onChangeText={setText} onSend={send} />
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { gap: Spacing.two, paddingBottom: Spacing.two },
-  list: { padding: Spacing.four, gap: Spacing.two },
-  msg: { maxWidth: '80%', borderRadius: Radius.md, padding: Spacing.two },
-  mine: { alignSelf: 'flex-end' },
-  their: { alignSelf: 'flex-start' },
-  body: { fontFamily: fontFamily.regular },
-  inputRow: { flexDirection: 'row', padding: Spacing.two, gap: Spacing.two },
-  input: { flex: 1 },
+  header: { gap: spacing.two, paddingBottom: spacing.two },
+  list: { paddingVertical: spacing.three },
+  // Inverted lists already flip ListEmptyComponent back upright.
+  listEmpty: { flexGrow: 1, justifyContent: 'center' },
+  item: { gap: spacing.two, paddingTop: spacing.two },
+  dayRow: { alignItems: 'center', paddingVertical: spacing.one },
+  day: {
+    ...typeScale.caption,
+    paddingHorizontal: spacing.three,
+    paddingVertical: spacing.one,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
+  empty: { ...typeScale.bodySmall, textAlign: 'center', paddingHorizontal: spacing.four },
 });

@@ -294,7 +294,13 @@
     "noMessagesYet": "No messages yet",
     "listingUnavailable": "Listing no longer available",
     "unreadCount_one": "{{count}} unread message",
-    "unreadCount_other": "{{count}} unread messages"
+    "unreadCount_other": "{{count}} unread messages",
+    "loadError": "Could not load this conversation",
+    "today": "Today",
+    "sending": "Sending",
+    "notSent": "Not sent. Tap to retry",
+    "seen": "Seen",
+    "startConversation": "Say hello to {{name}} and ask about the listing."
   },
   "report": {
     "reason": "Reason",
