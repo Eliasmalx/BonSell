@@ -19,6 +19,7 @@ import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getCategoryIcon } from '@/hooks/use-categories';
 import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { getHomeGrid } from '@/lib/home-grid';
+import { orderedImagePaths } from '@/lib/listing-images';
 import { parsePriceToCents } from '@/lib/price';
 import { useFormatPrice } from '@/hooks/use-format-price';
 
@@ -74,7 +75,7 @@ export default function HomeScreen() {
           created_at,
           ${categorySlug ? 'categories!inner (slug)' : 'categories (slug)'},
           areas (slug),
-          listing_images (storage_path)
+          listing_images (storage_path, sort_order)
         `)
         .eq('status', 'active')
         .order('created_at', { ascending: false })
@@ -103,19 +104,12 @@ export default function HomeScreen() {
 
       if (error) throw error;
 
-      const listingsWithImages = await Promise.all(
-        (data || []).map(async (listing) => {
-          const imageUrls = await Promise.all(
-            (listing.listing_images || []).map(async (img) => {
-              const { data } = supabase.storage
-                .from('listing-images')
-                .getPublicUrl(img.storage_path);
-              return data.publicUrl;
-            })
-          );
-          return { ...listing, images: imageUrls };
-        })
-      );
+      const listingsWithImages = (data || []).map((listing) => ({
+        ...listing,
+        images: orderedImagePaths(listing.listing_images).map(
+          (path) => supabase.storage.from('listing-images').getPublicUrl(path).data.publicUrl,
+        ),
+      }));
 
       if (append) {
         setListings((prev) => [...prev, ...listingsWithImages]);

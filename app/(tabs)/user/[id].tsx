@@ -22,6 +22,7 @@ import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getHomeGrid } from '@/lib/home-grid';
+import { orderedImagePaths } from '@/lib/listing-images';
 import { fetchReviews, type Review } from '@/lib/ratings';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
@@ -75,7 +76,7 @@ export default function UserProfileScreen() {
         const { data, error: listingsError } = await supabase
           .from('listings')
           .select(
-            'id, title, price_cents, created_at, categories (slug), areas (slug), listing_images (storage_path)',
+            'id, title, price_cents, created_at, categories (slug), areas (slug), listing_images (storage_path, sort_order)',
           )
           .eq('user_id', id)
           .eq('status', 'active')
@@ -85,10 +86,8 @@ export default function UserProfileScreen() {
         setListings(
           (data || []).map((listing: any) => ({
             ...listing,
-            images: (listing.listing_images || []).map(
-              (img: { storage_path: string }) =>
-                supabase.storage.from('listing-images').getPublicUrl(img.storage_path).data
-                  .publicUrl,
+            images: orderedImagePaths(listing.listing_images).map(
+              (path) => supabase.storage.from('listing-images').getPublicUrl(path).data.publicUrl,
             ),
           })),
         );
