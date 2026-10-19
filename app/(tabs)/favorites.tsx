@@ -156,7 +156,7 @@ export default function FavoritesScreen() {
           icon="heart-outline"
           title={t('favorites.empty.title')}
           description={t('favorites.empty.description')}
-          actionLabel={t('favorites.browse')}
+          actionLabel={t('common.browseListings')}
           onAction={() => router.navigate('/')}
         />
       )}

@@ -4,6 +4,7 @@
     "loading": "Loading...",
     "error": "Something went wrong",
     "retry": "Try again",
+    "browseListings": "Browse listings",
     "empty": "Nothing here yet",
     "cancel": "Cancel",
     "save": "Save",
@@ -271,7 +272,6 @@
     "count_one": "{{count}} saved listing",
     "count_other": "{{count}} saved listings",
     "fetchError": "Could not load your favorites",
-    "browse": "Browse listings",
     "empty": {
       "title": "No favorites yet",
       "description": "Save listings to find them here later."
@@ -287,7 +287,14 @@
     "send": "Send",
     "unknownUser": "User",
     "unknownListing": "Chat",
-    "accessibilityLabel": "Chat with {{user}} about {{listing}}"
+    "accessibilityLabel": "Chat with {{user}} about {{listing}}",
+    "fetchError": "Could not load your conversations",
+    "yesterday": "Yesterday",
+    "youPrefix": "You: {{message}}",
+    "noMessagesYet": "No messages yet",
+    "listingUnavailable": "Listing no longer available",
+    "unreadCount_one": "{{count}} unread message",
+    "unreadCount_other": "{{count}} unread messages"
   },
   "report": {
     "reason": "Reason",

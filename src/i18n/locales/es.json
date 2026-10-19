@@ -4,6 +4,7 @@
     "loading": "Cargando...",
     "error": "Algo salió mal",
     "retry": "Intentar de nuevo",
+    "browseListings": "Explorar anuncios",
     "empty": "Todavía no hay nada aquí",
     "cancel": "Cancelar",
     "delete": "Eliminar",
@@ -220,6 +221,13 @@
     "unknownUser": "Usuario",
     "unknownListing": "Chat",
     "accessibilityLabel": "Chat con {{user}} sobre {{listing}}",
+    "fetchError": "No se pudieron cargar tus conversaciones",
+    "yesterday": "Ayer",
+    "youPrefix": "Tú: {{message}}",
+    "noMessagesYet": "Aún no hay mensajes",
+    "listingUnavailable": "Anuncio ya no disponible",
+    "unreadCount_one": "{{count}} mensaje sin leer",
+    "unreadCount_other": "{{count}} mensajes sin leer",
     "empty": {
       "title": "A\u00fan no hay conversaciones",
       "description": "Tus mensajes con compradores y vendedores aparecer\u00e1n aqu\u00ed."
@@ -306,7 +314,6 @@
     "count_one": "{{count}} anuncio guardado",
     "count_other": "{{count}} anuncios guardados",
     "fetchError": "No se pudieron cargar tus favoritos",
-    "browse": "Explorar anuncios",
     "empty": {
       "title": "A\u00fan no hay favoritos",
       "description": "Guarda anuncios para encontrarlos aqu\u00ed m\u00e1s tarde."

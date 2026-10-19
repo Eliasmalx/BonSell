@@ -4,6 +4,7 @@
     "loading": "Laden...",
     "error": "Er is iets misgegaan",
     "retry": "Opnieuw proberen",
+    "browseListings": "Advertenties bekijken",
     "empty": "Nog niets hier",
     "cancel": "Annuleren",
     "delete": "Verwijderen",
@@ -220,6 +221,13 @@
     "unknownUser": "Gebruiker",
     "unknownListing": "Chat",
     "accessibilityLabel": "Chat met {{user}} over {{listing}}",
+    "fetchError": "Je gesprekken konden niet worden geladen",
+    "yesterday": "Gisteren",
+    "youPrefix": "Jij: {{message}}",
+    "noMessagesYet": "Nog geen berichten",
+    "listingUnavailable": "Advertentie niet meer beschikbaar",
+    "unreadCount_one": "{{count}} ongelezen bericht",
+    "unreadCount_other": "{{count}} ongelezen berichten",
     "empty": {
       "title": "Nog geen gesprekken",
       "description": "Je berichten met kopers en verkopers verschijnen hier."
@@ -319,7 +327,6 @@
     "count_one": "{{count}} opgeslagen advertentie",
     "count_other": "{{count}} opgeslagen advertenties",
     "fetchError": "Je favorieten konden niet worden geladen",
-    "browse": "Advertenties bekijken",
     "empty": {
       "title": "Nog geen favorieten",
       "description": "Sla advertenties op om ze hier later terug te vinden."

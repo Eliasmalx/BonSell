@@ -1,90 +1,135 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, FlatList, View, Text, Pressable, RefreshControl } from 'react-native';
-import { useEffect, useState, useCallback } from 'react';
-import { router } from 'expo-router';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
+import { ConversationRow } from '@/components/conversation-row';
 import { Screen } from '@/components/screen';
-import { EmptyState, LoadingState } from '@/components/states';
-import { Spacing, Radius, Colors } from '@/constants/theme';
-import { fontFamily } from '@/theme/tokens';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useSupabase } from '@/lib/supabase';
-import { useAuth } from '@/lib/auth-provider';
 import { SignInRequired } from '@/components/sign-in-required';
+import { EmptyState, ErrorState, LoadingState } from '@/components/states';
+import { useAuth } from '@/lib/auth-provider';
+import {
+  formatChatTime,
+  toConversationItems,
+  type ConversationItem,
+  type ConversationRow as ConversationRowData,
+} from '@/lib/conversations';
+import { useSupabase } from '@/lib/supabase';
+import { spacing, useTheme } from '@/theme/tokens';
 
+/** The signed-in user's conversations, newest activity first, kept live via Realtime. */
 export default function ChatScreen() {
   const supabase = useSupabase();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
   const { user } = useAuth();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const [convs, setConvs] = useState<any[]>([]);
+  const userId = user?.id ?? null;
+  const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(false);
 
-  const fetch = useCallback(async (isRefresh = false) => {
-    if (!supabase || !user) return;
-    if (!isRefresh) setLoading(true);
-    if (isRefresh) setRefreshing(true);
+  // A failed reload keeps the list already shown; the error only replaces an empty list.
+  const fetchConversations = useCallback(
+    async (refresh = false) => {
+      if (!supabase || !userId) return;
+      if (refresh) setRefreshing(true);
+      try {
+        const { data, error: fetchError } = await supabase.rpc('get_my_conversations');
+        if (fetchError) throw fetchError;
+        setConversations(
+          toConversationItems(
+            (data ?? []) as ConversationRowData[],
+            userId,
+            (path) => supabase.storage.from('listing-images').getPublicUrl(path).data.publicUrl,
+          ),
+        );
+        setError(false);
+      } catch (err) {
+        console.error('Fetch conversations error:', err);
+        setError(true);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [supabase, userId],
+  );
 
-    const { data, error } = await supabase
-      .from('conversations')
-      .select('id, listing_id, buyer_id, seller_id, last_message_at, listings (title), buyer:buyer_id (display_name), seller:seller_id (display_name)')
-      .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
-      .order('last_message_at', { ascending: false, nullsFirst: false });
-    if (!error && data) setConvs(data);
-    setLoading(false);
-    setRefreshing(false);
-  }, [supabase, user]);
+  // Tabs stay mounted: reload on every visit (e.g. after reading a conversation).
+  useFocusEffect(
+    useCallback(() => {
+      void fetchConversations();
+    }, [fetchConversations]),
+  );
 
+  // New messages bump conversations.last_message_at; new chats insert a row.
+  // RLS limits the events to the user's own conversations.
   useEffect(() => {
-    if (!supabase || !user) return;
-    const run = async () => {
-      await fetch();
+    if (!supabase || !userId) return;
+    // Unique topic per subscription: see app/chat/[id].tsx.
+    const channel = supabase
+      .channel(`inbox:${userId}:${Math.random().toString(36).slice(2)}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, () => {
+        void fetchConversations();
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
     };
-    void run();
-  }, [fetch, supabase, user]);
+  }, [fetchConversations, supabase, userId]);
 
-  if (!supabase || !user) {
+  if (!supabase || !userId) {
     return <SignInRequired title={t('chat.title')} description={t('auth.signInToSeeChat')} />;
   }
 
-  const onRefresh = () => fetch(true);
+  const now = new Date();
+  const locale = i18n.resolvedLanguage || 'en';
 
-  const renderItem = ({ item }: { item: any }) => {
-    const other = user.id === item.buyer_id ? item.seller : item.buyer;
-    return (
-      <Pressable
-          style={[styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
-          onPress={() => router.push(`/chat/${item.id}` as any)}
-          accessibilityRole="button"
-          accessibilityLabel={t('chat.accessibilityLabel', {
-            user: other?.display_name || t('chat.unknownUser'),
-            listing: item.listings?.title || t('chat.unknownListing'),
-          })}
-        >
-          <View style={styles.info}>
-            <Text style={[styles.title, { color: theme.text }]}>{item.listings?.title || t('chat.unknownListing')}</Text>
-            <Text style={[styles.sub, { color: theme.textSecondary }]}>{other?.display_name || t('chat.unknownUser')}</Text>
-          </View>
-      </Pressable>
-    );
-  };
-
-  if (loading) {
-    return <Screen title={t('chat.title')}><LoadingState message={t('common.loading')} /></Screen>;
-  }
+  const renderItem = ({ item }: { item: ConversationItem }) => (
+    <ConversationRow
+      conversation={item}
+      timeLabel={formatChatTime(item.activityAt, now, locale, t('chat.yesterday'))}
+      onPress={() => router.push(`/chat/${item.id}` as any)}
+    />
+  );
 
   return (
     <Screen title={t('chat.title')}>
-      {convs.length === 0 ? (
-        <EmptyState icon="chatbubbles-outline" title={t('chat.empty.title')} description={t('chat.empty.description')} />
+      {loading ? (
+        <LoadingState message={t('common.loading')} />
+      ) : error && conversations.length === 0 ? (
+        <ErrorState
+          title={t('chat.fetchError')}
+          actionLabel={t('common.retry')}
+          onAction={() => {
+            setLoading(true);
+            void fetchConversations();
+          }}
+        />
+      ) : conversations.length === 0 ? (
+        <EmptyState
+          icon="chatbubbles-outline"
+          title={t('chat.empty.title')}
+          description={t('chat.empty.description')}
+          actionLabel={t('common.browseListings')}
+          onAction={() => router.navigate('/')}
+        />
       ) : (
         <FlatList
-          data={convs}
+          data={conversations}
           renderItem={renderItem}
-          keyExtractor={(i) => i.id}
+          keyExtractor={(item) => item.id}
+          ItemSeparatorComponent={() => (
+            <View style={[styles.separator, { backgroundColor: colors.border }]} />
+          )}
           contentContainerStyle={styles.list}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void fetchConversations(true)}
+            />
+          }
         />
       )}
     </Screen>
@@ -92,9 +137,6 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: Spacing.four, gap: Spacing.two },
-  item: { borderRadius: Radius.lg, padding: Spacing.three },
-  info: { gap: 4 },
-  title: { fontFamily: fontFamily.semibold },
-  sub: { fontFamily: fontFamily.regular },
+  list: { paddingBottom: spacing.five },
+  separator: { height: StyleSheet.hairlineWidth },
 });
