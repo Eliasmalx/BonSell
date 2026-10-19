@@ -303,6 +303,10 @@
   },
   "favorites": {
     "title": "Favoritos",
+    "count_one": "{{count}} anuncio guardado",
+    "count_other": "{{count}} anuncios guardados",
+    "fetchError": "No se pudieron cargar tus favoritos",
+    "browse": "Explorar anuncios",
     "empty": {
       "title": "A\u00fan no hay favoritos",
       "description": "Guarda anuncios para encontrarlos aqu\u00ed m\u00e1s tarde."

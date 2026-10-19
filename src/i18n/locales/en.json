@@ -268,6 +268,10 @@
   },
   "favorites": {
     "title": "Favorites",
+    "count_one": "{{count}} saved listing",
+    "count_other": "{{count}} saved listings",
+    "fetchError": "Could not load your favorites",
+    "browse": "Browse listings",
     "empty": {
       "title": "No favorites yet",
       "description": "Save listings to find them here later."

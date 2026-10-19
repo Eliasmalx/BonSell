@@ -1,125 +1,196 @@
+import { FlashList } from '@shopify/flash-list';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, FlatList, View, Text, Image, Pressable, RefreshControl } from 'react-native';
-import { useEffect, useState, useCallback } from 'react';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 
+import { ListingCard } from '@/components/listing-card';
 import { Screen } from '@/components/screen';
-import { EmptyState, LoadingState } from '@/components/states';
-import { Colors, Spacing, Radius } from '@/constants/theme';
-import { fontFamily } from '@/theme/tokens';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useFormatPrice } from '@/hooks/use-format-price';
-import { useSupabase } from '@/lib/supabase';
-import { useAuth } from '@/lib/auth-provider';
 import { SignInRequired } from '@/components/sign-in-required';
-import { router } from 'expo-router';
-import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
+import { EmptyState, ErrorState, LoadingState } from '@/components/states';
+import { ThemedText } from '@/components/themed-text';
+import { areas } from '@/constants/areas';
+import { getCategoryIcon } from '@/hooks/use-categories';
+import { useFavoriteIds } from '@/hooks/use-favorite-ids';
+import { useFormatPrice } from '@/hooks/use-format-price';
+import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+import { useAuth } from '@/lib/auth-provider';
+import {
+  FAVORITE_LISTING_SELECT,
+  toFavoriteListings,
+  type FavoriteListing,
+  type FavoriteRow,
+} from '@/lib/favorites';
+import { getHomeGrid } from '@/lib/home-grid';
+import { useSupabase } from '@/lib/supabase';
+import { spacing, useTheme } from '@/theme/tokens';
 
+/**
+ * The signed-in user's saved listings as a grid. Unsaving keeps the card (with
+ * an empty heart) so it can be undone; the list is rebuilt on the next visit.
+ */
 export default function FavoritesScreen() {
   const supabase = useSupabase();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
   const formatPrice = useFormatPrice();
   const { user } = useAuth();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const [favorites, setFavorites] = useState<any[]>([]);
+  const userId = user?.id ?? null;
+  const { width, mode, horizontalPadding, maxContentWidth } = useResponsiveLayout();
+  const grid = getHomeGrid(width, mode, horizontalPadding, maxContentWidth);
+  // Each cell pads half the gap on both sides, so gaps between cards are uniform.
+  const halfGap = grid.gap / 2;
+  const { ids: favoriteIds, refresh: refreshFavorites, toggle: toggleFavorite } = useFavoriteIds();
+  const [favorites, setFavorites] = useState<FavoriteListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(false);
 
-  const fetchFavs = useCallback(async (isRefresh = false) => {
-    if (!supabase || !user) return;
-    if (!isRefresh) setLoading(true);
-    if (isRefresh) setRefreshing(true);
-
-    const { data, error } = await supabase
-      .from('favorites')
-      .select(`
-        listing_id,
-        listings:listing_id (
-          id, title, price_cents, status, created_at,
-          categories (slug),
-          areas (slug),
-          listing_images (storage_path)
-        )
-      `)
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false });
-    if (!error && data) {
-      const items = await Promise.all(
-        data.map(async (f) => {
-          const listing = f.listings as any;
-          const img = listing?.listing_images?.[0];
-          let url = null;
-          if (img) {
-            const { data: d } = supabase.storage.from('listing-images').getPublicUrl(img.storage_path);
-            url = d.publicUrl;
-          }
-          return { ...listing, image: url };
-        })
-      );
-      setFavorites(items.filter((i) => i.status === 'active'));
-    }
-    setLoading(false);
-    setRefreshing(false);
-  }, [supabase, user]);
-
-  useEffect(() => {
-    if (!supabase || !user) return;
-    const run = async () => {
-      await fetchFavs();
-    };
-    void run();
-  }, [fetchFavs, supabase, user]);
-
-  if (!supabase || !user) {
-    return <SignInRequired title={t('favorites.title')} description={t('auth.signInToSeeFavorites')} />;
-  }
-
-  const onRefresh = () => fetchFavs(true);
-
-  const renderItem = ({ item }: { item: any }) => (
-    <Pressable
-      style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
-      onPress={() => router.push(`/listing/${item.id}` as any)}
-      accessibilityRole="button"
-      accessibilityLabel={item.title}
-    >
-      {item.image ? (
-        <Image source={{ uri: item.image }} style={styles.img} resizeMode="cover" />
-      ) : (
-        <ListingImagePlaceholder markSize={28} style={styles.img} />
-      )}
-      <View style={styles.content}>
-        <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>{item.title}</Text>
-        <Text style={[styles.price, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
-      </View>
-    </Pressable>
+  const fetchFavorites = useCallback(
+    async (isRefresh = false) => {
+      if (!supabase || !userId) return;
+      if (isRefresh) setRefreshing(true);
+      setError(false);
+      try {
+        // The ids drive the hearts; load them with the list so a tap never toggles stale state.
+        const [{ data, error: fetchError }] = await Promise.all([
+          supabase
+            .from('favorites')
+            .select(FAVORITE_LISTING_SELECT)
+            .eq('user_id', userId)
+            .order('created_at', { ascending: false }),
+          refreshFavorites(),
+        ]);
+        if (fetchError) throw fetchError;
+        setFavorites(
+          toFavoriteListings(
+            (data ?? []) as unknown as FavoriteRow[],
+            (path) => supabase.storage.from('listing-images').getPublicUrl(path).data.publicUrl,
+          ),
+        );
+      } catch (err) {
+        console.error('Fetch favorites error:', err);
+        setError(true);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [refreshFavorites, supabase, userId],
   );
 
-  if (loading) {
-    return <Screen title={t('favorites.title')}><LoadingState message={t('common.loading')} /></Screen>;
+  // Tabs stay mounted: reload on every visit, since favorites change on other screens.
+  useFocusEffect(
+    useCallback(() => {
+      void fetchFavorites();
+    }, [fetchFavorites]),
+  );
+
+  if (!supabase || !userId) {
+    return (
+      <SignInRequired title={t('favorites.title')} description={t('auth.signInToSeeFavorites')} />
+    );
   }
 
-  return (
-    <Screen title={t('favorites.title')}>
-      {favorites.length === 0 ? (
-        <EmptyState icon="heart-outline" title={t('favorites.empty.title')} description={t('favorites.empty.description')} />
+  const formatDate = (date: string) =>
+    new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
+      month: 'short',
+      day: 'numeric',
+    }).format(new Date(date));
+
+  const savedCount = favorites.filter((item) => favoriteIds.has(item.id)).length;
+
+  const renderItem = ({ item }: { item: FavoriteListing }) => {
+    const priceLabel = formatPrice(item.priceCents);
+    const isFavorite = favoriteIds.has(item.id);
+    return (
+      <View style={{ paddingHorizontal: halfGap, paddingBottom: grid.gap }}>
+        <ListingCard
+          title={item.title}
+          priceLabel={priceLabel}
+          categoryLabel={item.categorySlug ? t(`categories.${item.categorySlug}`) : undefined}
+          categoryIcon={getCategoryIcon(item.categorySlug)}
+          areaLabel={
+            item.areaSlug
+              ? (areas.find((area) => area.slug === item.areaSlug)?.label ?? item.areaSlug)
+              : undefined
+          }
+          dateLabel={formatDate(item.createdAt)}
+          imageUrl={item.imageUrl}
+          onPress={() => router.push(`/listing/${item.id}` as any)}
+          accessibilityLabel={`${item.title}, ${priceLabel}`}
+          isFavorite={isFavorite}
+          onToggleFavorite={() => void toggleFavorite(item.id)}
+          favoriteLabel={isFavorite ? t('listing.unfavorite') : t('listing.favorite')}
+        />
+      </View>
+    );
+  };
+
+  const header = (
+    <View style={[styles.header, { paddingHorizontal: halfGap }]}>
+      <ThemedText variant="title">{t('favorites.title')}</ThemedText>
+      {!loading && !error && favorites.length > 0 ? (
+        <ThemedText variant="bodySmall" style={{ color: colors.textSecondary }}>
+          {t('favorites.count', { count: savedCount })}
+        </ThemedText>
+      ) : null}
+    </View>
+  );
+
+  const emptyState = (
+    <View style={{ paddingHorizontal: halfGap }}>
+      {loading ? (
+        <LoadingState message={t('common.loading')} />
+      ) : error ? (
+        <ErrorState
+          title={t('favorites.fetchError')}
+          actionLabel={t('common.retry')}
+          onAction={() => {
+            setLoading(true);
+            void fetchFavorites();
+          }}
+        />
       ) : (
-        <FlatList
-          data={favorites}
-          renderItem={renderItem}
-          keyExtractor={(i) => i.id}
-          contentContainerStyle={styles.list}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        <EmptyState
+          icon="heart-outline"
+          title={t('favorites.empty.title')}
+          description={t('favorites.empty.description')}
+          actionLabel={t('favorites.browse')}
+          onAction={() => router.navigate('/')}
         />
       )}
+    </View>
+  );
+
+  return (
+    <Screen fullBleed>
+      <FlashList
+        // A different column count needs a fresh layout.
+        key={grid.columns}
+        data={loading || error ? [] : favorites}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        extraData={favoriteIds}
+        numColumns={grid.columns}
+        ListHeaderComponent={header}
+        ListEmptyComponent={emptyState}
+        contentContainerStyle={{
+          paddingHorizontal: grid.sidePadding - halfGap,
+          paddingTop: spacing.three,
+          paddingBottom: spacing.five,
+        }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => void fetchFavorites(true)} />
+        }
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: Spacing.four, gap: Spacing.two },
-  card: { flexDirection: 'row', borderRadius: Radius.lg, overflow: 'hidden' },
-  img: { width: 100, height: 100 },
-  content: { flex: 1, padding: Spacing.two },
-  title: { fontFamily: fontFamily.semibold, marginBottom: 4 },
-  price: { fontFamily: fontFamily.semibold },
+  header: {
+    gap: spacing.half,
+    marginBottom: spacing.three,
+  },
 });

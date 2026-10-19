@@ -316,6 +316,10 @@
   },
   "favorites": {
     "title": "Favorieten",
+    "count_one": "{{count}} opgeslagen advertentie",
+    "count_other": "{{count}} opgeslagen advertenties",
+    "fetchError": "Je favorieten konden niet worden geladen",
+    "browse": "Advertenties bekijken",
     "empty": {
       "title": "Nog geen favorieten",
       "description": "Sla advertenties op om ze hier later terug te vinden."
