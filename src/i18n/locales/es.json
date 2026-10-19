@@ -105,6 +105,7 @@
     "signInAction": "Iniciar sesión",
     "signInToSeeFavorites": "Inicia sesión para ver tus anuncios guardados.",
     "signInToSeeYourListings": "Inicia sesión para gestionar tus anuncios.",
+    "signInToPublish": "Inicia sesión para publicar un anuncio.",
     "signInToSeeChat": "Inicia sesión para ver tus conversaciones.",
     "signInToFavorite": "Inicia sesión para guardar este anuncio.",
     "signInToContact": "Inicia sesión para contactar con el vendedor.",
@@ -206,13 +207,16 @@
     "photosLabel": "Fotos",
     "addPhotos": "Añadir fotos",
     "removePhoto": "Eliminar foto {{index}}",
-    "maxImagesTitle": "Demasiadas imágenes",
-    "maxImagesMessage": "Se permiten como máximo {{max}} imágenes",
     "imageCompressError": "No se pudo comprimir la imagen",
-    "createError": "No se pudo crear el anuncio",
+    "createError": "No se pudo publicar el anuncio. Lo que ya se guardó se conserva: pulsa Reintentar para continuar.",
     "creating": "Creando...",
     "publish": "Publicar",
-    "created": "Anuncio creado"
+    "retry": "Reintentar",
+    "progress": {
+      "photos": "Subiendo fotos {{done}}/{{total}}...",
+      "activating": "Publicando..."
+    },
+    "created": "Tu anuncio ya está publicado"
   },
   "chat": {
     "title": "Chat",

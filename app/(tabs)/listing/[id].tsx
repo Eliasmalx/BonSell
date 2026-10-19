@@ -63,7 +63,9 @@ export default function ListingDetailScreen() {
   const formatPrice = useFormatPrice();
   const { colors } = useTheme();
   const { user } = useAuth();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `published=1` is set by the publish screen right after creating the listing.
+  const { id, published } = useLocalSearchParams<{ id: string; published?: string }>();
+  const [publishedNoticeHidden, setPublishedNoticeHidden] = useState(false);
   const { width, isDesktop, horizontalPadding, maxContentWidth } = useResponsiveLayout();
   const { height: windowHeight } = useWindowDimensions();
   const {
@@ -444,12 +446,35 @@ export default function ListingDetailScreen() {
     </Pressable>
   );
 
+  const publishedNotice =
+    published === '1' && !publishedNoticeHidden ? (
+      <View
+        style={[styles.notice, { backgroundColor: colors.primarySoft }]}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+      >
+        <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+        <ThemedText style={[styles.noticeText, { color: colors.text }]}>
+          {t('publish.created')}
+        </ThemedText>
+        <Pressable
+          onPress={() => setPublishedNoticeHidden(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          style={styles.noticeClose}
+        >
+          <Ionicons name="close" size={20} color={colors.textSecondary} />
+        </Pressable>
+      </View>
+    ) : null;
+
   return (
     <Screen fullBleed showBack>
       <ScrollView
         style={styles.flex}
         contentContainerStyle={[styles.scrollContent, { paddingHorizontal: sidePadding }]}
       >
+        {publishedNotice}
         {isDesktop ? (
           <View style={styles.columns}>
             <View style={styles.mainColumn}>
@@ -520,6 +545,16 @@ function DetailRow({ icon, label, value }: { icon: IconName; label: string; valu
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.two,
+    paddingLeft: spacing.three,
+    borderRadius: radius.md,
+    marginBottom: spacing.three,
+  },
+  noticeText: { flex: 1, paddingVertical: spacing.two },
+  noticeClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.8 },
   scrollContent: { paddingTop: spacing.three, paddingBottom: spacing.five },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: SIDEBAR_GAP },

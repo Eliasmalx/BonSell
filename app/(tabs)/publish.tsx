@@ -1,15 +1,28 @@
-import { useTranslation } from 'react-i18next';
-import { Alert, Keyboard } from 'react-native';
-import { useState, useCallback } from 'react';
-import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Keyboard } from 'react-native';
+
+import { PublishForm } from '@/components/publish-form';
 import { Screen } from '@/components/screen';
+import { SignInRequired } from '@/components/sign-in-required';
 import { useAuth } from '@/lib/auth-provider';
-import { useSupabase } from '@/lib/supabase';
-import { listingTextLimits, validateListingText, type ListingTextErrors } from '@/lib/listing-validation';
+import {
+  listingTextLimits,
+  validateListingText,
+  type ListingTextErrors,
+} from '@/lib/listing-validation';
 import { parsePriceToCents } from '@/lib/price';
-import { PublishForm } from './publish-form';
+import {
+  createSupabasePublishApi,
+  emptyResume,
+  publishListing,
+  type PublishProgress,
+  type PublishResume,
+} from '@/lib/publish-listing';
+import { useSupabase } from '@/lib/supabase';
 
 const MAX_IMAGES = 8;
 const COMPRESSION_QUALITY = 0.7;
@@ -28,52 +41,70 @@ export default function PublishScreen() {
   const [condition, setCondition] = useState<string | null>(null);
   const [isNegotiable, setIsNegotiable] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState<PublishProgress | null>(null);
+  // What a failed attempt already saved, so "Retry" continues instead of duplicating.
+  const [resume, setResume] = useState<PublishResume>(emptyResume);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [textErrors, setTextErrors] = useState<ListingTextErrors>({});
 
   const pickImages = useCallback(async () => {
-    if (images.length >= MAX_IMAGES) {
-      Alert.alert(t('publish.maxImagesTitle'), t('publish.maxImagesMessage', { max: MAX_IMAGES }));
-      return;
-    }
+    const remaining = MAX_IMAGES - images.length;
+    if (remaining <= 0) return;
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
-      selectionLimit: MAX_IMAGES - images.length,
+      selectionLimit: remaining,
       quality: 1,
     });
+    if (result.canceled || !result.assets) return;
 
-    if (!result.canceled && result.assets) {
-      const newImages = result.assets
-        .filter((asset) => asset.type === 'image')
-        .map((asset) => asset.uri);
+    // Some pickers (web) ignore selectionLimit.
+    const picked = result.assets
+      .filter((asset) => asset.type === 'image')
+      .slice(0, remaining)
+      .map((asset) => asset.uri);
 
-      setUploading(true);
-      try {
-        const compressed = await Promise.all(
-          newImages.map(async (uri) => {
-            const compressedImg = await ImageManipulator.manipulateAsync(
-              uri,
-              [{ resize: { width: MAX_DIMENSION } }],
-              { compress: COMPRESSION_QUALITY, format: ImageManipulator.SaveFormat.JPEG },
-            );
-            return compressedImg.uri;
-          }),
-        );
-        setImages((prev) => [...prev, ...compressed]);
-      } catch {
-        Alert.alert(t('common.error'), t('publish.imageCompressError'));
-      } finally {
-        setUploading(false);
-      }
+    setUploading(true);
+    try {
+      // Re-encoding as JPEG also strips EXIF data such as the GPS location.
+      const compressed = await Promise.all(
+        picked.map(async (uri) => {
+          const image = await ImageManipulator.manipulateAsync(
+            uri,
+            [{ resize: { width: MAX_DIMENSION } }],
+            { compress: COMPRESSION_QUALITY, format: ImageManipulator.SaveFormat.JPEG },
+          );
+          return image.uri;
+        }),
+      );
+      setImages((prev) => [...prev, ...compressed].slice(0, MAX_IMAGES));
+      setError(null);
+    } catch {
+      setError(t('publish.imageCompressError'));
+    } finally {
+      setUploading(false);
     }
   }, [images.length, t]);
 
   const removeImage = useCallback((index: number) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
   }, []);
+
+  const resetForm = () => {
+    setImages([]);
+    setTitle('');
+    setDescription('');
+    setPrice('');
+    setCategoryId(null);
+    setAreaId(null);
+    setCondition(null);
+    setIsNegotiable(false);
+    setError(null);
+    setTextErrors({});
+    setResume(emptyResume);
+  };
 
   const handleSubmit = useCallback(async () => {
     const nextTextErrors = validateListingText(title, description);
@@ -96,78 +127,41 @@ export default function PublishScreen() {
       setError(t('publish.priceRequired'));
       return;
     }
-    if (!supabase || !user) {
-      Alert.alert(t('auth.required'), t('auth.loginRequired'));
-      router.replace('/(auth)/signin' as any);
-      return;
-    }
+    if (!supabase || !user) return;
 
     Keyboard.dismiss();
     setLoading(true);
     setError(null);
 
-    try {
-      const { data: listing, error: listingError } = await supabase
-        .from('listings')
-        .insert({
-          user_id: user.id,
+    const result = await publishListing(
+      createSupabasePublishApi(supabase),
+      {
+        userId: user.id,
+        fields: {
           category_id: parseInt(categoryId, 10),
           area_id: parseInt(areaId, 10),
           title: title.trim(),
-          description: description.trim() || '',
+          description: description.trim(),
           price_cents: priceCents,
           condition,
           is_negotiable: isNegotiable,
-          status: 'active',
-        })
-        .select('id')
-        .single();
+        },
+        images,
+      },
+      resume,
+      setProgress,
+    );
+    setLoading(false);
+    setProgress(null);
 
-      if (listingError) throw listingError;
-
-      if (images.length > 0) {
-        const uploads = images.map(async (uri, index) => {
-          const ext = (uri.split('.').pop() || 'jpg').toLowerCase();
-          const safeExt = ext === 'png' ? 'png' : 'jpg';
-          const fileName = `${user.id}/${listing.id}/${Date.now()}_${index}.${safeExt}`;
-          const response = await fetch(uri);
-          const blob = await response.blob();
-          const { error: uploadError } = await supabase.storage
-            .from('listing-images')
-            .upload(fileName, blob, {
-              contentType: safeExt === 'png' ? 'image/png' : 'image/jpeg',
-              upsert: false,
-            });
-          if (uploadError) throw uploadError;
-          const { error: imgError } = await supabase.from('listing_images').insert({
-            listing_id: listing.id,
-            storage_path: fileName,
-            sort_order: index,
-          });
-          if (imgError) throw imgError;
-        });
-        await Promise.all(uploads);
-      }
-
-      setImages([]);
-      setTitle('');
-      setDescription('');
-      setPrice('');
-      setCategoryId(null);
-      setAreaId(null);
-      setCondition(null);
-      setIsNegotiable(false);
-      setError(null);
-      setTextErrors({});
-
-      router.replace('/(tabs)');
-      Alert.alert(t('common.success'), t('publish.created'));
-    } catch (err) {
-      console.error('Publish error:', err);
+    if (!result.ok) {
+      console.error('Publish error:', result.error);
+      setResume(result.resume);
       setError(t('publish.createError'));
-    } finally {
-      setLoading(false);
+      return;
     }
+    resetForm();
+    router.push({ pathname: '/listing/[id]', params: { id: result.listingId, published: '1' } });
   }, [
     title,
     description,
@@ -177,14 +171,25 @@ export default function PublishScreen() {
     condition,
     isNegotiable,
     images,
+    resume,
     user,
     supabase,
     t,
   ]);
 
-  if (!supabase) {
-    return null;
+  if (!supabase || !user) {
+    return <SignInRequired title={t('publish.title')} description={t('auth.signInToPublish')} />;
   }
+
+  const submitLabel = !progress
+    ? resume.listingId
+      ? t('publish.retry')
+      : t('publish.publish')
+    : progress.step === 'photos' && progress.total > 0
+      ? t('publish.progress.photos', { done: progress.done, total: progress.total })
+      : progress.step === 'activating'
+        ? t('publish.progress.activating')
+        : t('publish.creating');
 
   return (
     <Screen title={t('publish.title')}>
@@ -207,9 +212,12 @@ export default function PublishScreen() {
         setIsNegotiable={setIsNegotiable}
         loading={loading}
         uploading={uploading}
+        submitLabel={submitLabel}
         error={error}
         titleError={textErrors.title ? t(textErrors.title, listingTextLimits) : null}
-        descriptionError={textErrors.description ? t(textErrors.description, listingTextLimits) : null}
+        descriptionError={
+          textErrors.description ? t(textErrors.description, listingTextLimits) : null
+        }
         pickImages={pickImages}
         removeImage={removeImage}
         handleSubmit={handleSubmit}

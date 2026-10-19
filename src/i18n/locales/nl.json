@@ -105,6 +105,7 @@
     "signInAction": "Inloggen",
     "signInToSeeFavorites": "Log in om je opgeslagen advertenties te bekijken.",
     "signInToSeeYourListings": "Log in om je advertenties te beheren.",
+    "signInToPublish": "Log in om een advertentie te plaatsen.",
     "signInToSeeChat": "Log in om je gesprekken te bekijken.",
     "signInToFavorite": "Log in om deze advertentie op te slaan.",
     "signInToContact": "Log in om contact op te nemen met de verkoper.",
@@ -206,13 +207,16 @@
     "photosLabel": "Foto's",
     "addPhotos": "Foto's toevoegen",
     "removePhoto": "Foto {{index}} verwijderen",
-    "maxImagesTitle": "Te veel foto's",
-    "maxImagesMessage": "Maximaal {{max}} foto's toegestaan",
     "imageCompressError": "De foto kon niet worden gecomprimeerd",
-    "createError": "Advertentie kon niet worden aangemaakt",
+    "createError": "Je advertentie kon niet worden geplaatst. Wat al is opgeslagen blijft bewaard: tik op Opnieuw proberen om verder te gaan.",
     "creating": "Bezig met aanmaken...",
     "publish": "Plaatsen",
-    "created": "Advertentie aangemaakt"
+    "retry": "Opnieuw proberen",
+    "progress": {
+      "photos": "Foto's uploaden {{done}}/{{total}}...",
+      "activating": "Plaatsen..."
+    },
+    "created": "Je advertentie is geplaatst"
   },
   "chat": {
     "title": "Chat",

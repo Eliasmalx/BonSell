@@ -9,28 +9,14 @@ import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
 import { FormScrollView } from '@/components/form-scroll-view';
 import { ThemedSelect } from '@/components/themed-select';
-import { LoadingState } from '@/components/states';
 import { AreaPicker } from '@/components/area-picker';
 import { CharacterCount } from '@/components/character-count';
 import { ThemedCheckbox } from '@/components/themed-checkbox';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { useCategories } from '@/hooks/use-categories';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX } from '@/lib/listing-validation';
 import { nextPriceInput } from '@/lib/price';
-
-const categoryOptions = [
-  { id: '1', labelKey: 'categories.housing' },
-  { id: '2', labelKey: 'categories.vehicles' },
-  { id: '3', labelKey: 'categories.boats-diving' },
-  { id: '4', labelKey: 'categories.jobs' },
-  { id: '5', labelKey: 'categories.services' },
-  { id: '6', labelKey: 'categories.tech-electronics' },
-  { id: '7', labelKey: 'categories.home-garden' },
-  { id: '8', labelKey: 'categories.fashion-baby-kids' },
-  { id: '9', labelKey: 'categories.pets' },
-  { id: '10', labelKey: 'categories.flea-market-free' },
-  { id: '11', labelKey: 'categories.events-community' },
-];
 
 const conditionOptions = [
   { value: 'new', labelKey: 'publish.conditions.new' },
@@ -60,6 +46,8 @@ type PublishFormProps = {
   setIsNegotiable: Dispatch<SetStateAction<boolean>>;
   loading: boolean;
   uploading: boolean;
+  /** Button text: "Publish", the current step while publishing, or "Retry". */
+  submitLabel: string;
   error: string | null;
   titleError: string | null;
   descriptionError: string | null;
@@ -87,6 +75,7 @@ export function PublishForm({
   setIsNegotiable,
   loading,
   uploading,
+  submitLabel,
   error,
   titleError,
   descriptionError,
@@ -96,11 +85,17 @@ export function PublishForm({
 }: PublishFormProps) {
   const { t } = useTranslation();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  // Ids come from the database: they are not guaranteed to match across environments.
+  const { data: categories = [] } = useCategories();
 
   return (
     <FormScrollView contentContainerStyle={styles.container}>
-      {loading && <LoadingState message={t('publish.creating')} />}
-      <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+      <ThemedView
+        style={[
+          styles.section,
+          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
+        ]}
+      >
         <View style={styles.sectionHeader}>
           <Ionicons name="create-outline" size={20} color={theme.primary} />
           <ThemedText variant="subtitle">{t('publish.titleLabel')}</ThemedText>
@@ -129,7 +124,12 @@ export function PublishForm({
         <CharacterCount count={description.length} max={LISTING_DESCRIPTION_MAX} />
       </ThemedView>
 
-      <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+      <ThemedView
+        style={[
+          styles.section,
+          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
+        ]}
+      >
         <View style={styles.sectionHeader}>
           <Ionicons name="pricetag-outline" size={20} color={theme.primary} />
           <ThemedText variant="subtitle">{t('publish.priceLabel')}</ThemedText>
@@ -149,7 +149,12 @@ export function PublishForm({
         />
       </ThemedView>
 
-      <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+      <ThemedView
+        style={[
+          styles.section,
+          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
+        ]}
+      >
         <View style={styles.sectionHeader}>
           <Ionicons name="options-outline" size={20} color={theme.primary} />
           <ThemedText variant="subtitle">{t('publish.categoryLabel')}</ThemedText>
@@ -161,9 +166,9 @@ export function PublishForm({
           value={categoryId}
           onChange={setCategoryId}
           accessibilityLabel={t('publish.categoryLabel')}
-          options={categoryOptions.map((category) => ({
+          options={categories.map((category) => ({
             value: category.id,
-            label: t(category.labelKey),
+            label: t(`categories.${category.slug}`, { defaultValue: category.slug }),
           }))}
         />
         <ThemedText variant="label" style={styles.label}>
@@ -184,7 +189,12 @@ export function PublishForm({
         />
       </ThemedView>
 
-      <ThemedView style={[styles.section, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
+      <ThemedView
+        style={[
+          styles.section,
+          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
+        ]}
+      >
         <View style={styles.sectionHeader}>
           <Ionicons name="images-outline" size={20} color={theme.primary} />
           <ThemedText variant="subtitle">
@@ -218,20 +228,9 @@ export function PublishForm({
         </View>
       </ThemedView>
       {error && <ThemedText style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
-      <ThemedButton
-        title={loading ? t('common.loading') : t('publish.publish')}
-        onPress={handleSubmit}
-        disabled={loading}
-        fullWidth
-      />
+      <ThemedButton title={submitLabel} onPress={handleSubmit} disabled={loading} fullWidth />
     </FormScrollView>
   );
-}
-
-// This file is discovered by Expo Router because it lives under app/(tabs),
-// but the form is rendered by publish.tsx and is not a standalone route.
-export default function PublishFormRoute() {
-  return null;
 }
 
 const styles = StyleSheet.create({

@@ -114,6 +114,7 @@
     "signInAction": "Sign in",
     "signInToSeeFavorites": "Sign in to see your saved listings.",
     "signInToSeeYourListings": "Sign in to manage your listings.",
+    "signInToPublish": "Sign in to publish a listing.",
     "signInToSeeChat": "Sign in to view your conversations.",
     "signInToFavorite": "Sign in to save this listing.",
     "signInToContact": "Sign in to contact the seller.",
@@ -209,13 +210,16 @@
     "photosLabel": "Photos",
     "addPhotos": "Add photos",
     "removePhoto": "Remove photo {{index}}",
-    "maxImagesTitle": "Too many images",
-    "maxImagesMessage": "Maximum {max} images allowed",
     "imageCompressError": "Could not compress image",
-    "createError": "Could not create listing",
+    "createError": "Could not publish your listing. What was already saved is kept: tap Retry to continue.",
     "creating": "Creating...",
     "publish": "Publish",
-    "created": "Listing created"
+    "retry": "Retry",
+    "progress": {
+      "photos": "Uploading photos {{done}}/{{total}}...",
+      "activating": "Publishing..."
+    },
+    "created": "Your listing is published"
   },
   "listing": {
     "fetchError": "Could not load listing",

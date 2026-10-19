@@ -1,0 +1,132 @@
+import {
+  publishListing,
+  type ListingFields,
+  type PublishApi,
+  type PublishProgress,
+} from '@/lib/publish-listing';
+
+const fields: ListingFields = {
+  category_id: 2,
+  area_id: 1,
+  title: 'Reliable compact car',
+  description: '',
+  price_cents: 375000,
+  condition: 'good',
+  is_negotiable: true,
+};
+
+/** In-memory PublishApi that records calls and can fail an upload once. */
+function fakeApi({ failUploadOf }: { failUploadOf?: string } = {}) {
+  const calls: string[] = [];
+  let failing = failUploadOf;
+  const state = { status: null as string | null, images: [] as string[], uploads: [] as string[] };
+  const api: PublishApi = {
+    createListing: jest.fn(async () => {
+      calls.push('create');
+      state.status = 'paused';
+      return 'L1';
+    }),
+    updateListing: jest.fn(async () => {
+      calls.push('update');
+    }),
+    uploadImage: jest.fn(async (path: string, uri: string) => {
+      if (uri === failing) {
+        failing = undefined;
+        throw new Error('network');
+      }
+      calls.push(`upload ${uri}`);
+      state.uploads.push(path);
+    }),
+    setImages: jest.fn(async (_id: string, paths: string[]) => {
+      calls.push('setImages');
+      state.images = paths;
+    }),
+    activate: jest.fn(async () => {
+      calls.push('activate');
+      state.status = 'active';
+    }),
+  };
+  return { api, calls, state };
+}
+
+const input = (images: string[]) => ({ userId: 'U1', fields, images });
+
+describe('publishListing', () => {
+  it('creates hidden, uploads in order, then activates', async () => {
+    const { api, calls, state } = fakeApi();
+    const progress: PublishProgress[] = [];
+    const result = await publishListing(api, input(['a', 'b']), undefined, (p) => progress.push(p));
+
+    expect(result).toEqual({ ok: true, listingId: 'L1' });
+    expect(calls).toEqual(['create', 'upload a', 'upload b', 'setImages', 'activate']);
+    expect(api.createListing).toHaveBeenCalledWith('U1', fields);
+    expect(state.status).toBe('active');
+    expect(state.images).toHaveLength(2);
+    expect(state.images[0]).toMatch(/^U1\/L1\/\d+_0\.jpg$/);
+    expect(progress).toEqual([
+      { step: 'listing' },
+      { step: 'photos', done: 0, total: 2 },
+      { step: 'photos', done: 1, total: 2 },
+      { step: 'photos', done: 2, total: 2 },
+      { step: 'activating' },
+    ]);
+  });
+
+  it('works without photos', async () => {
+    const { api, calls } = fakeApi();
+    const result = await publishListing(api, input([]));
+    expect(result.ok).toBe(true);
+    expect(calls).toEqual(['create', 'setImages', 'activate']);
+  });
+
+  it('leaves the listing hidden when an upload fails and reports what was done', async () => {
+    const { api, state } = fakeApi({ failUploadOf: 'b' });
+    const result = await publishListing(api, input(['a', 'b', 'c']));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(state.status).toBe('paused');
+    expect(api.activate).not.toHaveBeenCalled();
+    expect(result.resume.listingId).toBe('L1');
+    expect(Object.keys(result.resume.uploaded)).toEqual(['a']);
+  });
+
+  it('retries without creating a second listing or re-uploading', async () => {
+    const { api, calls, state } = fakeApi({ failUploadOf: 'b' });
+    const first = await publishListing(api, input(['a', 'b', 'c']));
+    if (first.ok) throw new Error('expected a failure');
+    calls.length = 0;
+
+    const second = await publishListing(api, input(['a', 'b', 'c']), first.resume);
+
+    expect(second).toEqual({ ok: true, listingId: 'L1' });
+    expect(api.createListing).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(['update', 'upload b', 'upload c', 'setImages', 'activate']);
+    expect(state.images.map((path) => path.endsWith('_0.jpg'))).toEqual([true, false, false]);
+    expect(state.status).toBe('active');
+  });
+
+  it('follows photos removed or reordered between attempts', async () => {
+    const { api, state } = fakeApi({ failUploadOf: 'c' });
+    const first = await publishListing(api, input(['a', 'b', 'c']));
+    if (first.ok) throw new Error('expected a failure');
+    const uploadedA = first.resume.uploaded.a;
+    const uploadedB = first.resume.uploaded.b;
+
+    // "b" became the cover and "a" was removed.
+    const second = await publishListing(api, input(['b', 'c']), first.resume);
+
+    expect(second.ok).toBe(true);
+    expect(state.images[0]).toBe(uploadedB);
+    expect(state.images).not.toContain(uploadedA);
+    expect(state.images).toHaveLength(2);
+  });
+
+  it('reports a failure to create the listing with nothing to resume', async () => {
+    const { api } = fakeApi();
+    (api.createListing as jest.Mock).mockRejectedValueOnce(new Error('rls'));
+    const result = await publishListing(api, input(['a']));
+    expect(result).toMatchObject({ ok: false, resume: { listingId: null, uploaded: {} } });
+    expect(api.uploadImage).not.toHaveBeenCalled();
+  });
+});
