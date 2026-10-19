@@ -7,15 +7,14 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
-import { Colors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-provider';
 import { validatePasswordConfirmation } from '@/lib/auth-validation';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { spacing as Spacing, useTheme } from '@/theme/tokens';
 
 export default function ChangePasswordScreen() {
   const { t } = useTranslation();
   const { updatePassword } = useAuth();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors } = useTheme();
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -77,13 +76,13 @@ export default function ChangePasswordScreen() {
         />
 
         {error && (
-          <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>
+          <ThemedText variant="muted" style={[styles.error, { color: colors.error }]}>
             {error}
           </ThemedText>
         )}
 
         {success && (
-          <ThemedText variant="muted" style={[styles.success, { color: theme.success }]}>
+          <ThemedText variant="muted" style={[styles.success, { color: colors.success }]}>
             {t('auth.changePassword.success')}
           </ThemedText>
         )}

@@ -45,6 +45,9 @@ function fakeApi({ failUploadOf }: { failUploadOf?: string } = {}) {
       calls.push('activate');
       state.status = 'active';
     }),
+    removeFiles: jest.fn(async (paths: string[]) => {
+      calls.push(`remove ${paths.join(',')}`);
+    }),
   };
   return { api, calls, state };
 }
@@ -128,5 +131,42 @@ describe('publishListing', () => {
     const result = await publishListing(api, input(['a']));
     expect(result).toMatchObject({ ok: false, resume: { listingId: null, uploaded: {} } });
     expect(api.uploadImage).not.toHaveBeenCalled();
+  });
+});
+
+describe('cleanup and editing', () => {
+  it('deletes the file of a photo removed after a failed attempt', async () => {
+    const { api } = fakeApi({ failUploadOf: 'c' });
+    const first = await publishListing(api, input(['a', 'b', 'c']));
+    if (first.ok) throw new Error('expected a failure');
+    await publishListing(api, input(['b', 'c']), first.resume);
+    expect(api.removeFiles).toHaveBeenCalledWith([first.resume.uploaded.a]);
+  });
+
+  it('edits without re-uploading existing photos or changing the status', async () => {
+    const { api, calls, state } = fakeApi();
+    // Existing photos: public url -> storage path.
+    const resume = {
+      listingId: 'L9',
+      uploaded: { 'https/a': 'U1/L9/a.jpg', 'https/b': 'U1/L9/b.jpg' },
+    };
+    const result = await publishListing(api, input(['https/b', 'new-local']), resume, undefined, {
+      activate: false,
+    });
+
+    expect(result).toEqual({ ok: true, listingId: 'L9' });
+    expect(api.createListing).not.toHaveBeenCalled();
+    expect(api.activate).not.toHaveBeenCalled();
+    expect(calls).toEqual(['update', 'upload new-local', 'setImages', 'remove U1/L9/a.jpg']);
+    expect(state.images[0]).toBe('U1/L9/b.jpg');
+    expect(state.images[1]).toMatch(/^U1\/L9\/\d+_1\.jpg$/);
+  });
+
+  it('still succeeds when deleting old files fails', async () => {
+    const { api } = fakeApi();
+    (api.removeFiles as jest.Mock).mockRejectedValueOnce(new Error('storage'));
+    const resume = { listingId: 'L9', uploaded: { 'https/a': 'U1/L9/a.jpg' } };
+    const result = await publishListing(api, input([]), resume, undefined, { activate: false });
+    expect(result.ok).toBe(true);
   });
 });

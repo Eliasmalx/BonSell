@@ -1,170 +1,133 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, FlatList, Alert, Platform, View, Text, Image, Pressable, RefreshControl } from 'react-native';
-import { useEffect, useState, useCallback } from 'react';
+import { Alert, FlatList, Platform, RefreshControl, StyleSheet, View } from 'react-native';
 
+import { MyListingRow } from '@/components/my-listing-row';
 import { Screen } from '@/components/screen';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedButton } from '@/components/themed-button';
-import { EmptyState, LoadingState } from '@/components/states';
-import { Radius, Colors } from '@/constants/theme';
-import { fontFamily } from '@/theme/tokens';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAuth } from '@/lib/auth-provider';
-import { useSupabase } from '@/lib/supabase';
-import { router } from 'expo-router';
 import { SignInRequired } from '@/components/sign-in-required';
-import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+import { EmptyState, ErrorState, LoadingState } from '@/components/states';
+import { ThemedText } from '@/components/themed-text';
 import { useFormatPrice } from '@/hooks/use-format-price';
-import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
+import { useAuth } from '@/lib/auth-provider';
+import {
+  toOwnListings,
+  type OwnListing,
+  type OwnListingRow,
+  type StatusChange,
+} from '@/lib/my-listings';
+import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
+import { useSupabase } from '@/lib/supabase';
+import { radius, spacing, useTheme } from '@/theme/tokens';
 
+/** The owner's listings (all statuses but removed) with quick status actions. */
 export default function MyListingsScreen() {
   const supabase = useSupabase();
   const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
   const formatPrice = useFormatPrice();
   const { user } = useAuth();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const { isDesktop } = useResponsiveLayout();
-  const [listings, setListings] = useState<any[]>([]);
+  const userId = user?.id;
+  const [listings, setListings] = useState<OwnListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const fetchListings = useCallback(async (isRefresh = false) => {
-    if (!supabase || !user) return;
-    if (!isRefresh) setLoading(true);
-    if (isRefresh) setRefreshing(true);
+  const fetchListings = useCallback(
+    async (refresh = false) => {
+      if (!supabase || !userId) return;
+      if (refresh) setRefreshing(true);
+      try {
+        const { data, error } = await supabase
+          .from('listings')
+          .select(
+            'id, title, price_cents, status, created_at, listing_images (storage_path, sort_order)',
+          )
+          .eq('user_id', userId)
+          .neq('status', 'removed')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        setListings(
+          toOwnListings(
+            (data ?? []) as OwnListingRow[],
+            (path) =>
+              supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl,
+          ),
+        );
+        setLoadError(false);
+      } catch (err) {
+        console.error('Fetch my listings error:', err);
+        setLoadError(true);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [supabase, userId],
+  );
 
-    try {
-      const { data, error } = await supabase
-        .from('listings')
-        .select(`
-          id,
-          title,
-          price_cents,
-          status,
-          created_at,
-          listing_images (storage_path)
-        `)
-        .eq('user_id', user.id)
-        .neq('status', 'removed')
-        .order('created_at', { ascending: false });
+  // Reload on every visit: listings change on "Publish", "Edit" and the listing screen.
+  useFocusEffect(
+    useCallback(() => {
+      void fetchListings();
+    }, [fetchListings]),
+  );
 
-      if (error) throw error;
-
-      const listingsWithImages = await Promise.all(
-        (data || []).map(async (listing) => {
-          const imageUrls = await Promise.all(
-            (listing.listing_images || []).map(async (img) => {
-              const { data } = supabase.storage
-                .from('listing-images')
-                .getPublicUrl(img.storage_path);
-              return data.publicUrl;
-            })
-          );
-          return { ...listing, images: imageUrls };
-        })
-      );
-
-      setListings(listingsWithImages);
-    } catch (err) {
-      console.error('Fetch my listings error:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [supabase, user]);
-
-  useEffect(() => {
-    const run = async () => {
-      await fetchListings();
-    };
-    void run();
-  }, [fetchListings]);
-
-  if (!supabase || !user) {
-    return <SignInRequired title={t('profile.myListings')} description={t('auth.signInToSeeYourListings')} />;
+  if (!supabase || !userId) {
+    return (
+      <SignInRequired
+        title={t('profile.myListings')}
+        description={t('auth.signInToSeeYourListings')}
+      />
+    );
   }
 
-  const onRefresh = () => fetchListings(true);
-
-  const handleDelete = async (item: any) => {
-    const { error } = await supabase.from('listings').update({ status: 'removed' }).eq('id', item.id);
+  const changeStatus = async (item: OwnListing, status: StatusChange | 'removed') => {
+    setBusyId(item.id);
+    setActionError(null);
+    const { error } = await supabase
+      .from('listings')
+      .update({ status })
+      .eq('id', item.id)
+      .eq('user_id', userId);
+    setBusyId(null);
     if (error) {
-      Alert.alert(t('common.error'));
+      console.error('Update listing status error:', error);
+      setActionError(t('listing.statusError'));
       return;
     }
-    setListings((prev) => prev.filter((listing) => listing.id !== item.id));
+    setListings((prev) =>
+      status === 'removed'
+        ? prev.filter((listing) => listing.id !== item.id)
+        : prev.map((listing) => (listing.id === item.id ? { ...listing, status } : listing)),
+    );
   };
 
-  const confirmDelete = (item: any) => {
+  // Soft delete: the listing is hidden, not erased (reports and chats keep their reference).
+  const confirmDelete = (item: OwnListing) => {
     const message = t('listing.deleteConfirm');
-
     if (Platform.OS === 'web') {
-      if (globalThis.confirm(message)) void handleDelete(item);
+      if (globalThis.confirm(message)) void changeStatus(item, 'removed');
       return;
     }
-
-    Alert.alert(message, '', [
+    Alert.alert(message, item.title, [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('common.delete'),
         style: 'destructive',
-        onPress: () => void handleDelete(item),
+        onPress: () => void changeStatus(item, 'removed'),
       },
     ]);
   };
 
   const formatDate = (date: string) =>
-    new Intl.DateTimeFormat(i18n.language || 'en', {
+    new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
     }).format(new Date(date));
-
-  const formatStatus = (status: string) => {
-    const supportedStatuses = ['active', 'paused', 'sold'];
-    return t(supportedStatuses.includes(status) ? `listing.status.${status}` : 'listing.status.label');
-  };
-
-  const renderItem = ({ item }: { item: any }) => (
-    <View
-      style={[styles.item, !isDesktop && styles.itemMobile, { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderWidth: 1 }]}
-    >
-      <Pressable
-        style={styles.itemMain}
-        onPress={() => router.push(`/listing/${item.id}` as any)}
-        accessibilityRole="button"
-        accessibilityLabel={item.title}
-      >
-        {item.images?.[0] ? (
-          <Image source={{ uri: item.images[0] }} style={styles.itemImage} resizeMode="cover" />
-        ) : (
-          <ListingImagePlaceholder markSize={24} style={styles.itemImage} />
-        )}
-        <View style={styles.itemInfo}>
-          <Text style={[styles.itemTitle, { color: theme.text }]}>{item.title}</Text>
-          <Text style={[styles.itemPrice, { color: theme.primary }]}>{formatPrice(item.price_cents)}</Text>
-          <Text style={[styles.itemStatus, { color: theme.textSecondary }]}>{formatStatus(item.status)}</Text>
-          <Text style={[styles.itemDate, { color: theme.textSecondary }]}>{formatDate(item.created_at)}</Text>
-        </View>
-      </Pressable>
-      <View style={[styles.itemActions, !isDesktop && styles.itemActionsMobile]}>
-        <ThemedButton
-          title={t('listing.edit')}
-          onPress={() => router.push(`/profile/edit/${item.id}` as any)}
-          variant="outline"
-          style={!isDesktop ? styles.mobileAction : undefined}
-          accessibilityLabel={`${t('listing.edit')} ${item.title}`}
-        />
-        <ThemedButton
-          title={t('listing.delete')}
-          onPress={() => confirmDelete(item)}
-          variant="secondary"
-          style={!isDesktop ? styles.mobileAction : undefined}
-          accessibilityLabel={`${t('listing.delete')} ${item.title}`}
-        />
-      </View>
-    </View>
-  );
 
   if (loading) {
     return (
@@ -174,80 +137,69 @@ export default function MyListingsScreen() {
     );
   }
 
+  if (loadError && listings.length === 0) {
+    return (
+      <Screen title={t('profile.myListings')}>
+        <ErrorState
+          title={t('myListings.fetchError')}
+          actionLabel={t('common.retry')}
+          onAction={() => {
+            setLoading(true);
+            void fetchListings();
+          }}
+        />
+      </Screen>
+    );
+  }
+
   return (
     <Screen title={t('profile.myListings')}>
-      <ThemedView style={styles.container}>
-        {listings.length === 0 ? (
-          <EmptyState
-            title={t('myListings.empty.title')}
-            description={t('myListings.empty.description')}
-          />
-        ) : (
-          <FlatList
-            data={listings}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.list}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      <FlatList
+        data={listings}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <MyListingRow
+            listing={item}
+            priceLabel={formatPrice(item.priceCents)}
+            dateLabel={formatDate(item.createdAt)}
+            busy={busyId === item.id}
+            onOpen={() => router.push(`/listing/${item.id}` as any)}
+            onEdit={() => router.push(`/profile/edit/${item.id}` as any)}
+            onChangeStatus={(status) => void changeStatus(item, status)}
+            onDelete={() => confirmDelete(item)}
           />
         )}
-      </ThemedView>
+        ListHeaderComponent={
+          actionError ? (
+            <View
+              style={[styles.error, { borderColor: colors.error }]}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+            >
+              <ThemedText style={{ color: colors.error }}>{actionError}</ThemedText>
+            </View>
+          ) : null
+        }
+        ListEmptyComponent={
+          <EmptyState
+            icon="pricetags-outline"
+            title={t('myListings.empty.title')}
+            description={t('myListings.empty.description')}
+            actionLabel={t('publish.title')}
+            onAction={() => router.navigate('/publish' as any)}
+          />
+        }
+        contentContainerStyle={[styles.list, listings.length === 0 && styles.listEmpty]}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => void fetchListings(true)} />
+        }
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingTop: 10,
-  },
-  list: {
-    paddingHorizontal: 16,
-    gap: 12,
-    paddingBottom: 20,
-  },
-  item: {
-    flexDirection: 'row',
-    borderRadius: Radius.lg,
-    padding: 12,
-    gap: 12,
-  },
-  itemMobile: { flexDirection: 'column' },
-  itemMain: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 12,
-  },
-  itemImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
-    resizeMode: 'cover',
-  },
-  itemInfo: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: 4,
-  },
-  itemTitle: {
-    fontFamily: fontFamily.semibold,
-  },
-  itemPrice: {
-    fontFamily: fontFamily.semibold,
-  },
-  itemStatus: {
-    fontFamily: fontFamily.regular,
-    fontSize: 12,
-  },
-  itemDate: {
-    fontFamily: fontFamily.regular,
-    fontSize: 11,
-  },
-  itemActions: {
-    flexDirection: 'column',
-    gap: 8,
-    justifyContent: 'center',
-  },
-  itemActionsMobile: { flexDirection: 'row' },
-  mobileAction: { flex: 1 },
+  list: { gap: spacing.three, paddingBottom: spacing.five },
+  listEmpty: { flexGrow: 1 },
+  error: { borderWidth: 1, borderRadius: radius.md, padding: spacing.three },
 });

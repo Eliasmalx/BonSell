@@ -149,6 +149,10 @@
     "save": "Save changes",
     "cancel": "Cancel",
     "saveError": "Could not save your profile. Please try again.",
+    "displayNameRequired": "Enter the name other people will see",
+    "phoneInvalid": "Enter a valid number, e.g. 701 1234 or +31 6 1234 5678",
+    "phoneHint": "Bonaire numbers can be typed without +599. Your number is never shown unless you choose to.",
+    "phoneRevealedNeedsPhone": "Add your phone number in Edit profile first",
     "activity": "My activity",
     "preferences": "Preferences",
     "viewPublic": "View public profile",
@@ -226,6 +230,9 @@
     "creating": "Creating...",
     "publish": "Publish",
     "retry": "Retry",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
+    "saveError": "Could not save your changes. Please try again.",
     "progress": {
       "photos": "Uploading photos {{done}}/{{total}}...",
       "activating": "Publishing..."
@@ -260,7 +267,8 @@
       "label": "Status",
       "active": "Active",
       "paused": "Paused",
-      "sold": "Sold"
+      "sold": "Sold",
+      "expired": "Expired"
     },
     "saved": "Saved",
     "edit": "Edit",
@@ -341,6 +349,7 @@
     "submitError": "Could not submit the report. Please try again."
   },
   "myListings": {
+    "fetchError": "Could not load your listings",
     "empty": {
       "title": "No listings yet",
       "description": "Create your first listing to get started"

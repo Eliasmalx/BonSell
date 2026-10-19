@@ -1,190 +1,130 @@
-import { useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Alert, View } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
 
+import { PublishForm } from '@/components/publish-form';
 import { Screen } from '@/components/screen';
-import { ThemedTextInput } from '@/components/themed-text-input';
-import { ThemedButton } from '@/components/themed-button';
-import { ThemedSelect } from '@/components/themed-select';
-import { ThemedCheckbox } from '@/components/themed-checkbox';
-import { FormScrollView } from '@/components/form-scroll-view';
-import { LoadingState } from '@/components/states';
-import { Spacing } from '@/constants/theme';
-import { useSupabase } from '@/lib/supabase';
+import { EmptyState, ErrorState, LoadingState } from '@/components/states';
+import { useListingEditor } from '@/hooks/use-listing-editor';
 import { useAuth } from '@/lib/auth-provider';
-import {
-  LISTING_DESCRIPTION_MAX,
-  LISTING_TITLE_MAX,
-  listingTextLimits,
-  validateListingText,
-  type ListingTextErrors,
-} from '@/lib/listing-validation';
-import { formatCentsForInput, nextPriceInput, parsePriceToCents } from '@/lib/price';
+import { formatCentsForInput } from '@/lib/price';
+import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
+import { useSupabase } from '@/lib/supabase';
 
+type ListingRow = {
+  title: string;
+  description: string;
+  price_cents: number;
+  condition: string | null;
+  is_negotiable: boolean;
+  category_id: number;
+  area_id: number;
+  listing_images: { storage_path: string; sort_order: number }[] | null;
+};
+
+/** Edit a listing's photos, text, category, area and price. Status is changed from the listing or "My listings". */
 export default function EditListingScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const userId = user?.id;
   const { id } = useLocalSearchParams<{ id: string }>();
-
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
-  const [priceError, setPriceError] = useState(false);
-  const [status, setStatus] = useState('active');
-  const [condition, setCondition] = useState<string | null>(null);
-  const [isNegotiable, setIsNegotiable] = useState(false);
-  const [textErrors, setTextErrors] = useState<ListingTextErrors>({});
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'notFound' | 'error'>('loading');
+  const [reloadKey, setReloadKey] = useState(0);
+  const onSaved = useCallback(() => router.back(), []);
+  const { formProps, load } = useListingEditor('edit', onSaved);
 
   useEffect(() => {
-    if (!supabase || !id || !user) return;
-    const fetch = async () => {
-      setLoading(true);
+    if (!supabase || !userId || !id) return;
+    let active = true;
+    const fetchListing = async () => {
+      // Listings removed by moderation cannot be edited (RLS refuses the update).
       const { data, error } = await supabase
         .from('listings')
-        .select('*')
+        .select(
+          'title, description, price_cents, condition, is_negotiable, category_id, area_id, listing_images (storage_path, sort_order)',
+        )
         .eq('id', id)
-        .eq('user_id', user.id)
-        .single();
-      if (!error && data) {
-        setTitle(data.title);
-        setDescription(data.description);
-        setPrice(formatCentsForInput(data.price_cents));
-        setStatus(data.status);
-        setCondition(data.condition);
-        setIsNegotiable(data.is_negotiable);
+        .eq('user_id', userId)
+        .neq('status', 'removed')
+        .maybeSingle();
+      if (!active) return;
+      if (error) {
+        console.error('Load listing for edit error:', error);
+        setLoadState('error');
+        return;
       }
-      setLoading(false);
+      if (!data) {
+        setLoadState('notFound');
+        return;
+      }
+      const listing = data as ListingRow;
+      // Existing photos are shown by public url; the url maps back to the stored file.
+      const photos = [...(listing.listing_images ?? [])].sort(
+        (a, b) => a.sort_order - b.sort_order,
+      );
+      const uploaded: Record<string, string> = {};
+      const images = photos.map((photo) => {
+        const url = supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(photo.storage_path)
+          .data.publicUrl;
+        uploaded[url] = photo.storage_path;
+        return url;
+      });
+      load({
+        values: {
+          title: listing.title,
+          description: listing.description ?? '',
+          price: formatCentsForInput(listing.price_cents),
+          categoryId: String(listing.category_id),
+          areaId: String(listing.area_id),
+          condition: listing.condition,
+          isNegotiable: listing.is_negotiable,
+        },
+        images,
+        resume: { listingId: String(id), uploaded },
+      });
+      setLoadState('ready');
     };
-    fetch();
-  }, [supabase, id, user]);
+    void fetchListing();
+    return () => {
+      active = false;
+    };
+  }, [supabase, userId, id, reloadKey, load]);
 
-  if (!supabase || !user) {
-    return null;
-  }
-
-  const handleSave = async () => {
-    const nextTextErrors = validateListingText(title, description);
-    setTextErrors(nextTextErrors);
-    const priceCents = parsePriceToCents(price);
-    setPriceError(priceCents === null);
-    if (nextTextErrors.title || nextTextErrors.description || priceCents === null) return;
-
-    setSaving(true);
-    try {
-      const { error } = await supabase
-        .from('listings')
-        .update({
-          title: title.trim(),
-          description: description.trim(),
-          price_cents: priceCents,
-          condition,
-          is_negotiable: isNegotiable,
-          status,
-        })
-        .eq('id', id)
-        .eq('user_id', user.id);
-      if (error) throw error;
-      Alert.alert(t('common.success'), t('listing.saved'));
-      router.back();
-    } catch (err) {
-      Alert.alert(t('common.error'), String(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  if (loading) {
+  if (loadState === 'loading') {
     return (
-      <Screen>
+      <Screen title={t('listing.edit')}>
         <LoadingState message={t('common.loading')} />
       </Screen>
     );
   }
 
-  const statusOptions = [
-    { value: 'active', label: t('listing.status.active') },
-    { value: 'paused', label: t('listing.status.paused') },
-    { value: 'sold', label: t('listing.status.sold') },
-  ];
+  if (loadState === 'notFound') {
+    return (
+      <Screen title={t('listing.edit')}>
+        <EmptyState title={t('listing.notFound')} description={t('listing.notFoundDesc')} />
+      </Screen>
+    );
+  }
 
-  const conditionOptions = [
-    { value: 'new', label: t('publish.conditions.new') },
-    { value: 'like_new', label: t('publish.conditions.likeNew') },
-    { value: 'good', label: t('publish.conditions.good') },
-    { value: 'fair', label: t('publish.conditions.fair') },
-    { value: 'poor', label: t('publish.conditions.poor') },
-  ];
+  if (loadState === 'error') {
+    return (
+      <Screen title={t('listing.edit')}>
+        <ErrorState
+          title={t('listing.fetchError')}
+          actionLabel={t('common.retry')}
+          onAction={() => {
+            setLoadState('loading');
+            setReloadKey((key) => key + 1);
+          }}
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen title={t('listing.edit')}>
-      <FormScrollView contentContainerStyle={styles.container}>
-        {/* Grouped so the label and the counter stay close to their field. */}
-        <View>
-          <ThemedTextInput
-            label={t('publish.titleLabel')}
-            value={title}
-            onChangeText={setTitle}
-            maxLength={LISTING_TITLE_MAX}
-            showCharacterCount
-            error={textErrors.title ? t(textErrors.title, listingTextLimits) : null}
-          />
-        </View>
-        <View>
-          <ThemedTextInput
-            label={t('publish.descriptionLabel')}
-            value={description}
-            onChangeText={setDescription}
-            maxLength={LISTING_DESCRIPTION_MAX}
-            multiline
-            numberOfLines={4}
-            style={styles.descriptionInput}
-            showCharacterCount
-            error={textErrors.description ? t(textErrors.description, listingTextLimits) : null}
-          />
-        </View>
-        <ThemedTextInput
-          label={t('publish.priceLabel')}
-          placeholder={t('publish.pricePlaceholder')}
-          value={price}
-          onChangeText={(text) => setPrice((previous) => nextPriceInput(previous, text))}
-          keyboardType="decimal-pad"
-          error={priceError ? t('publish.priceRequired') : null}
-        />
-        <ThemedSelect
-          label={t('listing.status.label')}
-          value={status}
-          onChange={setStatus}
-          accessibilityLabel={t('listing.status.label')}
-          options={statusOptions}
-        />
-        <ThemedSelect
-          label={t('publish.conditionLabel')}
-          value={condition}
-          onChange={setCondition}
-          accessibilityLabel={t('publish.conditionLabel')}
-          options={conditionOptions}
-        />
-        <ThemedCheckbox
-          label={t('publish.negotiableLabel')}
-          checked={isNegotiable}
-          onChange={setIsNegotiable}
-        />
-        <ThemedButton
-          title={saving ? t('common.loading') : t('common.save')}
-          onPress={handleSave}
-          disabled={saving}
-          fullWidth
-        />
-      </FormScrollView>
+      <PublishForm {...formProps} />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { gap: Spacing.three, paddingTop: Spacing.two },
-  descriptionInput: { minHeight: 112, textAlignVertical: 'top' },
-});

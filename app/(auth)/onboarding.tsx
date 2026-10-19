@@ -1,72 +1,69 @@
-import { useTranslation } from 'react-i18next';
-import { Keyboard, StyleSheet, Switch } from 'react-native';
-import { useState } from 'react';
-
-import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedTextInput } from '@/components/themed-text-input';
-import { ThemedButton } from '@/components/themed-button';
-import { FormScrollView } from '@/components/form-scroll-view';
-import { AreaPicker } from '@/components/area-picker';
-import { Spacing, Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAuth } from '@/lib/auth-provider';
-import { getSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Keyboard, StyleSheet, View } from 'react-native';
+
+import { FormScrollView } from '@/components/form-scroll-view';
+import { ProfileFormFields } from '@/components/profile-form-fields';
+import { Screen } from '@/components/screen';
+import { ThemedButton } from '@/components/themed-button';
+import { ThemedText } from '@/components/themed-text';
+import { useAuth } from '@/lib/auth-provider';
+import {
+  emptyProfileForm,
+  saveProfile,
+  validateProfileForm,
+  type ProfileFormErrors,
+  type ProfileFormValues,
+} from '@/lib/profile-form';
+import { getSupabase } from '@/lib/supabase';
+import { radius, spacing, useTheme } from '@/theme/tokens';
 
 export default function OnboardingScreen() {
-  const BIO_MAX_LENGTH = 300;
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { user, completeOnboarding } = useAuth();
   const supabase = getSupabase();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const [values, setValues] = useState<ProfileFormValues>(emptyProfileForm);
+  const [errors, setErrors] = useState<ProfileFormErrors>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [displayName, setDisplayName] = useState('');
-  const [areaId, setAreaId] = useState<string | null>(null);
-  const [bio, setBio] = useState('');
-  const [phone, setPhone] = useState('');
-  const [phoneRevealed, setPhoneRevealed] = useState(false);
-  const bioTooLong = bio.length > BIO_MAX_LENGTH;
+  const setField = useCallback(
+    <K extends keyof ProfileFormValues>(field: K, value: ProfileFormValues[K]) => {
+      setValues((prev) => ({ ...prev, [field]: value }));
+      setErrors((prev) => {
+        if (!(field in prev)) return prev;
+        const next = { ...prev };
+        delete next[field as keyof ProfileFormErrors];
+        return next;
+      });
+    },
+    [],
+  );
 
-  const markOnboarded = async (updates: Record<string, unknown>) => {
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .update({ ...updates, onboarded_at: new Date().toISOString() })
-      .eq('id', user?.id);
-    if (profileError) throw profileError;
+  const finish = () => {
+    completeOnboarding();
+    router.replace('/(tabs)');
   };
 
   const handleSave = async () => {
-    if (!displayName.trim() || bioTooLong) return;
+    if (!user?.id) return;
+    const validated = validateProfileForm(values);
+    if (!validated.ok) {
+      setErrors(validated.errors);
+      return;
+    }
     Keyboard.dismiss();
     setLoading(true);
     setError(null);
-
     try {
-      const updates: Record<string, unknown> = {
-        display_name: displayName.trim(),
-        bio: bio.trim() || null,
-      };
-      if (areaId) updates.area_id = parseInt(areaId, 10);
-
-      await markOnboarded(updates);
-
-      // Save phone if provided.
-      if (phone.trim()) {
-        const { error: contactError } = await supabase.from('profile_contact').upsert({
-          user_id: user?.id,
-          phone_e164: phone.trim(),
-          phone_revealed: phoneRevealed,
-        });
-        if (contactError) throw contactError;
-      }
-
-      completeOnboarding();
-      router.replace('/(tabs)');
-    } catch {
+      await saveProfile(supabase, user.id, values, validated.phoneE164, {
+        onboarded_at: new Date().toISOString(),
+      });
+      finish();
+    } catch (err) {
+      console.error('Onboarding save error:', err);
       setError(t('auth.onboarding.error'));
     } finally {
       setLoading(false);
@@ -74,16 +71,20 @@ export default function OnboardingScreen() {
   };
 
   const handleSkip = async () => {
+    if (!user?.id) return;
     Keyboard.dismiss();
     setLoading(true);
     setError(null);
-
     try {
       // Mark onboarding as done so we do not redirect here again.
-      await markOnboarded({});
-      completeOnboarding();
-      router.replace('/(tabs)');
-    } catch {
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ onboarded_at: new Date().toISOString() })
+        .eq('id', user.id);
+      if (profileError) throw profileError;
+      finish();
+    } catch (err) {
+      console.error('Onboarding skip error:', err);
       setError(t('auth.onboarding.error'));
     } finally {
       setLoading(false);
@@ -92,102 +93,40 @@ export default function OnboardingScreen() {
 
   return (
     <Screen title={t('auth.onboarding.title')}>
-      <FormScrollView contentContainerStyle={styles.scrollContent}>
-        <ThemedView style={styles.container}>
-        <ThemedText variant="muted" style={styles.subtitle}>
-          {t('auth.onboarding.subtitle')}
-        </ThemedText>
-
-        <ThemedTextInput
-          label={t('auth.onboarding.displayName')}
-          placeholder={t('auth.onboarding.displayNamePlaceholder')}
-          value={displayName}
-          onChangeText={setDisplayName}
-          autoCapitalize="words"
-        />
-
-        <AreaPicker label={t('auth.onboarding.area')} value={areaId} onChange={setAreaId} />
-
-        <ThemedTextInput
-          label={t('auth.onboarding.bio')}
-          placeholder={t('auth.onboarding.bioPlaceholder')}
-          value={bio}
-          onChangeText={setBio}
-          maxLength={BIO_MAX_LENGTH}
-          multiline
-          numberOfLines={3}
-          error={bioTooLong ? t('auth.onboarding.bioTooLong') : null}
-        />
-        <ThemedText variant="muted" style={[styles.counter, bioTooLong && { color: theme.danger }]}>
-          {t('auth.onboarding.bioCount', { count: bio.length, max: BIO_MAX_LENGTH })}
-        </ThemedText>
-
-        <ThemedText variant="label" style={styles.sectionLabel}>
-          {t('auth.onboarding.phone')}
-        </ThemedText>
-        <ThemedTextInput
-          placeholder={t('auth.onboarding.phonePlaceholder')}
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-        />
-        <ThemedView style={styles.switchRow}>
-          <Switch value={phoneRevealed} onValueChange={setPhoneRevealed} />
-          <ThemedText variant="muted" style={styles.switchLabel}>
-            {t('auth.onboarding.phoneRevealed')}
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedButton
-          title={loading ? t('common.loading') : t('auth.onboarding.save')}
-          onPress={handleSave}
-          disabled={loading || !displayName.trim() || bioTooLong}
-          fullWidth
-        />
-
-        <ThemedButton
-          title={t('auth.onboarding.skip')}
-          onPress={handleSkip}
-          disabled={loading}
-          variant="outline"
-          fullWidth
-        />
-
-        {error && (
-          <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>
-            {error}
-          </ThemedText>
-        )}
-        </ThemedView>
+      <FormScrollView contentContainerStyle={styles.container}>
+        <ThemedText variant="bodySmall">{t('auth.onboarding.subtitle')}</ThemedText>
+        <ProfileFormFields values={values} onChange={setField} errors={errors} />
+        {error ? (
+          <View
+            style={[styles.message, { borderColor: colors.error }]}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            <ThemedText style={{ color: colors.error }}>{error}</ThemedText>
+          </View>
+        ) : null}
+        <View style={styles.actions}>
+          <ThemedButton
+            title={loading ? t('common.loading') : t('auth.onboarding.save')}
+            onPress={() => void handleSave()}
+            disabled={loading}
+            fullWidth
+          />
+          <ThemedButton
+            title={t('auth.onboarding.skip')}
+            onPress={() => void handleSkip()}
+            disabled={loading}
+            variant="outline"
+            fullWidth
+          />
+        </View>
       </FormScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: Spacing.three,
-    paddingTop: Spacing.two,
-  },
-  scrollContent: { flexGrow: 1 },
-  subtitle: {
-    textAlign: 'center',
-    marginBottom: Spacing.two,
-  },
-  sectionLabel: {
-    marginTop: Spacing.four,
-    marginBottom: Spacing.half,
-  },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  switchLabel: {
-    flex: 1,
-  },
-  error: {
-    textAlign: 'center',
-  },
-  counter: { alignSelf: 'flex-end' },
+  container: { gap: spacing.three, paddingTop: spacing.two },
+  message: { borderWidth: 1, borderRadius: radius.md, padding: spacing.three },
+  actions: { gap: spacing.two, marginTop: spacing.two },
 });

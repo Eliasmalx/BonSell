@@ -21,6 +21,8 @@ export type PublishApi = {
   /** Replaces the listing's image rows; the array order is the sort order (0 = cover). */
   setImages: (listingId: string, storagePaths: string[]) => Promise<void>;
   activate: (listingId: string) => Promise<void>;
+  /** Deletes photo files that no listing row points to any more. */
+  removeFiles: (storagePaths: string[]) => Promise<void>;
 };
 
 /**
@@ -54,6 +56,8 @@ export async function publishListing(
   input: { userId: string; fields: ListingFields; images: readonly string[] },
   resume: PublishResume = emptyResume,
   onProgress: (progress: PublishProgress) => void = () => {},
+  /** Editing passes false: the listing keeps its status (active, paused, sold…). */
+  { activate = true }: { activate?: boolean } = {},
 ): Promise<PublishResult> {
   let listingId = resume.listingId;
   const uploaded: Record<string, string> = { ...resume.uploaded };
@@ -78,13 +82,17 @@ export async function publishListing(
       done += 1;
       onProgress({ step: 'photos', done, total });
     }
-    await api.setImages(
-      listingId,
-      input.images.map((uri) => uploaded[uri]),
-    );
+    const kept = input.images.map((uri) => uploaded[uri]);
+    await api.setImages(listingId, kept);
+    // Files of photos removed since (a failed attempt, or the original photos
+    // when editing). Best effort: an orphan file is harmless, a failed publish is not.
+    const removed = Object.values(uploaded).filter((path) => !kept.includes(path));
+    if (removed.length > 0) await api.removeFiles(removed).catch(() => {});
 
-    onProgress({ step: 'activating' });
-    await api.activate(listingId);
+    if (activate) {
+      onProgress({ step: 'activating' });
+      await api.activate(listingId);
+    }
     return { ok: true, listingId };
   } catch (error) {
     return { ok: false, resume: { listingId, uploaded }, error };
@@ -137,6 +145,10 @@ export function createSupabasePublishApi(supabase: SupabaseClient): PublishApi {
         .from('listings')
         .update({ status: 'active' })
         .eq('id', listingId);
+      if (error) throw error;
+    },
+    async removeFiles(storagePaths) {
+      const { error } = await supabase.storage.from(LISTING_IMAGES_BUCKET).remove(storagePaths);
       if (error) throw error;
     },
   };

@@ -1,203 +1,167 @@
-import { useTranslation } from 'react-i18next';
-import { StyleSheet, Switch } from 'react-native';
-import { useEffect, useState } from 'react';
-
-import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedTextInput } from '@/components/themed-text-input';
-import { ThemedButton } from '@/components/themed-button';
-import { FormScrollView } from '@/components/form-scroll-view';
-import { AreaPicker } from '@/components/area-picker';
-import { Spacing, Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAuth } from '@/lib/auth-provider';
-import { getSupabase } from '@/lib/supabase';
 import { router } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Keyboard, StyleSheet, View } from 'react-native';
+
+import { FormScrollView } from '@/components/form-scroll-view';
+import { ProfileFormFields } from '@/components/profile-form-fields';
+import { Screen } from '@/components/screen';
+import { ErrorState, LoadingState } from '@/components/states';
+import { ThemedButton } from '@/components/themed-button';
+import { ThemedText } from '@/components/themed-text';
+import { useAuth } from '@/lib/auth-provider';
+import { formatPhoneForInput } from '@/lib/phone';
+import {
+  emptyProfileForm,
+  saveProfile,
+  validateProfileForm,
+  type ProfileFormErrors,
+  type ProfileFormValues,
+} from '@/lib/profile-form';
+import { getSupabase } from '@/lib/supabase';
+import { radius, spacing, useTheme } from '@/theme/tokens';
 
 export default function EditProfileScreen() {
-  const BIO_MAX_LENGTH = 300;
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { user, refreshSession } = useAuth();
   const supabase = getSupabase();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const userId = user?.id;
+  const [values, setValues] = useState<ProfileFormValues>(emptyProfileForm);
+  const [errors, setErrors] = useState<ProfileFormErrors>({});
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
-  const [displayName, setDisplayName] = useState(user?.user_metadata?.full_name || '');
-  const [areaId, setAreaId] = useState<string | null>(
-    user?.user_metadata?.area_id?.toString() || null,
-  );
-  const [bio, setBio] = useState(user?.user_metadata?.bio || '');
-  const [phone, setPhone] = useState('');
-  const [phoneRevealed, setPhoneRevealed] = useState(false);
-  const bioTooLong = bio.length > BIO_MAX_LENGTH;
-
+  // The form only shows once the stored profile and contact are loaded, so a
+  // save never overwrites them with blanks.
   useEffect(() => {
-    if (!user?.id) return;
-
+    if (!userId) return;
     let active = true;
-    const loadProfile = async () => {
-      const { data } = await supabase
-        .from('profiles')
-        .select('display_name, area_id, bio')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      if (!active || !data) return;
-      setDisplayName(data.display_name || '');
-      setAreaId(data.area_id?.toString() || null);
-      setBio(data.bio || '');
+    const load = async () => {
+      const [profileRes, contactRes] = await Promise.all([
+        supabase.from('profiles').select('display_name, area_id, bio').eq('id', userId).single(),
+        supabase
+          .from('profile_contact')
+          .select('phone_e164, phone_revealed')
+          .eq('user_id', userId)
+          .maybeSingle(),
+      ]);
+      if (!active) return;
+      if (profileRes.error || contactRes.error) {
+        console.error('Load profile error:', profileRes.error ?? contactRes.error);
+        setLoadState('error');
+        return;
+      }
+      setValues({
+        displayName: profileRes.data.display_name ?? '',
+        areaId: profileRes.data.area_id ? String(profileRes.data.area_id) : null,
+        bio: profileRes.data.bio ?? '',
+        phone: formatPhoneForInput(contactRes.data?.phone_e164),
+        phoneRevealed: Boolean(contactRes.data?.phone_revealed),
+      });
+      setLoadState('ready');
     };
-
-    void loadProfile();
+    void load();
     return () => {
       active = false;
     };
-  }, [supabase, user?.id]);
+  }, [supabase, userId, reloadKey]);
+
+  const setField = useCallback(
+    <K extends keyof ProfileFormValues>(field: K, value: ProfileFormValues[K]) => {
+      setValues((prev) => ({ ...prev, [field]: value }));
+      setErrors((prev) => {
+        if (!(field in prev)) return prev;
+        const next = { ...prev };
+        delete next[field as keyof ProfileFormErrors];
+        return next;
+      });
+    },
+    [],
+  );
 
   const handleSave = async () => {
-    if (!displayName.trim() || bioTooLong) return;
-    setLoading(true);
-    setError(null);
-
+    if (!userId) return;
+    const validated = validateProfileForm(values);
+    if (!validated.ok) {
+      setErrors(validated.errors);
+      return;
+    }
+    Keyboard.dismiss();
+    setSaving(true);
+    setSaveError(false);
     try {
-      const updates: Record<string, unknown> = {
-        display_name: displayName.trim(),
-        bio: bio.trim() || null,
-      };
-      if (areaId) updates.area_id = parseInt(areaId, 10);
-
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update(updates)
-        .eq('id', user?.id);
-
-      if (profileError) throw profileError;
-
-      if (phone.trim()) {
-        const { error: contactError } = await supabase.from('profile_contact').upsert({
-          user_id: user?.id,
-          phone_e164: phone.trim(),
-          phone_revealed: phoneRevealed,
-        });
-        if (contactError) throw contactError;
-      }
-
+      await saveProfile(supabase, userId, values, validated.phoneE164);
       await refreshSession();
       router.back();
-    } catch {
-      setError(t('profile.saveError'));
+    } catch (err) {
+      console.error('Save profile error:', err);
+      setSaveError(true);
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
+  if (loadState === 'loading') {
+    return (
+      <Screen title={t('profile.edit')}>
+        <LoadingState />
+      </Screen>
+    );
+  }
+
+  if (loadState === 'error') {
+    return (
+      <Screen title={t('profile.edit')}>
+        <ErrorState
+          title={t('common.error')}
+          actionLabel={t('common.retry')}
+          onAction={() => {
+            setLoadState('loading');
+            setReloadKey((key) => key + 1);
+          }}
+        />
+      </Screen>
+    );
+  }
+
   return (
     <Screen title={t('profile.edit')}>
-      <FormScrollView contentContainerStyle={styles.scrollContent}>
-        <ThemedView style={styles.container}>
-        <ThemedText variant="muted" style={styles.subtitle}>
-          {t('profile.editSubtitle')}
-        </ThemedText>
-
-        <ThemedTextInput
-          label={t('profile.displayName')}
-          placeholder={t('auth.onboarding.displayNamePlaceholder')}
-          value={displayName}
-          onChangeText={setDisplayName}
-          autoCapitalize="words"
-        />
-
-        <ThemedText variant="label" style={styles.label}>
-          {t('profile.area')}
-        </ThemedText>
-        <AreaPicker value={areaId} onChange={setAreaId} />
-
-        <ThemedTextInput
-          label={t('profile.bio')}
-          placeholder={t('auth.onboarding.bioPlaceholder')}
-          value={bio}
-          onChangeText={setBio}
-          maxLength={BIO_MAX_LENGTH}
-          multiline
-          numberOfLines={3}
-          error={bioTooLong ? t('profile.bioTooLong') : null}
-        />
-        <ThemedText variant="muted" style={[styles.counter, bioTooLong && { color: theme.danger }]}>
-          {t('profile.bioCount', { count: bio.length, max: BIO_MAX_LENGTH })}
-        </ThemedText>
-
-        <ThemedText variant="label" style={styles.sectionLabel}>
-          {t('auth.onboarding.phone')}
-        </ThemedText>
-        <ThemedTextInput
-          placeholder={t('auth.onboarding.phonePlaceholder')}
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-        />
-        <ThemedView style={styles.checkboxRow}>
-          <Switch
-            value={phoneRevealed}
-            onValueChange={setPhoneRevealed}
-            accessibilityRole="switch"
-            accessibilityLabel={t('profile.phoneRevealed')}
-            accessibilityState={{ checked: phoneRevealed }}
+      <FormScrollView contentContainerStyle={styles.container}>
+        <ThemedText variant="bodySmall">{t('profile.editSubtitle')}</ThemedText>
+        <ProfileFormFields values={values} onChange={setField} errors={errors} />
+        {saveError ? (
+          <View
+            style={[styles.message, { borderColor: colors.error }]}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            <ThemedText style={{ color: colors.error }}>{t('profile.saveError')}</ThemedText>
+          </View>
+        ) : null}
+        <View style={styles.actions}>
+          <ThemedButton
+            title={saving ? t('common.loading') : t('profile.save')}
+            onPress={() => void handleSave()}
+            disabled={saving}
+            fullWidth
           />
-          <ThemedText variant="muted">{t('auth.onboarding.phoneRevealed')}</ThemedText>
-        </ThemedView>
-
-        <ThemedButton
-          title={loading ? t('common.loading') : t('profile.save')}
-          onPress={handleSave}
-          disabled={loading || !displayName.trim() || bioTooLong}
-          fullWidth
-        />
-
-        <ThemedButton
-          title={t('profile.cancel')}
-          onPress={() => router.back()}
-          variant="outline"
-          fullWidth
-        />
-
-        {error && (
-          <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>
-            {error}
-          </ThemedText>
-        )}
-        </ThemedView>
+          <ThemedButton
+            title={t('profile.cancel')}
+            onPress={() => router.back()}
+            variant="outline"
+            fullWidth
+          />
+        </View>
       </FormScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: Spacing.three,
-    paddingTop: Spacing.two,
-  },
-  scrollContent: { flexGrow: 1 },
-  subtitle: {
-    textAlign: 'center',
-    marginBottom: Spacing.two,
-  },
-  label: {
-    marginTop: Spacing.two,
-  },
-  sectionLabel: {
-    marginTop: Spacing.four,
-    marginBottom: Spacing.half,
-  },
-  checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 8,
-  },
-  error: {
-    textAlign: 'center',
-  },
-  counter: { alignSelf: 'flex-end' },
+  container: { gap: spacing.three, paddingTop: spacing.two },
+  message: { borderWidth: 1, borderRadius: radius.md, padding: spacing.three },
+  actions: { gap: spacing.two, marginTop: spacing.two },
 });

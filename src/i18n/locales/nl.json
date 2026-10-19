@@ -140,6 +140,10 @@
     "cancel": "Annuleren",
     "changePassword": "Wachtwoord wijzigen",
     "saveError": "Je profiel kon niet worden opgeslagen. Probeer het opnieuw.",
+    "displayNameRequired": "Vul de naam in die anderen te zien krijgen",
+    "phoneInvalid": "Vul een geldig nummer in, bijv. 701 1234 of +31 6 1234 5678",
+    "phoneHint": "Bonaireaanse nummers kun je zonder +599 invullen. Je nummer wordt alleen getoond als je dat kiest.",
+    "phoneRevealedNeedsPhone": "Voeg eerst je telefoonnummer toe via Profiel bewerken",
     "activity": "Mijn activiteit",
     "preferences": "Voorkeuren",
     "viewPublic": "Openbaar profiel bekijken",
@@ -223,6 +227,9 @@
     "creating": "Bezig met aanmaken...",
     "publish": "Plaatsen",
     "retry": "Opnieuw proberen",
+    "saveChanges": "Wijzigingen opslaan",
+    "saving": "Opslaan...",
+    "saveError": "Je wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.",
     "progress": {
       "photos": "Foto's uploaden {{done}}/{{total}}...",
       "activating": "Plaatsen..."
@@ -331,7 +338,8 @@
       "label": "Status",
       "active": "Actief",
       "paused": "Gepauzeerd",
-      "sold": "Verkocht"
+      "sold": "Verkocht",
+      "expired": "Verlopen"
     },
     "saved": "Opgeslagen",
     "edit": "Bewerken",
@@ -364,6 +372,7 @@
     }
   },
   "myListings": {
+    "fetchError": "Je advertenties konden niet worden geladen",
     "empty": {
       "title": "Nog geen advertenties",
       "description": "Maak je eerste advertentie om te beginnen"

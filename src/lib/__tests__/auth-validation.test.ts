@@ -37,16 +37,20 @@ describe('validatePasswordConfirmation', () => {
 describe('validateCredentials', () => {
   it('requires a password when signing in', () => {
     expect(validateCredentials({ mode: 'signIn', email: 'user@example.com', password: '' })).toBe(
-      'passwordRequired'
+      'passwordRequired',
     );
   });
 
   it('does not check length when signing in', () => {
-    expect(validateCredentials({ mode: 'signIn', email: 'user@example.com', password: '123' })).toBeNull();
+    expect(
+      validateCredentials({ mode: 'signIn', email: 'user@example.com', password: '123' }),
+    ).toBeNull();
   });
 
   it('checks email before password when signing in', () => {
-    expect(validateCredentials({ mode: 'signIn', email: 'bad', password: '' })).toBe('emailInvalid');
+    expect(validateCredentials({ mode: 'signIn', email: 'bad', password: '' })).toBe(
+      'emailInvalid',
+    );
   });
 
   it('requires matching confirmation when signing up', () => {
@@ -56,7 +60,7 @@ describe('validateCredentials', () => {
         email: 'user@example.com',
         password: 'secret123',
         confirmPassword: 'secret124',
-      })
+      }),
     ).toBe('passwordMismatch');
   });
 
@@ -67,7 +71,7 @@ describe('validateCredentials', () => {
         email: 'user@example.com',
         password: 'secret123',
         confirmPassword: 'secret123',
-      })
+      }),
     ).toBeNull();
   });
 

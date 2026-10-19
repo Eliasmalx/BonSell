@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Linking,
@@ -84,52 +84,62 @@ export default function ListingDetailScreen() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!supabase || !id) return;
-    const fetchListing = async () => {
-      setLoading(true);
-      try {
-        const { data: listingData, error: listingError } = await supabase
-          .from('listings')
-          .select(
-            `
+  // Reloaded on every focus (e.g. back from "Edit"); the spinner only shows
+  // when there is nothing of this listing on screen yet.
+  const shownListingId = useRef<string | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (!supabase || !id) return;
+      const fetchListing = async () => {
+        if (shownListingId.current !== id) setLoading(true);
+        setError(null);
+        try {
+          const { data: listingData, error: listingError } = await supabase
+            .from('listings')
+            .select(
+              `
             *,
             categories (slug, sort_order),
             areas (slug, sort_order),
             profiles!listings_user_id_fkey (${PUBLIC_PROFILE_FIELDS})
           `,
-          )
-          .eq('id', id)
-          .single();
+            )
+            .eq('id', id)
+            .single();
 
-        if (listingError) throw listingError;
+          if (listingError) throw listingError;
 
-        const { data: imagesData, error: imagesError } = await supabase
-          .from('listing_images')
-          .select('storage_path, sort_order')
-          .eq('listing_id', id)
-          .order('sort_order', { ascending: true });
+          const { data: imagesData, error: imagesError } = await supabase
+            .from('listing_images')
+            .select('storage_path, sort_order')
+            .eq('listing_id', id)
+            .order('sort_order', { ascending: true });
 
-        if (imagesError) throw imagesError;
+          if (imagesError) throw imagesError;
 
-        const imageUrls = await Promise.all(
-          imagesData.map(async (img) => {
-            const { data } = supabase.storage.from('listing-images').getPublicUrl(img.storage_path);
-            return data.publicUrl;
-          }),
-        );
+          const imageUrls = await Promise.all(
+            imagesData.map(async (img) => {
+              const { data } = supabase.storage
+                .from('listing-images')
+                .getPublicUrl(img.storage_path);
+              return data.publicUrl;
+            }),
+          );
 
-        setListing(listingData);
-        setImages(imageUrls);
-      } catch (err) {
-        console.error('Fetch listing error:', err);
-        setError(t('listing.fetchError'));
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchListing();
-  }, [supabase, id, t]);
+          setListing(listingData);
+          setImages(imageUrls);
+          shownListingId.current = String(id);
+        } catch (err) {
+          console.error('Fetch listing error:', err);
+          // A failed background reload keeps the listing already on screen.
+          if (shownListingId.current !== id) setError(t('listing.fetchError'));
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchListing();
+    }, [supabase, id, t]),
+  );
 
   useEffect(() => {
     void refreshFavorites();

@@ -41,6 +41,7 @@ export default function ProfileScreen() {
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [activeCount, setActiveCount] = useState<number | null>(null);
   const [phoneRevealed, setPhoneRevealed] = useState(false);
+  const [hasPhone, setHasPhone] = useState(false);
   const [savingPhone, setSavingPhone] = useState(false);
   const [phoneError, setPhoneError] = useState(false);
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -63,7 +64,7 @@ export default function ProfileScreen() {
             .eq('status', 'active'),
           supabase
             .from('profile_contact')
-            .select('phone_revealed')
+            .select('phone_revealed, phone_e164')
             .eq('user_id', user.id)
             .maybeSingle(),
         ]);
@@ -72,6 +73,7 @@ export default function ProfileScreen() {
         setProfile(profileRes.data as PublicProfile | null);
         setActiveCount(listingsRes.error ? null : (listingsRes.count ?? 0));
         setPhoneRevealed(Boolean(contactRes.data?.phone_revealed));
+        setHasPhone(Boolean(contactRes.data?.phone_e164));
         setLoadState('ready');
       } catch {
         // Keep showing what we have on a refocus; only block the first load.
@@ -219,14 +221,20 @@ export default function ProfileScreen() {
             icon="logo-whatsapp"
             label={t('profile.phoneRevealed')}
             description={
-              phoneError ? t('profile.phoneRevealedError') : t('profile.phoneRevealedDesc')
+              phoneError
+                ? t('profile.phoneRevealedError')
+                : hasPhone
+                  ? t('profile.phoneRevealedDesc')
+                  : t('profile.phoneRevealedNeedsPhone')
             }
+            // Without a number there is nothing to show: send them to add one.
+            onPress={hasPhone ? undefined : () => router.push('/profile/edit' as any)}
             divider={false}
             trailing={
               <Switch
-                value={phoneRevealed}
+                value={hasPhone && phoneRevealed}
                 onValueChange={(value) => void handleTogglePhone(value)}
-                disabled={savingPhone}
+                disabled={savingPhone || !hasPhone}
                 trackColor={{ true: colors.primary, false: colors.border }}
                 accessibilityLabel={t('profile.phoneRevealed')}
               />

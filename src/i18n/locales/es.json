@@ -140,6 +140,10 @@
     "cancel": "Cancelar",
     "changePassword": "Cambiar contraseña",
     "saveError": "No se pudo guardar tu perfil. Inténtalo de nuevo.",
+    "displayNameRequired": "Escribe el nombre que verán los demás",
+    "phoneInvalid": "Escribe un número válido, p. ej. 701 1234 o +31 6 1234 5678",
+    "phoneHint": "Los números de Bonaire se pueden escribir sin +599. Tu número nunca se muestra salvo que tú lo elijas.",
+    "phoneRevealedNeedsPhone": "Primero añade tu teléfono en Editar perfil",
     "activity": "Mi actividad",
     "preferences": "Preferencias",
     "viewPublic": "Ver perfil público",
@@ -223,6 +227,9 @@
     "creating": "Creando...",
     "publish": "Publicar",
     "retry": "Reintentar",
+    "saveChanges": "Guardar cambios",
+    "saving": "Guardando...",
+    "saveError": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
     "progress": {
       "photos": "Subiendo fotos {{done}}/{{total}}...",
       "activating": "Publicando..."
@@ -318,7 +325,8 @@
       "label": "Estado",
       "active": "Activo",
       "paused": "Pausado",
-      "sold": "Vendido"
+      "sold": "Vendido",
+      "expired": "Caducado"
     },
     "saved": "Guardado",
     "edit": "Editar",
@@ -351,6 +359,7 @@
     }
   },
   "myListings": {
+    "fetchError": "No se pudieron cargar tus anuncios",
     "empty": {
       "title": "A\u00fan no hay anuncios",
       "description": "Crea tu primer anuncio para empezar"
