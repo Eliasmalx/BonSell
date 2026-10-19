@@ -20,7 +20,7 @@
 - In-app chat plus WhatsApp button
 - Seller ratings: 1–5 stars and an optional comment, given from a chat once both people
   have written; one rating per conversation; shown on listings, profiles and chats
-- Favorites and push alerts for saved searches
+- Favorites
 - Report listing and basic moderation
 - Languages: en, nl, es
 
@@ -28,4 +28,8 @@
 Kralendijk, Rincon, Playa, Hato, Antriol, Nikiboko, Sorobon, Belnem (confirm list with the user).
 
 ## Later
-Verified business profiles, promoted listings, map view.
+- Verified business profiles, promoted listings, map view.
+- Saved searches with push alerts (the `saved_searches` table already exists, there is no UI yet).
+- Profile photo upload (`profiles.avatar_url` exists, there is no upload or bucket yet).
+- Account deletion and data export (GDPR). Moved out of the MVP on 2026-10-19; to be designed
+  before public launch.
