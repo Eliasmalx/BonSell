@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { CharacterCount } from '@/components/character-count';
 import { StarRating } from '@/components/star-rating';
 import { ThemedButton } from '@/components/themed-button';
 import { ThemedText } from '@/components/themed-text';
@@ -96,8 +95,8 @@ export function RateUserPanel({ name, state, onSubmit }: RateUserPanelProps) {
         multiline
         numberOfLines={3}
         style={styles.comment}
+        showCharacterCount
       />
-      <CharacterCount count={comment.length} max={RATING_COMMENT_MAX} />
       {message ? (
         <ThemedText
           variant="bodySmall"

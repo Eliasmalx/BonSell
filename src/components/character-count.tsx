@@ -9,7 +9,10 @@ type CharacterCountProps = {
   max: number;
 };
 
-/** "37/100 characters" under a text field; turns to the error color at the limit. */
+/**
+ * "37/100 characters"; turns to the error color at the limit. Rendered by
+ * ThemedTextInput (`showCharacterCount`) under its field, next to the error.
+ */
 export function CharacterCount({ count, max }: CharacterCountProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -26,6 +29,5 @@ export function CharacterCount({ count, max }: CharacterCountProps) {
 }
 
 const styles = StyleSheet.create({
-  // Sits close to the field above it, inside forms that use a larger gap.
-  counter: { alignSelf: 'flex-end', marginTop: -spacing.two },
+  counter: { marginTop: spacing.half, textAlign: 'right' },
 });

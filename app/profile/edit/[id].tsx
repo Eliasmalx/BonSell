@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Alert } from 'react-native';
+import { StyleSheet, Alert, View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 
 import { Screen } from '@/components/screen';
@@ -8,7 +8,6 @@ import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
 import { ThemedSelect } from '@/components/themed-select';
 import { ThemedCheckbox } from '@/components/themed-checkbox';
-import { CharacterCount } from '@/components/character-count';
 import { FormScrollView } from '@/components/form-scroll-view';
 import { LoadingState } from '@/components/states';
 import { Spacing } from '@/constants/theme';
@@ -99,7 +98,11 @@ export default function EditListingScreen() {
   };
 
   if (loading) {
-    return <Screen><LoadingState message={t('common.loading')} /></Screen>;
+    return (
+      <Screen>
+        <LoadingState message={t('common.loading')} />
+      </Screen>
+    );
   }
 
   const statusOptions = [
@@ -119,25 +122,30 @@ export default function EditListingScreen() {
   return (
     <Screen title={t('listing.edit')}>
       <FormScrollView contentContainerStyle={styles.container}>
-        <ThemedTextInput
-          label={t('publish.titleLabel')}
-          value={title}
-          onChangeText={setTitle}
-          maxLength={LISTING_TITLE_MAX}
-          error={textErrors.title ? t(textErrors.title, listingTextLimits) : null}
-        />
-        <CharacterCount count={title.length} max={LISTING_TITLE_MAX} />
-        <ThemedTextInput
-          label={t('publish.descriptionLabel')}
-          value={description}
-          onChangeText={setDescription}
-          maxLength={LISTING_DESCRIPTION_MAX}
-          multiline
-          numberOfLines={4}
-          style={styles.descriptionInput}
-          error={textErrors.description ? t(textErrors.description, listingTextLimits) : null}
-        />
-        <CharacterCount count={description.length} max={LISTING_DESCRIPTION_MAX} />
+        {/* Grouped so the label and the counter stay close to their field. */}
+        <View>
+          <ThemedTextInput
+            label={t('publish.titleLabel')}
+            value={title}
+            onChangeText={setTitle}
+            maxLength={LISTING_TITLE_MAX}
+            showCharacterCount
+            error={textErrors.title ? t(textErrors.title, listingTextLimits) : null}
+          />
+        </View>
+        <View>
+          <ThemedTextInput
+            label={t('publish.descriptionLabel')}
+            value={description}
+            onChangeText={setDescription}
+            maxLength={LISTING_DESCRIPTION_MAX}
+            multiline
+            numberOfLines={4}
+            style={styles.descriptionInput}
+            showCharacterCount
+            error={textErrors.description ? t(textErrors.description, listingTextLimits) : null}
+          />
+        </View>
         <ThemedTextInput
           label={t('publish.priceLabel')}
           placeholder={t('publish.pricePlaceholder')}
@@ -165,7 +173,12 @@ export default function EditListingScreen() {
           checked={isNegotiable}
           onChange={setIsNegotiable}
         />
-        <ThemedButton title={saving ? t('common.loading') : t('common.save')} onPress={handleSave} disabled={saving} fullWidth />
+        <ThemedButton
+          title={saving ? t('common.loading') : t('common.save')}
+          onPress={handleSave}
+          disabled={saving}
+          fullWidth
+        />
       </FormScrollView>
     </Screen>
   );

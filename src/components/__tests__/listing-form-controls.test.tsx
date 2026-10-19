@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import '@/i18n';
 import { CharacterCount } from '@/components/character-count';
 import { ThemedCheckbox } from '@/components/themed-checkbox';
+import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { lightColors } from '@/theme/tokens';
 
@@ -39,5 +40,27 @@ describe('ThemedCheckbox', () => {
     expect(checkbox.props.accessibilityState).toEqual({ checked: false });
     await fireEvent.press(checkbox);
     expect(onChange).toHaveBeenCalledWith(true);
+  });
+});
+
+describe('ThemedTextInput character count', () => {
+  it('shows the counter under the field when asked', async () => {
+    await renderThemed(<ThemedTextInput value="Dive gear" maxLength={60} showCharacterCount />);
+    expect(screen.getByText('9/60 characters')).toBeTruthy();
+  });
+
+  it('puts the error and the counter on the same row', async () => {
+    await renderThemed(
+      <ThemedTextInput value="abc" maxLength={60} showCharacterCount error="Too short" />,
+    );
+    const error = screen.getByText('Too short');
+    const counter = screen.getByText('3/60 characters');
+    // error -> its column wrapper -> footer row; the counter is a direct child of that row.
+    expect(error.parent?.parent?.parent).toBe(counter.parent?.parent);
+  });
+
+  it('has no counter by default', async () => {
+    await renderThemed(<ThemedTextInput value="abc" maxLength={60} />);
+    expect(screen.queryByText(/characters/)).toBeNull();
   });
 });

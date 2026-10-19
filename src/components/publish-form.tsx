@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type ScrollView } from 'react-native';
 
 import { AreaPicker } from '@/components/area-picker';
-import { CharacterCount } from '@/components/character-count';
 import { FormScrollView } from '@/components/form-scroll-view';
 import { PhotoPicker } from '@/components/photo-picker';
 import { ThemedButton } from '@/components/themed-button';
@@ -152,9 +151,9 @@ export function PublishForm({
               onChangeText={(text) => onChange('title', text)}
               autoCapitalize="sentences"
               maxLength={LISTING_TITLE_MAX}
+              showCharacterCount
               error={errorText('title')}
             />
-            <CharacterCount count={values.title.length} max={LISTING_TITLE_MAX} />
           </View>
           <View>
             <ThemedTextInput
@@ -166,9 +165,9 @@ export function PublishForm({
               multiline
               numberOfLines={4}
               style={styles.descriptionInput}
+              showCharacterCount
               error={errorText('description')}
             />
-            <CharacterCount count={values.description.length} max={LISTING_DESCRIPTION_MAX} />
           </View>
         </>,
       )}
