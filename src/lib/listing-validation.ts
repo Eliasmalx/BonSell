@@ -31,6 +31,60 @@ export function validateListingText(title: string, description: string): Listing
   return errors;
 }
 
+/** The publish form as typed. Ids are strings (chip values); price is in dollars. */
+export type ListingFormValues = {
+  title: string;
+  description: string;
+  price: string;
+  categoryId: string | null;
+  areaId: string | null;
+  condition: string | null;
+  isNegotiable: boolean;
+};
+
+export const emptyListingForm: ListingFormValues = {
+  title: '',
+  description: '',
+  price: '',
+  categoryId: null,
+  areaId: null,
+  condition: null,
+  isNegotiable: false,
+};
+
+/** Form fields in screen order; the first one with an error gets scrolled to. */
+export const LISTING_FORM_FIELDS = ['title', 'description', 'category', 'area', 'price'] as const;
+export type ListingFormField = (typeof LISTING_FORM_FIELDS)[number];
+
+/** i18n keys of the error per field. */
+export type ListingFormErrors = Partial<Record<ListingFormField, string>>;
+
+/** Validates the whole form; `parsePrice` turns the typed price into cents (null if invalid). */
+export function validateListingForm(
+  values: ListingFormValues,
+  parsePrice: (price: string) => number | null,
+): ListingFormErrors {
+  const errors: ListingFormErrors = { ...validateListingText(values.title, values.description) };
+  if (!values.categoryId) errors.category = 'publish.categoryRequired';
+  if (!values.areaId) errors.area = 'publish.areaRequired';
+  if (parsePrice(values.price) === null) errors.price = 'publish.priceRequired';
+  return errors;
+}
+
+export function firstErrorField(errors: ListingFormErrors): ListingFormField | null {
+  return LISTING_FORM_FIELDS.find((field) => errors[field]) ?? null;
+}
+
+/**
+ * Categories where "condition" (new, used…) means nothing: housing, jobs,
+ * services and events are not physical items for sale.
+ */
+const CATEGORIES_WITHOUT_CONDITION = new Set(['housing', 'jobs', 'services', 'events-community']);
+
+export function categoryHasCondition(slug: string | undefined): boolean {
+  return !slug || !CATEGORIES_WITHOUT_CONDITION.has(slug);
+}
+
 /** i18n interpolation values for the listing text messages and counters. */
 export const listingTextLimits = {
   min: LISTING_TITLE_MIN,

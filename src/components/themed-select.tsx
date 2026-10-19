@@ -43,7 +43,9 @@ export function ThemedSelect({
               label={option.label}
               selected={selected}
               theme={theme}
-              accessibilityLabel={accessibilityLabel ? `${accessibilityLabel}: ${option.label}` : option.label}
+              accessibilityLabel={
+                accessibilityLabel ? `${accessibilityLabel}: ${option.label}` : option.label
+              }
               onPress={() => onChange(option.value)}
             />
           );
@@ -78,11 +80,12 @@ function SelectChip({ label, selected, theme, accessibilityLabel, onPress }: Sel
           backgroundColor: selected ? theme.primary : theme.backgroundElement,
           borderColor: selected ? theme.primary : theme.border,
         },
-        Platform.OS === 'web' && hovered && {
-          shadowColor: theme.primary,
-          shadowOpacity: 0.18,
-          shadowRadius: 5,
-        },
+        Platform.OS === 'web' &&
+          hovered && {
+            shadowColor: theme.primary,
+            shadowOpacity: 0.18,
+            shadowRadius: 5,
+          },
         Platform.OS === 'web' && focused && { borderColor: theme.primary, borderWidth: 2 },
         pressed && { opacity: 0.78 },
       ]}
@@ -104,6 +107,8 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   chip: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.pill,

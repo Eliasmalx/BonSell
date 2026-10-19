@@ -1,8 +1,22 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, type ScrollViewProps } from 'react-native';
+import type { Ref } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  type ScrollViewProps,
+} from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 
-export function FormScrollView({ contentContainerStyle, children, ...props }: ScrollViewProps) {
+type FormScrollViewProps = ScrollViewProps & { ref?: Ref<ScrollView> };
+
+export function FormScrollView({
+  contentContainerStyle,
+  children,
+  ref,
+  ...props
+}: FormScrollViewProps) {
   return (
     <KeyboardAvoidingView
       style={styles.flex}
@@ -10,6 +24,7 @@ export function FormScrollView({ contentContainerStyle, children, ...props }: Sc
     >
       <ScrollView
         {...props}
+        ref={ref}
         style={[styles.flex, props.style]}
         contentContainerStyle={[styles.content, contentContainerStyle]}
         keyboardShouldPersistTaps="handled"

@@ -63,6 +63,8 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   chip: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.pill,

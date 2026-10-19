@@ -1,22 +1,29 @@
-import { useTranslation } from 'react-i18next';
-import { Dispatch, SetStateAction } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View, type ScrollView } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedTextInput } from '@/components/themed-text-input';
-import { ThemedButton } from '@/components/themed-button';
-import { FormScrollView } from '@/components/form-scroll-view';
-import { ThemedSelect } from '@/components/themed-select';
 import { AreaPicker } from '@/components/area-picker';
 import { CharacterCount } from '@/components/character-count';
+import { FormScrollView } from '@/components/form-scroll-view';
+import { PhotoPicker } from '@/components/photo-picker';
+import { ThemedButton } from '@/components/themed-button';
 import { ThemedCheckbox } from '@/components/themed-checkbox';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { ThemedSelect } from '@/components/themed-select';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedTextInput } from '@/components/themed-text-input';
 import { useCategories } from '@/hooks/use-categories';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX } from '@/lib/listing-validation';
+import {
+  LISTING_DESCRIPTION_MAX,
+  LISTING_TITLE_MAX,
+  categoryHasCondition,
+  listingTextLimits,
+  type ListingFormErrors,
+  type ListingFormField,
+  type ListingFormValues,
+} from '@/lib/listing-validation';
 import { nextPriceInput } from '@/lib/price';
+import { radius, spacing, useTheme } from '@/theme/tokens';
 
 const conditionOptions = [
   { value: 'new', labelKey: 'publish.conditions.new' },
@@ -26,234 +33,264 @@ const conditionOptions = [
   { value: 'poor', labelKey: 'publish.conditions.poor' },
 ];
 
-type PublishFormProps = {
-  maxImages: number;
-  images: string[];
-  title: string;
-  setTitle: Dispatch<SetStateAction<string>>;
-  description: string;
-  setDescription: Dispatch<SetStateAction<string>>;
-  /** Price as typed, in dollars (e.g. "2" or "2,50"). */
-  price: string;
-  setPrice: Dispatch<SetStateAction<string>>;
-  categoryId: string | null;
-  setCategoryId: Dispatch<SetStateAction<string | null>>;
-  areaId: string | null;
-  setAreaId: Dispatch<SetStateAction<string | null>>;
-  condition: string | null;
-  setCondition: Dispatch<SetStateAction<string | null>>;
-  isNegotiable: boolean;
-  setIsNegotiable: Dispatch<SetStateAction<boolean>>;
-  loading: boolean;
-  uploading: boolean;
-  /** Button text: "Publish", the current step while publishing, or "Retry". */
-  submitLabel: string;
-  error: string | null;
-  titleError: string | null;
-  descriptionError: string | null;
-  pickImages: () => Promise<void>;
-  removeImage: (index: number) => void;
-  handleSubmit: () => Promise<void>;
+type SectionId = 'photos' | 'details' | 'classification' | 'price';
+
+/** Section holding each field, to scroll to the first error. */
+const FIELD_SECTION: Record<ListingFormField, SectionId> = {
+  title: 'details',
+  description: 'details',
+  category: 'classification',
+  area: 'classification',
+  price: 'price',
 };
 
+type PublishFormProps = {
+  values: ListingFormValues;
+  onChange: <K extends keyof ListingFormValues>(field: K, value: ListingFormValues[K]) => void;
+  /** i18n keys per field; shown once the user tried to publish. */
+  errors: ListingFormErrors;
+  /** Changes on every failed submit, to scroll to this field. */
+  scrollTarget: { field: ListingFormField; attempt: number } | null;
+  maxImages: number;
+  images: readonly string[];
+  addingImages: boolean;
+  onAddImages: () => void;
+  onRemoveImage: (uri: string) => void;
+  onMakeCover: (uri: string) => void;
+  submitting: boolean;
+  /** "Publish", the current step while publishing, or "Retry". */
+  submitLabel: string;
+  /** Form-level message (photo or publish errors). */
+  message: string | null;
+  onSubmit: () => void;
+};
+
+/** Publish form: photos, details, category/area/condition and price, in that order. */
 export function PublishForm({
+  values,
+  onChange,
+  errors,
+  scrollTarget,
   maxImages,
   images,
-  title,
-  setTitle,
-  description,
-  setDescription,
-  price,
-  setPrice,
-  categoryId,
-  setCategoryId,
-  areaId,
-  setAreaId,
-  condition,
-  setCondition,
-  isNegotiable,
-  setIsNegotiable,
-  loading,
-  uploading,
+  addingImages,
+  onAddImages,
+  onRemoveImage,
+  onMakeCover,
+  submitting,
   submitLabel,
-  error,
-  titleError,
-  descriptionError,
-  pickImages,
-  removeImage,
-  handleSubmit,
+  message,
+  onSubmit,
 }: PublishFormProps) {
   const { t } = useTranslation();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors } = useTheme();
   // Ids come from the database: they are not guaranteed to match across environments.
   const { data: categories = [] } = useCategories();
+  const scrollRef = useRef<ScrollView>(null);
+  const sectionY = useRef<Partial<Record<SectionId, number>>>({});
+  const errorText = (field: ListingFormField) =>
+    errors[field] ? t(errors[field], listingTextLimits) : null;
+
+  const selectedSlug = categories.find((category) => category.id === values.categoryId)?.slug;
+  const showCondition = categoryHasCondition(selectedSlug);
+
+  useEffect(() => {
+    if (!scrollTarget) return;
+    const y = sectionY.current[FIELD_SECTION[scrollTarget.field]];
+    if (y !== undefined) scrollRef.current?.scrollTo({ y: Math.max(0, y - spacing.two) });
+  }, [scrollTarget]);
+
+  const section = (id: SectionId, icon: IconName, heading: string, children: ReactNode) => (
+    <View
+      onLayout={(event) => {
+        sectionY.current[id] = event.nativeEvent.layout.y;
+      }}
+      style={[styles.section, { borderColor: colors.border, backgroundColor: colors.surface }]}
+    >
+      <View style={styles.sectionHeader}>
+        <Ionicons name={icon} size={20} color={colors.primary} />
+        <ThemedText variant="subtitle" accessibilityRole="header">
+          {heading}
+        </ThemedText>
+      </View>
+      {children}
+    </View>
+  );
 
   return (
-    <FormScrollView contentContainerStyle={styles.container}>
-      <ThemedView
-        style={[
-          styles.section,
-          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
-        ]}
-      >
-        <View style={styles.sectionHeader}>
-          <Ionicons name="create-outline" size={20} color={theme.primary} />
-          <ThemedText variant="subtitle">{t('publish.titleLabel')}</ThemedText>
-        </View>
-        <ThemedTextInput
-          label={t('publish.titleLabel')}
-          placeholder={t('publish.titlePlaceholder')}
-          value={title}
-          onChangeText={setTitle}
-          autoCapitalize="words"
-          maxLength={LISTING_TITLE_MAX}
-          error={titleError}
-        />
-        <CharacterCount count={title.length} max={LISTING_TITLE_MAX} />
-        <ThemedTextInput
-          label={t('publish.descriptionLabel')}
-          placeholder={t('publish.descriptionPlaceholder')}
-          value={description}
-          onChangeText={setDescription}
-          maxLength={LISTING_DESCRIPTION_MAX}
-          multiline
-          numberOfLines={4}
-          style={styles.descriptionInput}
-          error={descriptionError}
-        />
-        <CharacterCount count={description.length} max={LISTING_DESCRIPTION_MAX} />
-      </ThemedView>
-
-      <ThemedView
-        style={[
-          styles.section,
-          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
-        ]}
-      >
-        <View style={styles.sectionHeader}>
-          <Ionicons name="pricetag-outline" size={20} color={theme.primary} />
-          <ThemedText variant="subtitle">{t('publish.priceLabel')}</ThemedText>
-        </View>
-        <ThemedTextInput
-          label={t('publish.priceLabel')}
-          placeholder={t('publish.pricePlaceholder')}
-          value={price}
-          onChangeText={(text) => setPrice((previous) => nextPriceInput(previous, text))}
-          keyboardType="decimal-pad"
-          error={error === t('publish.priceRequired') ? error : null}
-        />
-        <ThemedCheckbox
-          label={t('publish.negotiableLabel')}
-          checked={isNegotiable}
-          onChange={setIsNegotiable}
-        />
-      </ThemedView>
-
-      <ThemedView
-        style={[
-          styles.section,
-          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
-        ]}
-      >
-        <View style={styles.sectionHeader}>
-          <Ionicons name="options-outline" size={20} color={theme.primary} />
-          <ThemedText variant="subtitle">{t('publish.categoryLabel')}</ThemedText>
-        </View>
-        <ThemedText variant="label" style={styles.label}>
-          {t('publish.categoryLabel')}
-        </ThemedText>
-        <ThemedSelect
-          value={categoryId}
-          onChange={setCategoryId}
-          accessibilityLabel={t('publish.categoryLabel')}
-          options={categories.map((category) => ({
-            value: category.id,
-            label: t(`categories.${category.slug}`, { defaultValue: category.slug }),
-          }))}
-        />
-        <ThemedText variant="label" style={styles.label}>
-          {t('publish.areaLabel')}
-        </ThemedText>
-        <AreaPicker value={areaId} onChange={setAreaId} />
-        <ThemedText variant="label" style={styles.label}>
-          {t('publish.conditionLabel')}
-        </ThemedText>
-        <ThemedSelect
-          value={condition}
-          onChange={setCondition}
-          accessibilityLabel={t('publish.conditionLabel')}
-          options={conditionOptions.map((option) => ({
-            value: option.value,
-            label: t(option.labelKey),
-          }))}
-        />
-      </ThemedView>
-
-      <ThemedView
-        style={[
-          styles.section,
-          { borderColor: theme.border, backgroundColor: theme.backgroundElement },
-        ]}
-      >
-        <View style={styles.sectionHeader}>
-          <Ionicons name="images-outline" size={20} color={theme.primary} />
-          <ThemedText variant="subtitle">
-            {t('publish.photosLabel')} ({images.length}/{maxImages})
+    <FormScrollView ref={scrollRef} contentContainerStyle={styles.container}>
+      {section(
+        'photos',
+        'images-outline',
+        t('publish.photosHeading', { count: images.length, max: maxImages }),
+        <>
+          <PhotoPicker
+            images={images}
+            max={maxImages}
+            adding={addingImages}
+            disabled={submitting}
+            onAdd={onAddImages}
+            onRemove={onRemoveImage}
+            onMakeCover={onMakeCover}
+          />
+          <ThemedText variant="bodySmall">
+            {images.length > 1 ? t('publish.coverHintMany') : t('publish.coverHint')}
           </ThemedText>
-        </View>
-        <View style={styles.imagesGrid}>
-          {images.map((uri, index) => (
-            <ThemedView key={index} style={styles.imageWrapper}>
-              <Image source={{ uri }} style={styles.image} resizeMode="cover" />
-              <Pressable
-                style={[styles.removeBtn, { backgroundColor: theme.text }]}
-                onPress={() => removeImage(index)}
-                accessibilityRole="button"
-                accessibilityLabel={t('publish.removePhoto', { index: index + 1 })}
-              >
-                <Ionicons name="close" size={18} color={theme.primaryContrast} />
-              </Pressable>
-            </ThemedView>
-          ))}
-          {images.length < maxImages && (
-            <ThemedButton
-              title={uploading ? t('common.loading') : t('publish.addPhotos')}
-              onPress={pickImages}
-              disabled={uploading}
-              variant="outline"
-              fullWidth
-              icon={<Ionicons name="camera-outline" size={20} color={theme.primary} />}
+        </>,
+      )}
+
+      {section(
+        'details',
+        'create-outline',
+        t('publish.detailsHeading'),
+        <>
+          <View>
+            <ThemedTextInput
+              label={t('publish.titleLabel')}
+              placeholder={t('publish.titlePlaceholder')}
+              value={values.title}
+              onChangeText={(text) => onChange('title', text)}
+              autoCapitalize="sentences"
+              maxLength={LISTING_TITLE_MAX}
+              error={errorText('title')}
             />
-          )}
+            <CharacterCount count={values.title.length} max={LISTING_TITLE_MAX} />
+          </View>
+          <View>
+            <ThemedTextInput
+              label={t('publish.descriptionLabel')}
+              placeholder={t('publish.descriptionPlaceholder')}
+              value={values.description}
+              onChangeText={(text) => onChange('description', text)}
+              maxLength={LISTING_DESCRIPTION_MAX}
+              multiline
+              numberOfLines={4}
+              style={styles.descriptionInput}
+              error={errorText('description')}
+            />
+            <CharacterCount count={values.description.length} max={LISTING_DESCRIPTION_MAX} />
+          </View>
+        </>,
+      )}
+
+      {section(
+        'classification',
+        'options-outline',
+        t('publish.classificationHeading'),
+        <>
+          <ChipField label={t('publish.categoryLabel')} error={errorText('category')}>
+            <ThemedSelect
+              value={values.categoryId}
+              onChange={(id) => {
+                onChange('categoryId', id);
+                const slug = categories.find((category) => category.id === id)?.slug;
+                if (!categoryHasCondition(slug)) onChange('condition', null);
+              }}
+              accessibilityLabel={t('publish.categoryLabel')}
+              options={categories.map((category) => ({
+                value: category.id,
+                label: t(`categories.${category.slug}`, { defaultValue: category.slug }),
+              }))}
+            />
+          </ChipField>
+          <ChipField label={t('publish.areaLabel')} error={errorText('area')}>
+            <AreaPicker value={values.areaId} onChange={(id) => onChange('areaId', id)} />
+          </ChipField>
+          {showCondition ? (
+            <ChipField label={t('publish.conditionOptional')} error={null}>
+              <ThemedSelect
+                value={values.condition}
+                onChange={(value) =>
+                  // Tapping the selected condition again clears it (it is optional).
+                  onChange('condition', value === values.condition ? null : value)
+                }
+                accessibilityLabel={t('publish.conditionLabel')}
+                options={conditionOptions.map((option) => ({
+                  value: option.value,
+                  label: t(option.labelKey),
+                }))}
+              />
+            </ChipField>
+          ) : null}
+        </>,
+      )}
+
+      {section(
+        'price',
+        'pricetag-outline',
+        t('publish.priceLabel'),
+        <>
+          <ThemedTextInput
+            accessibilityLabel={t('publish.priceLabel')}
+            placeholder={t('publish.pricePlaceholder')}
+            value={values.price}
+            onChangeText={(text) => onChange('price', nextPriceInput(values.price, text))}
+            keyboardType="decimal-pad"
+            error={errorText('price')}
+          />
+          <ThemedText variant="bodySmall">{t('publish.priceHint')}</ThemedText>
+          <ThemedCheckbox
+            label={t('publish.negotiableLabel')}
+            checked={values.isNegotiable}
+            onChange={(checked) => onChange('isNegotiable', checked)}
+          />
+        </>,
+      )}
+
+      {message ? (
+        <View
+          style={[styles.message, { borderColor: colors.error }]}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+        >
+          <Ionicons name="alert-circle" size={20} color={colors.error} />
+          <ThemedText style={[styles.messageText, { color: colors.error }]}>{message}</ThemedText>
         </View>
-      </ThemedView>
-      {error && <ThemedText style={[styles.error, { color: theme.danger }]}>{error}</ThemedText>}
-      <ThemedButton title={submitLabel} onPress={handleSubmit} disabled={loading} fullWidth />
+      ) : null}
+      <ThemedButton title={submitLabel} onPress={onSubmit} disabled={submitting} fullWidth />
     </FormScrollView>
   );
 }
 
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+/** Label, chip group and its error. */
+function ChipField({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error: string | null;
+  children: ReactNode;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.chipField}>
+      <ThemedText variant="label">{label}</ThemedText>
+      {children}
+      {error ? (
+        <ThemedText variant="bodySmall" style={{ color: colors.error }}>
+          {error}
+        </ThemedText>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: { padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six },
-  section: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.three },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  container: { padding: spacing.four, gap: spacing.three, paddingBottom: spacing.six },
+  section: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.three, gap: spacing.three },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.two },
   descriptionInput: { minHeight: 112, textAlignVertical: 'top' },
-  label: { marginTop: Spacing.two },
-  imagesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  imageWrapper: {
-    position: 'relative',
-    width: 96,
-    height: 96,
-    borderRadius: Radius.md,
-    overflow: 'hidden',
+  chipField: { gap: spacing.two },
+  message: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.two,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    padding: spacing.three,
   },
-  image: { width: '100%', height: '100%' },
-  removeBtn: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    borderRadius: 12,
-    padding: 3,
-  },
-  error: { textAlign: 'center' },
+  messageText: { flex: 1 },
 });
