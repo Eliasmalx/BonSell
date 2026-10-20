@@ -1,12 +1,12 @@
+import { router, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { ThemedButton } from '@/components/themed-button';
-import { Spacing } from '@/constants/theme';
+import { ThemedText } from '@/components/themed-text';
+import { signInHref } from '@/lib/return-to';
+import { spacing } from '@/theme/tokens';
 
 export type SignInRequiredProps = {
   /** Screen title, usually the section the visitor tried to open. */
@@ -15,22 +15,23 @@ export type SignInRequiredProps = {
   description: string;
 };
 
-/** Full-screen prompt shown to signed-out visitors on gated sections. */
+/** Full-screen prompt shown to signed-out visitors on gated sections; returns here after signing in. */
 export function SignInRequired({ title, description }: SignInRequiredProps) {
   const { t } = useTranslation();
+  const pathname = usePathname();
 
   return (
     <Screen title={title}>
-      <ThemedView style={styles.container}>
-        <ThemedText variant="muted" style={styles.body}>
+      <View style={styles.container}>
+        <ThemedText variant="bodySmall" style={styles.body}>
           {description}
         </ThemedText>
         <ThemedButton
           title={t('auth.signInAction')}
-          onPress={() => router.push('/(auth)/signin' as any)}
+          onPress={() => router.push(signInHref(pathname) as any)}
           fullWidth
         />
-      </ThemedView>
+      </View>
     </Screen>
   );
 }
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.three,
+    gap: spacing.three,
   },
   body: {
     textAlign: 'center',

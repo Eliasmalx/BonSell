@@ -14,7 +14,7 @@
 11. Events & community
 
 ## MVP
-- Auth (email or phone), simple profile
+- Auth (email and password with email confirmation, or phone with a one-time code), simple profile
 - Create listing: up to 8 photos, title, price (USD), category, area, description
 - Search and filters: category, area, price; sort by date
 - In-app chat plus WhatsApp button

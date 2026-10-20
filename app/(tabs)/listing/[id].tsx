@@ -33,6 +33,7 @@ import {
   findOrCreateConversation,
 } from '@/lib/listing-contact';
 import { getRateLimit, rateLimitMessage } from '@/lib/rate-limits';
+import { signInHref } from '@/lib/return-to';
 import { useSupabase } from '@/lib/supabase';
 import { fontFamily, radius, spacing, useTheme } from '@/theme/tokens';
 
@@ -167,7 +168,7 @@ export default function ListingDetailScreen() {
     return null;
   }
 
-  const goToSignIn = () => router.push('/(auth)/signin' as any);
+  const goToSignIn = () => router.push(signInHref(`/listing/${id}`) as any);
 
   const handleToggleFavorite = () => {
     if (!signedIn) {

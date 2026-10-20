@@ -24,6 +24,7 @@ import {
   type SupportedLanguage,
 } from '@/i18n';
 import { useAuth } from '@/lib/auth-provider';
+import { formatPhoneForInput } from '@/lib/phone';
 import { getSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 
@@ -270,18 +271,31 @@ export default function ProfileScreen() {
         </SettingsSection>
 
         <SettingsSection title={t('profile.account')}>
-          <SettingsRow
-            icon="mail-outline"
-            label={t('profile.email')}
-            description={t('profile.emailPrivate')}
-            value={user?.email ?? ''}
-            divider={false}
-          />
-          <SettingsRow
-            icon="key-outline"
-            label={t('profile.changePassword')}
-            onPress={() => router.push('/profile/change-password' as any)}
-          />
+          {/* Accounts sign in with either an email + password or a phone + SMS code. */}
+          {user?.email ? (
+            <SettingsRow
+              icon="mail-outline"
+              label={t('profile.email')}
+              description={t('profile.emailPrivate')}
+              value={user.email}
+              divider={false}
+            />
+          ) : (
+            <SettingsRow
+              icon="phone-portrait-outline"
+              label={t('profile.signInPhone')}
+              description={t('profile.emailPrivate')}
+              value={user?.phone ? formatPhoneForInput(`+${user.phone.replace(/^\+/, '')}`) : ''}
+              divider={false}
+            />
+          )}
+          {user?.email ? (
+            <SettingsRow
+              icon="key-outline"
+              label={t('profile.changePassword')}
+              onPress={() => router.push('/profile/change-password' as any)}
+            />
+          ) : null}
           <SettingsRow
             icon="log-out-outline"
             label={t('profile.logout')}

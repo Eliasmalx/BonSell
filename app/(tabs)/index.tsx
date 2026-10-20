@@ -26,6 +26,7 @@ import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getHomeGrid } from '@/lib/home-grid';
+import { signInHref } from '@/lib/return-to';
 import { orderedImagePaths } from '@/lib/listing-images';
 import {
   emptyHomeFilters,
@@ -261,7 +262,7 @@ export default function HomeScreen() {
 
   const handleToggleFavorite = (listingId: string) => {
     if (!signedIn) {
-      router.push('/(auth)/signin' as any);
+      router.push(signInHref('/') as any);
       return;
     }
     void toggleFavorite(listingId);

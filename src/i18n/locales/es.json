@@ -45,7 +45,10 @@
     "callback": {
       "title": "Iniciando sesión...",
       "success": "¡Bienvenido de nuevo!",
-      "error": "No se pudo iniciar sesión. Inténtalo de nuevo."
+      "error": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+      "confirmedSignIn": "Tu email está confirmado. Inicia sesión para continuar.",
+      "expired": "Este enlace ha caducado. Inicia sesión para recibir un nuevo email de confirmación.",
+      "recoveryExpired": "Este enlace ha caducado. Pide uno nuevo."
     },
     "signout": { "confirm": "¿Seguro que quieres cerrar sesión?" },
     "onboarding": {
@@ -71,8 +74,58 @@
       "emailRequired": "Introduce tu correo electrónico.",
       "emailInvalid": "Introduce un correo electrónico válido.",
       "passwordRequired": "Introduce tu contraseña.",
-      "passwordShort": "La contraseña debe tener al menos 6 caracteres.",
-      "passwordMismatch": "Las contraseñas no coinciden."
+      "passwordShort": "La contraseña debe tener al menos {{min}} caracteres.",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "emailTooLong": "El email puede tener como máximo {{emailMax}} caracteres.",
+      "passwordLong": "La contraseña puede tener como máximo {{max}} caracteres.",
+      "passwordSpaces": "La contraseña no puede empezar ni terminar con un espacio.",
+      "passwordCharacters": "Usa solo letras sin tildes, números y símbolos (sin emojis)."
+    },
+    "passwordRules": "De {{min}} a {{max}} caracteres: letras sin tildes, números y símbolos.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "methodEmail": "Email",
+    "methodPhone": "Teléfono",
+    "phone": {
+      "label": "Número de teléfono",
+      "hint": "Te enviaremos un código de {{codeLength}} dígitos por SMS. Los números de Bonaire se pueden escribir sin +599. Un número nuevo crea una cuenta nueva.",
+      "required": "Escribe tu número de teléfono.",
+      "sendCode": "Enviar código",
+      "codeSent": "Te hemos enviado un código por SMS al {{phone}}.",
+      "codeLabel": "Código",
+      "verify": "Continuar",
+      "resend": "Reenviar código",
+      "resendIn": "Reenviar código en {{seconds}} s",
+      "changeNumber": "Cambiar número",
+      "codeRequired": "Escribe el código del SMS.",
+      "codeInvalid": "El código tiene {{codeLength}} dígitos.",
+      "sendError": "No se pudo enviar el código. Inténtalo de nuevo.",
+      "verifyError": "No se pudo verificar el código. Inténtalo de nuevo."
+    },
+    "errors": {
+      "invalidCredentials": "Email o contraseña incorrectos.",
+      "emailNotConfirmed": "Primero confirma tu email con el enlace que te enviamos.",
+      "alreadyRegistered": "Ya existe una cuenta con este email. Inicia sesión.",
+      "tooManyEmails": "Se han enviado demasiados emails. Espera unos minutos e inténtalo de nuevo.",
+      "tooManyAttempts": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "weakPassword": "Esta contraseña es demasiado débil. Elige una más larga.",
+      "samePassword": "La nueva contraseña debe ser distinta de la actual.",
+      "signupDisabled": "Ahora mismo no se pueden crear cuentas nuevas.",
+      "network": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
+      "codeExpired": "Código incorrecto o caducado. Revísalo o pide uno nuevo.",
+      "tooManySms": "Se han enviado demasiados códigos. Espera unos minutos e inténtalo de nuevo.",
+      "smsFailed": "No pudimos enviar un SMS a este número. Revísalo e inténtalo de nuevo.",
+      "phoneDisabled": "Ahora mismo no se puede entrar con número de teléfono."
+    },
+    "confirm": {
+      "title": "Revisa tu email",
+      "body": "Te hemos enviado un enlace de confirmación a {{email}}. Ábrelo para activar tu cuenta.",
+      "spamHint": "¿No lo encuentras? Mira en la carpeta de spam.",
+      "resend": "Reenviar email",
+      "resendIn": "Reenviar en {{seconds}} s",
+      "resent": "Email reenviado.",
+      "resendError": "No se pudo reenviar el email. Inténtalo de nuevo.",
+      "backToSignIn": "Volver a iniciar sesión"
     },
     "forgot": {
       "title": "He olvidado mi contraseña",
@@ -139,6 +192,7 @@
     "save": "Guardar cambios",
     "cancel": "Cancelar",
     "changePassword": "Cambiar contraseña",
+    "signInPhone": "Teléfono de acceso",
     "saveError": "No se pudo guardar tu perfil. Inténtalo de nuevo.",
     "displayNameRequired": "Escribe el nombre que verán los demás",
     "phoneInvalid": "Escribe un número válido, p. ej. 701 1234 o +31 6 1234 5678",

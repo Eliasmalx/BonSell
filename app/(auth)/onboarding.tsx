@@ -16,6 +16,8 @@ import {
   type ProfileFormErrors,
   type ProfileFormValues,
 } from '@/lib/profile-form';
+import { formatPhoneForInput } from '@/lib/phone';
+import { takePendingReturnTo } from '@/lib/return-to';
 import { getSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 
@@ -24,7 +26,12 @@ export default function OnboardingScreen() {
   const { colors } = useTheme();
   const { user, completeOnboarding } = useAuth();
   const supabase = getSupabase();
-  const [values, setValues] = useState<ProfileFormValues>(emptyProfileForm);
+  // Phone accounts already verified their number: offer it as the contact phone
+  // (still private unless they choose to show it).
+  const [values, setValues] = useState<ProfileFormValues>(() => ({
+    ...emptyProfileForm,
+    phone: user?.phone ? formatPhoneForInput(`+${user.phone.replace(/^\+/, '')}`) : '',
+  }));
   const [errors, setErrors] = useState<ProfileFormErrors>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +51,8 @@ export default function OnboardingScreen() {
 
   const finish = () => {
     completeOnboarding();
-    router.replace('/(tabs)');
+    // Back to where the visitor was asked to sign in, or the home feed.
+    router.replace((takePendingReturnTo() ?? '/(tabs)') as any);
   };
 
   const handleSave = async () => {

@@ -1,7 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import * as Linking from 'expo-linking';
 import { useSupabase, getSupabase } from '@/lib/supabase';
-import { User, Session } from '@supabase/supabase-js';
+import type { AuthError, Session, User } from '@supabase/supabase-js';
+
+/**
+ * Where email links (confirmation, password recovery) send the user back.
+ * Must be listed under Authentication → URL Configuration → Redirect URLs in
+ * the Supabase project, and match the `scheme` in app.json on native.
+ */
+const callbackUrl = (type: 'signup' | 'recovery') =>
+  Linking.createURL('/callback', { queryParams: { type } });
 
 interface AuthContextType {
   user: User | null;
@@ -14,11 +22,27 @@ interface AuthContextType {
    * password before entering the app.
    */
   recoveryMode: boolean;
-  signInWithPassword: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signInWithPassword: (email: string, password: string) => Promise<{ error: AuthError | null }>;
+  /**
+   * Creates the account. With "Confirm email" on (the hosted default) there is
+   * no session yet: `needsConfirmation` asks the user to open the emailed link.
+   */
+  signUp: (
+    email: string,
+    password: string,
+  ) => Promise<{ error: AuthError | null; needsConfirmation: boolean }>;
+  /** Sends the sign-up confirmation link again. */
+  resendConfirmation: (email: string) => Promise<{ error: AuthError | null }>;
+  /**
+   * Phone sign-in, step 1: texts a one-time code to an E.164 number. Signs in an
+   * existing phone account or creates a new one (separate from email accounts).
+   */
+  sendPhoneCode: (phoneE164: string) => Promise<{ error: AuthError | null }>;
+  /** Phone sign-in, step 2: the code from the SMS starts the session. */
+  verifyPhoneCode: (phoneE164: string, code: string) => Promise<{ error: AuthError | null }>;
   /** Sends a password-recovery link; the callback emits PASSWORD_RECOVERY. */
-  resetPassword: (email: string) => Promise<{ error: Error | null }>;
-  updatePassword: (password: string) => Promise<{ error: Error | null }>;
+  resetPassword: (email: string) => Promise<{ error: AuthError | null }>;
+  updatePassword: (password: string) => Promise<{ error: AuthError | null }>;
   /** Leaves recovery mode once the new password is saved. */
   endRecovery: () => void;
   signOut: () => Promise<void>;
@@ -97,17 +121,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = async (email: string, password: string) => {
     const supabase = getSupabase();
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: callbackUrl('signup') },
+    });
+    return { error, needsConfirmation: !error && !data.session };
+  };
+
+  const resendConfirmation = async (email: string) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: callbackUrl('signup') },
+    });
+    return { error };
+  };
+
+  const sendPhoneCode = async (phoneE164: string) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.auth.signInWithOtp({
+      phone: phoneE164,
+      options: { channel: 'sms', shouldCreateUser: true },
+    });
+    return { error };
+  };
+
+  const verifyPhoneCode = async (phoneE164: string, code: string) => {
+    const supabase = getSupabase();
+    const { error } = await supabase.auth.verifyOtp({
+      phone: phoneE164,
+      token: code.replace(/\s/g, ''),
+      type: 'sms',
+    });
     return { error };
   };
 
   const resetPassword = async (email: string) => {
     const supabase = getSupabase();
+    // The callback exchanges the code and Supabase emits PASSWORD_RECOVERY.
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      // Must match an allowed redirect URL in the Supabase project and the
-      // `scheme` declared in app.json. The callback exchanges the code and
-      // emits PASSWORD_RECOVERY.
-      redirectTo: Linking.createURL('/callback'),
+      redirectTo: callbackUrl('recovery'),
     });
     return { error };
   };
@@ -151,6 +206,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         recoveryMode,
         signInWithPassword,
         signUp,
+        resendConfirmation,
+        sendPhoneCode,
+        verifyPhoneCode,
         resetPassword,
         updatePassword,
         endRecovery,

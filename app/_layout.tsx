@@ -6,7 +6,15 @@ import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-san
 import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
 import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider as ExpoThemeProvider, useRouter, useSegments } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider as ExpoThemeProvider,
+  usePathname,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -17,6 +25,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
+import { signInHref, takePendingReturnTo } from '@/lib/return-to';
 import { isPublicRoute } from '@/lib/routing';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { fontFiles } from '@/theme/tokens';
@@ -37,6 +46,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const { loading, user, onboardingCompleted, recoveryMode } = useAuth();
   const router = useRouter();
   const segments = useSegments();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (loading) return;
@@ -57,7 +67,8 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       // Anyone can browse the public routes without an account.
       if (isPublicRoute(segments)) return;
       if (!inAuth || authSegment === 'onboarding') {
-        router.replace('/(auth)/signin' as any);
+        // Come back to the protected page after signing in.
+        router.replace(signInHref(inAuth ? null : pathname) as any);
       }
       return;
     }
@@ -71,9 +82,10 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     }
 
     if (inAuth) {
-      router.replace('/(tabs)' as any);
+      // Back to where the visitor was asked to sign in, or the home feed.
+      router.replace((takePendingReturnTo() ?? '/(tabs)') as any);
     }
-  }, [loading, user, onboardingCompleted, recoveryMode, segments, router]);
+  }, [loading, user, onboardingCompleted, recoveryMode, segments, pathname, router]);
 
   if (loading) {
     return null;

@@ -45,7 +45,10 @@
     "callback": {
       "title": "Bezig met inloggen...",
       "success": "Welkom terug!",
-      "error": "Inloggen mislukt. Probeer het opnieuw."
+      "error": "Inloggen mislukt. Probeer het opnieuw.",
+      "confirmedSignIn": "Je e-mailadres is bevestigd. Log in om verder te gaan.",
+      "expired": "Deze link is verlopen. Log in om een nieuwe bevestigingsmail te krijgen.",
+      "recoveryExpired": "Deze link is verlopen. Vraag een nieuwe aan."
     },
     "signout": { "confirm": "Weet je zeker dat je wilt uitloggen?" },
     "onboarding": {
@@ -71,8 +74,58 @@
       "emailRequired": "Vul je e-mailadres in.",
       "emailInvalid": "Vul een geldig e-mailadres in.",
       "passwordRequired": "Vul je wachtwoord in.",
-      "passwordShort": "Het wachtwoord moet minstens 6 tekens bevatten.",
-      "passwordMismatch": "De wachtwoorden komen niet overeen."
+      "passwordShort": "Het wachtwoord moet minstens {{min}} tekens bevatten.",
+      "passwordMismatch": "De wachtwoorden komen niet overeen.",
+      "emailTooLong": "Een e-mailadres mag hoogstens {{emailMax}} tekens hebben.",
+      "passwordLong": "Het wachtwoord mag hoogstens {{max}} tekens hebben.",
+      "passwordSpaces": "Het wachtwoord mag niet met een spatie beginnen of eindigen.",
+      "passwordCharacters": "Gebruik alleen letters zonder accenten, cijfers en symbolen (geen emoji)."
+    },
+    "passwordRules": "{{min}}–{{max}} tekens: letters zonder accenten, cijfers en symbolen.",
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen",
+    "methodEmail": "E-mail",
+    "methodPhone": "Telefoon",
+    "phone": {
+      "label": "Telefoonnummer",
+      "hint": "We sturen je een code van {{codeLength}} cijfers per sms. Bonaireaanse nummers kun je zonder +599 invullen. Een nieuw nummer maakt een nieuw account aan.",
+      "required": "Vul je telefoonnummer in.",
+      "sendCode": "Code versturen",
+      "codeSent": "We hebben een code per sms gestuurd naar {{phone}}.",
+      "codeLabel": "Code",
+      "verify": "Doorgaan",
+      "resend": "Code opnieuw sturen",
+      "resendIn": "Code opnieuw sturen over {{seconds}} s",
+      "changeNumber": "Ander nummer",
+      "codeRequired": "Vul de code uit de sms in.",
+      "codeInvalid": "De code heeft {{codeLength}} cijfers.",
+      "sendError": "De code kon niet worden verstuurd. Probeer het opnieuw.",
+      "verifyError": "De code kon niet worden gecontroleerd. Probeer het opnieuw."
+    },
+    "errors": {
+      "invalidCredentials": "Onjuist e-mailadres of wachtwoord.",
+      "emailNotConfirmed": "Bevestig eerst je e-mailadres via de link die we je stuurden.",
+      "alreadyRegistered": "Er bestaat al een account met dit e-mailadres. Log in.",
+      "tooManyEmails": "Te veel e-mails verstuurd. Wacht een paar minuten en probeer het opnieuw.",
+      "tooManyAttempts": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+      "weakPassword": "Dit wachtwoord is te zwak. Kies een langer wachtwoord.",
+      "samePassword": "Het nieuwe wachtwoord moet anders zijn dan het huidige.",
+      "signupDisabled": "Er kunnen nu geen nieuwe accounts worden aangemaakt.",
+      "network": "Geen verbinding. Controleer je internet en probeer het opnieuw.",
+      "codeExpired": "Onjuiste of verlopen code. Controleer hem of vraag een nieuwe aan.",
+      "tooManySms": "Te veel codes verstuurd. Wacht een paar minuten en probeer het opnieuw.",
+      "smsFailed": "We konden dit nummer geen sms sturen. Controleer het en probeer het opnieuw.",
+      "phoneDisabled": "Inloggen met een telefoonnummer is nu niet beschikbaar."
+    },
+    "confirm": {
+      "title": "Controleer je e-mail",
+      "body": "We hebben een bevestigingslink gestuurd naar {{email}}. Open die om je account te activeren.",
+      "spamHint": "Niet gevonden? Kijk in je spammap.",
+      "resend": "E-mail opnieuw sturen",
+      "resendIn": "Opnieuw sturen over {{seconds}} s",
+      "resent": "E-mail opnieuw verstuurd.",
+      "resendError": "De e-mail kon niet opnieuw worden verstuurd. Probeer het opnieuw.",
+      "backToSignIn": "Terug naar inloggen"
     },
     "forgot": {
       "title": "Wachtwoord vergeten",
@@ -139,6 +192,7 @@
     "save": "Wijzigingen opslaan",
     "cancel": "Annuleren",
     "changePassword": "Wachtwoord wijzigen",
+    "signInPhone": "Telefoon om in te loggen",
     "saveError": "Je profiel kon niet worden opgeslagen. Probeer het opnieuw.",
     "displayNameRequired": "Vul de naam in die anderen te zien krijgen",
     "phoneInvalid": "Vul een geldig nummer in, bijv. 701 1234 of +31 6 1234 5678",

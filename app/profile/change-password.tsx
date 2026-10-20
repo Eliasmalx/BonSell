@@ -1,115 +1,53 @@
-import { useTranslation } from 'react-i18next';
-import { Keyboard, StyleSheet } from 'react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
 
+import { FormScrollView } from '@/components/form-scroll-view';
+import { NewPasswordForm } from '@/components/new-password-form';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedTextInput } from '@/components/themed-text-input';
-import { ThemedButton } from '@/components/themed-button';
 import { useAuth } from '@/lib/auth-provider';
-import { validatePasswordConfirmation } from '@/lib/auth-validation';
-import { spacing as Spacing, useTheme } from '@/theme/tokens';
+import { radius, spacing, useTheme } from '@/theme/tokens';
 
 export default function ChangePasswordScreen() {
   const { t } = useTranslation();
-  const { updatePassword } = useAuth();
   const { colors } = useTheme();
-
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { updatePassword } = useAuth();
   const [success, setSuccess] = useState(false);
-
-  const handleSubmit = async () => {
-    Keyboard.dismiss();
-    const validationError = validatePasswordConfirmation(password, confirmPassword);
-    if (validationError) {
-      setError(t(`auth.validation.${validationError}`));
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    const { error: authError } = await updatePassword(password);
-    setLoading(false);
-
-    if (authError) {
-      setError(t('auth.changePassword.error'));
-      return;
-    }
-
-    setSuccess(true);
-    setPassword('');
-    setConfirmPassword('');
-  };
 
   return (
     <Screen title={t('auth.changePassword.title')}>
-      <ThemedView style={styles.container}>
-        <ThemedText variant="muted" style={styles.body}>
-          {t('auth.changePassword.subtitle')}
-        </ThemedText>
-
-        <ThemedTextInput
-          label={t('auth.changePassword.newPassword')}
-          placeholder={t('auth.signin.passwordPlaceholder')}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="new-password"
-          textContentType="newPassword"
+      <FormScrollView contentContainerStyle={styles.container}>
+        <ThemedText variant="bodySmall">{t('auth.changePassword.subtitle')}</ThemedText>
+        <NewPasswordForm
+          labels={{
+            password: t('auth.changePassword.newPassword'),
+            confirm: t('auth.changePassword.confirmPassword'),
+            submit: t('auth.changePassword.submit'),
+          }}
+          onSave={async (password) => {
+            setSuccess(false);
+            return updatePassword(password);
+          }}
+          onSaved={() => setSuccess(true)}
         />
-
-        <ThemedTextInput
-          label={t('auth.changePassword.confirmPassword')}
-          placeholder={t('auth.signin.passwordPlaceholder')}
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="new-password"
-          textContentType="newPassword"
-        />
-
-        {error && (
-          <ThemedText variant="muted" style={[styles.error, { color: colors.error }]}>
-            {error}
-          </ThemedText>
-        )}
-
-        {success && (
-          <ThemedText variant="muted" style={[styles.success, { color: colors.success }]}>
-            {t('auth.changePassword.success')}
-          </ThemedText>
-        )}
-
-        <ThemedButton
-          title={loading ? t('common.loading') : t('auth.changePassword.submit')}
-          onPress={handleSubmit}
-          disabled={loading}
-          fullWidth
-        />
-      </ThemedView>
+        {success ? (
+          <View
+            style={[styles.success, { backgroundColor: colors.primarySoft }]}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            <ThemedText style={{ color: colors.text }}>
+              {t('auth.changePassword.success')}
+            </ThemedText>
+          </View>
+        ) : null}
+      </FormScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: Spacing.three,
-    paddingTop: Spacing.two,
-  },
-  body: {
-    marginBottom: Spacing.two,
-  },
-  error: {
-    textAlign: 'center',
-  },
-  success: {
-    textAlign: 'center',
-  },
+  container: { gap: spacing.three, paddingTop: spacing.two },
+  success: { borderRadius: radius.md, padding: spacing.three },
 });

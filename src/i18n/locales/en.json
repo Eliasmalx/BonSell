@@ -52,7 +52,10 @@
     "callback": {
       "title": "Signing in...",
       "success": "Welcome back!",
-      "error": "Sign in failed. Please try again."
+      "error": "Sign in failed. Please try again.",
+      "confirmedSignIn": "Your email is confirmed. Sign in to continue.",
+      "expired": "This link has expired. Sign in to get a new confirmation email.",
+      "recoveryExpired": "This link has expired. Ask for a new one."
     },
     "onboarding": {
       "title": "Welcome to bon trato",
@@ -80,8 +83,58 @@
       "emailRequired": "Enter your email address.",
       "emailInvalid": "Enter a valid email address.",
       "passwordRequired": "Enter your password.",
-      "passwordShort": "Password must be at least 6 characters.",
-      "passwordMismatch": "Passwords do not match."
+      "passwordShort": "Password must be at least {{min}} characters.",
+      "passwordMismatch": "Passwords do not match.",
+      "emailTooLong": "Email addresses can have at most {{emailMax}} characters.",
+      "passwordLong": "Password can have at most {{max}} characters.",
+      "passwordSpaces": "Password can't start or end with a space.",
+      "passwordCharacters": "Use letters without accents, numbers and symbols only (no emoji)."
+    },
+    "passwordRules": "{{min}}–{{max}} characters: letters without accents, numbers and symbols.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "methodEmail": "Email",
+    "methodPhone": "Phone",
+    "phone": {
+      "label": "Phone number",
+      "hint": "We'll text you a {{codeLength}}-digit code. Bonaire numbers can be typed without +599. A new number creates a new account.",
+      "required": "Enter your phone number.",
+      "sendCode": "Send code",
+      "codeSent": "We sent a code by SMS to {{phone}}.",
+      "codeLabel": "Code",
+      "verify": "Continue",
+      "resend": "Resend code",
+      "resendIn": "Resend code in {{seconds}} s",
+      "changeNumber": "Change number",
+      "codeRequired": "Enter the code from the SMS.",
+      "codeInvalid": "The code has {{codeLength}} digits.",
+      "sendError": "Could not send the code. Please try again.",
+      "verifyError": "Could not verify the code. Please try again."
+    },
+    "errors": {
+      "invalidCredentials": "Wrong email or password.",
+      "emailNotConfirmed": "Confirm your email first: open the link we sent you.",
+      "alreadyRegistered": "There is already an account with this email. Sign in instead.",
+      "tooManyEmails": "Too many emails sent. Please wait a few minutes and try again.",
+      "tooManyAttempts": "Too many attempts. Please wait a moment and try again.",
+      "weakPassword": "This password is too weak. Choose a longer one.",
+      "samePassword": "The new password must be different from the current one.",
+      "signupDisabled": "New accounts can't be created right now.",
+      "network": "No connection. Check your internet and try again.",
+      "codeExpired": "Wrong or expired code. Check it or ask for a new one.",
+      "tooManySms": "Too many codes sent. Please wait a few minutes and try again.",
+      "smsFailed": "We couldn't text this number. Check it and try again.",
+      "phoneDisabled": "Signing in with a phone number isn't available right now."
+    },
+    "confirm": {
+      "title": "Check your email",
+      "body": "We sent a confirmation link to {{email}}. Open it to activate your account.",
+      "spamHint": "Can't find it? Check your spam folder.",
+      "resend": "Resend email",
+      "resendIn": "Resend in {{seconds}} s",
+      "resent": "Email sent again.",
+      "resendError": "Could not resend the email. Please try again.",
+      "backToSignIn": "Back to sign in"
     },
     "forgot": {
       "title": "Forgot password",
@@ -137,6 +190,7 @@
     "changeAvatar": "Change photo",
     "removeAvatar": "Remove photo",
     "changePassword": "Change password",
+    "signInPhone": "Sign-in phone",
     "phoneRevealed": "Show WhatsApp number",
     "phoneRevealedDesc": "Allow buyers to see your WhatsApp number on your listings",
     "phoneRevealedError": "Could not update your WhatsApp visibility. Please try again.",

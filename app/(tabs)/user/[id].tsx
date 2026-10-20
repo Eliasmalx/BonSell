@@ -24,6 +24,7 @@ import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getHomeGrid } from '@/lib/home-grid';
 import { orderedImagePaths } from '@/lib/listing-images';
 import { fetchReviews, type Review } from '@/lib/ratings';
+import { signInHref } from '@/lib/return-to';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 
@@ -146,7 +147,7 @@ export default function UserProfileScreen() {
 
   const handleToggleFavorite = (listingId: string) => {
     if (!signedIn) {
-      router.push('/(auth)/signin' as any);
+      router.push(signInHref(`/user/${id}`) as any);
       return;
     }
     void toggleFavorite(listingId);

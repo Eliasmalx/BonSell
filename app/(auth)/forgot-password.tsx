@@ -1,126 +1,112 @@
-import { useTranslation } from 'react-i18next';
-import { Keyboard, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
+import { FormScrollView } from '@/components/form-scroll-view';
 import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemedButton } from '@/components/themed-button';
-import { Colors, Spacing } from '@/constants/theme';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedTextInput } from '@/components/themed-text-input';
+import { authErrorKey } from '@/lib/auth-errors';
 import { useAuth } from '@/lib/auth-provider';
-import { validateEmail } from '@/lib/auth-validation';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { MAX_EMAIL_LENGTH, authLimits, validateEmail } from '@/lib/auth-validation';
+import { radius, spacing, useTheme } from '@/theme/tokens';
 
 export default function ForgotPasswordScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { resetPassword } = useAuth();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
 
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
   const handleSubmit = async () => {
     Keyboard.dismiss();
     const validationError = validateEmail(email);
-    if (validationError) {
-      setError(t(`auth.validation.${validationError}`));
-      return;
-    }
+    setFieldError(validationError ? t(`auth.validation.${validationError}`, authLimits) : null);
+    setServerError(null);
+    if (validationError) return;
 
     setLoading(true);
-    setError(null);
-
-    const { error: authError } = await resetPassword(email.trim());
+    const { error } = await resetPassword(email.trim());
     setLoading(false);
-
-    if (authError) {
-      setError(t('auth.forgot.error'));
+    if (error) {
+      setServerError(t(authErrorKey(error, 'forgot')));
       return;
     }
     setSent(true);
   };
 
+  const backToSignIn = () => router.replace('/(auth)/signin' as any);
+
   if (sent) {
     return (
       <Screen title={t('auth.forgot.sentTitle')}>
-        <ThemedView style={styles.container}>
-          <ThemedText variant="muted" style={styles.body}>
-            {t('auth.forgot.sentBody', { email: email.trim() })}
-          </ThemedText>
+        <View style={styles.container}>
+          <ThemedText>{t('auth.forgot.sentBody', { email: email.trim() })}</ThemedText>
+          <ThemedText variant="bodySmall">{t('auth.confirm.spamHint')}</ThemedText>
           <ThemedButton
             title={t('auth.forgot.backToSignIn')}
-            onPress={() => router.replace('/(auth)/signin' as any)}
+            onPress={backToSignIn}
             variant="outline"
             fullWidth
           />
-        </ThemedView>
+        </View>
       </Screen>
     );
   }
 
   return (
     <Screen title={t('auth.forgot.title')}>
-      <ThemedView style={styles.container}>
-        <ThemedText variant="muted" style={styles.body}>
-          {t('auth.forgot.subtitle')}
-        </ThemedText>
-
-        <ThemedTextInput
-          label={t('auth.forgot.emailLabel')}
-          placeholder={t('auth.signin.emailPlaceholder')}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          textContentType="emailAddress"
-        />
-
-        {error && (
-          <ThemedText variant="muted" style={[styles.error, { color: theme.danger }]}>
-            {error}
-          </ThemedText>
-        )}
-
+      <FormScrollView contentContainerStyle={styles.container}>
+        <ThemedText variant="bodySmall">{t('auth.forgot.subtitle')}</ThemedText>
+        <View>
+          <ThemedTextInput
+            label={t('auth.forgot.emailLabel')}
+            placeholder={t('auth.signin.emailPlaceholder')}
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
+            maxLength={MAX_EMAIL_LENGTH}
+            onSubmitEditing={() => void handleSubmit()}
+            error={fieldError}
+          />
+        </View>
+        {serverError ? (
+          <View
+            style={[styles.message, { borderColor: colors.error }]}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            <ThemedText style={{ color: colors.error }}>{serverError}</ThemedText>
+          </View>
+        ) : null}
         <ThemedButton
           title={loading ? t('common.loading') : t('auth.forgot.send')}
-          onPress={handleSubmit}
+          onPress={() => void handleSubmit()}
           disabled={loading}
           fullWidth
         />
-
-        <Pressable
-          onPress={() => router.replace('/(auth)/signin' as any)}
-          accessibilityRole="button"
-          accessibilityLabel={t('auth.forgot.backToSignIn')}
-          style={styles.link}
-        >
-          <ThemedText variant="muted" style={{ color: theme.primary }}>
+        <Pressable onPress={backToSignIn} accessibilityRole="button" style={styles.link}>
+          <ThemedText variant="label" style={{ color: colors.primary }}>
             {t('auth.forgot.backToSignIn')}
           </ThemedText>
         </Pressable>
-      </ThemedView>
+      </FormScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: Spacing.three,
-    paddingTop: Spacing.two,
-  },
-  body: {
-    marginBottom: Spacing.two,
-  },
-  error: {
-    textAlign: 'center',
-  },
-  link: {
-    alignItems: 'center',
-    paddingVertical: Spacing.two,
-  },
+  container: { gap: spacing.three, paddingTop: spacing.two },
+  message: { borderWidth: 1, borderRadius: radius.md, padding: spacing.three },
+  link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });
