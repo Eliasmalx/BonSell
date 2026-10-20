@@ -179,7 +179,9 @@ export default function UserProfileScreen() {
           accessibilityLabel={`${item.title}, ${priceLabel}`}
           isFavorite={favoriteIds.has(listingId)}
           onToggleFavorite={() => handleToggleFavorite(listingId)}
-          favoriteLabel={t('listing.favorite')}
+          favoriteLabel={
+            favoriteIds.has(listingId) ? t('listing.unfavorite') : t('listing.favorite')
+          }
         />
       </View>
     );

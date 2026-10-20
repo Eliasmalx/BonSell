@@ -7,6 +7,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -35,6 +36,7 @@ import {
 } from '@/lib/listing-contact';
 import { getRateLimit, rateLimitMessage } from '@/lib/rate-limits';
 import { signInHref } from '@/lib/return-to';
+import { listingShareMessage, listingShareUrl } from '@/lib/share';
 import { useSupabase } from '@/lib/supabase';
 import { fontFamily, radius, spacing, useTheme } from '@/theme/tokens';
 
@@ -85,6 +87,7 @@ export default function ListingDetailScreen() {
   const [contact, setContact] = useState<{ key: string; digits: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
 
   // Reloaded on every focus (e.g. back from "Edit"); the spinner only shows
   // when there is nothing of this listing on screen yet.
@@ -150,6 +153,16 @@ export default function ListingDetailScreen() {
   // Only signed-in non-owners can see a seller's contact (enforced by the RPC).
   const sellerId: string | undefined = listing?.user_id;
   const viewerId = user?.id;
+
+  // One view per visit of this screen (not per refocus), never from the seller
+  // (the database ignores the owner too).
+  const countedViewFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!supabase || !id || !sellerId || viewerId === sellerId) return;
+    if (countedViewFor.current === String(id)) return;
+    countedViewFor.current = String(id);
+    void supabase.rpc('increment_listing_views', { p_listing: id });
+  }, [supabase, id, sellerId, viewerId]);
   const contactKey = `${id}:${viewerId}`;
   useEffect(() => {
     if (!supabase || !id || !sellerId || !viewerId || viewerId === sellerId) return;
@@ -231,6 +244,36 @@ export default function ListingDetailScreen() {
       setListing((current: any) => ({ ...current, status }));
     }
     setBusy(false);
+  };
+
+  const handleShare = async () => {
+    if (!listing) return;
+    setShareNotice(null);
+    const url = listingShareUrl(String(id), {
+      webOrigin: Platform.OS === 'web' ? globalThis.location?.origin : null,
+      publicWebUrl: process.env.EXPO_PUBLIC_WEB_URL,
+    });
+    const message = listingShareMessage(
+      {
+        title: listing.title,
+        priceLabel: formatPrice(listing.price_cents),
+        appName: t('common.appName'),
+      },
+      url,
+    );
+    try {
+      await Share.share(
+        url ? { title: listing.title, message, url } : { title: listing.title, message },
+      );
+    } catch {
+      // Browsers without the Web Share API: copy the link instead.
+      try {
+        await globalThis.navigator?.clipboard?.writeText(url ?? message);
+        setShareNotice(t('listing.linkCopied'));
+      } catch {
+        setShareNotice(t('listing.shareError'));
+      }
+    }
   };
 
   const handleReport = () => {
@@ -326,6 +369,12 @@ export default function ListingDetailScreen() {
           <ThemedText variant="label">{t(`listing.status.${status}`)}</ThemedText>
         </View>
       </View>
+      <View style={styles.viewsRow}>
+        <Ionicons name="eye-outline" size={16} color={colors.textSecondary} />
+        <ThemedText variant="bodySmall">
+          {t('listing.views', { count: listing.views_count ?? 0 })}
+        </ThemedText>
+      </View>
       <View style={styles.actionRow}>
         {status === 'active' ? (
           <>
@@ -379,24 +428,43 @@ export default function ListingDetailScreen() {
         <Text style={[styles.price, { color: colors.primary }]}>
           {formatPrice(listing.price_cents)}
         </Text>
-        <Pressable
-          onPress={handleToggleFavorite}
-          accessibilityRole="button"
-          accessibilityLabel={t('listing.favorite')}
-          accessibilityState={{ selected: isFavorite }}
-          style={({ pressed }) => [
-            styles.favorite,
-            { borderColor: colors.border, backgroundColor: colors.surface },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Ionicons
-            name={isFavorite ? 'heart' : 'heart-outline'}
-            size={22}
-            color={isFavorite ? colors.accent : colors.text}
-          />
-        </Pressable>
+        <View style={styles.iconActions}>
+          <Pressable
+            onPress={() => void handleShare()}
+            accessibilityRole="button"
+            accessibilityLabel={t('listing.share')}
+            style={({ pressed }) => [
+              styles.favorite,
+              { borderColor: colors.border, backgroundColor: colors.surface },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name="share-social-outline" size={22} color={colors.text} />
+          </Pressable>
+          <Pressable
+            onPress={handleToggleFavorite}
+            accessibilityRole="button"
+            accessibilityLabel={isFavorite ? t('listing.unfavorite') : t('listing.favorite')}
+            accessibilityState={{ selected: isFavorite }}
+            style={({ pressed }) => [
+              styles.favorite,
+              { borderColor: colors.border, backgroundColor: colors.surface },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons
+              name={isFavorite ? 'heart' : 'heart-outline'}
+              size={22}
+              color={isFavorite ? colors.accent : colors.text}
+            />
+          </Pressable>
+        </View>
       </View>
+      {shareNotice ? (
+        <ThemedText variant="bodySmall" accessibilityLiveRegion="polite">
+          {shareNotice}
+        </ThemedText>
+      ) : null}
       <ThemedText variant="h2">{listing.title}</ThemedText>
       {meta ? (
         <View style={styles.metaRow}>
@@ -600,6 +668,8 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
     flexShrink: 1,
   },
+  iconActions: { flexDirection: 'row', gap: spacing.two },
+  viewsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.one },
   favorite: {
     width: 44,
     height: 44,

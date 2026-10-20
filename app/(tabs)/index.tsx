@@ -331,7 +331,7 @@ export default function HomeScreen() {
           accessibilityLabel={`${item.title}, ${itemPrice}`}
           isFavorite={favoriteIds.has(item.id)}
           onToggleFavorite={() => handleToggleFavorite(item.id)}
-          favoriteLabel={t('listing.favorite')}
+          favoriteLabel={favoriteIds.has(item.id) ? t('listing.unfavorite') : t('listing.favorite')}
         />
       </View>
     );
