@@ -466,6 +466,34 @@
     },
     "details": "Detalles",
     "detailsPlaceholder": "Información adicional...",
-    "submitError": "No se pudo enviar el reporte. Inténtalo de nuevo."
+    "submitError": "No se pudo enviar la denuncia. Inténtalo de nuevo.",
+    "title": {
+      "listing": "Denunciar anuncio",
+      "user": "Denunciar usuario",
+      "message": "Denunciar mensaje"
+    },
+    "targetLabel": {
+      "listing": "Anuncio",
+      "user": "Usuario",
+      "message": "Mensaje"
+    },
+    "reasonRequired": "Elige un motivo.",
+    "privacy": "Solo nuestros moderadores ven las denuncias. A la persona denunciada no se le dice quién la denunció.",
+    "submit": "Enviar denuncia",
+    "sentTitle": "Gracias por tu denuncia",
+    "sentBody": "Nuestros moderadores la revisarán. No tienes que hacer nada más.",
+    "alreadyTitle": "Ya lo denunciaste",
+    "alreadyBody": "Ya lo denunciaste y lo estamos revisando.",
+    "back": "Volver",
+    "notFound": "Este contenido ya no está disponible.",
+    "reportUser": "Denunciar a este usuario",
+    "reportUserNamed": "Denunciar a {{name}}",
+    "reportMessage": "Denunciar mensaje"
+  },
+  "safety": {
+    "title": "Compra y vende con seguridad",
+    "meetInPublic": "Queda en un lugar público y revisa el artículo antes de pagar.",
+    "noAdvancePayment": "Nunca pagues por adelantado ni envíes dinero a alguien que no conoces en persona.",
+    "noCodes": "Nunca compartas códigos que recibas por SMS o email, ni siquiera con el vendedor o con bon trato."
   }
 }

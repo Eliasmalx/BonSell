@@ -1,8 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import { FlashList } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ListingCard } from '@/components/listing-card';
 import { RatingSummary } from '@/components/rating-summary';
@@ -23,7 +24,9 @@ import { useFormatPrice } from '@/hooks/use-format-price';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getHomeGrid } from '@/lib/home-grid';
 import { orderedImagePaths } from '@/lib/listing-images';
+import { useAuth } from '@/lib/auth-provider';
 import { fetchReviews, type Review } from '@/lib/ratings';
+import { reportHref } from '@/lib/reports';
 import { signInHref } from '@/lib/return-to';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
@@ -35,6 +38,8 @@ export default function UserProfileScreen() {
   const { colors } = useTheme();
   const formatPrice = useFormatPrice();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useAuth();
+  const viewerId = user?.id;
   const { width, mode, isMobile, horizontalPadding, maxContentWidth } = useResponsiveLayout();
   const grid = getHomeGrid(width, mode, horizontalPadding, maxContentWidth);
   const halfGap = grid.gap / 2;
@@ -236,6 +241,22 @@ export default function UserProfileScreen() {
             <EmptyState title={t('user.noListings')} />
           </View>
         }
+        ListFooterComponent={
+          // Anyone but the user themselves can report a profile (signing in first if needed).
+          viewerId === id ? null : (
+            <Pressable
+              onPress={() => {
+                const href = reportHref({ type: 'user', id: String(id) });
+                router.push((viewerId ? href : signInHref(href)) as any);
+              }}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.reportLink, pressed && styles.pressed]}
+            >
+              <Ionicons name="flag-outline" size={16} color={colors.textSecondary} />
+              <ThemedText variant="bodySmall">{t('report.reportUser')}</ThemedText>
+            </Pressable>
+          )
+        }
         contentContainerStyle={{
           paddingHorizontal: grid.sidePadding - halfGap,
           paddingTop: spacing.four,
@@ -255,4 +276,14 @@ const styles = StyleSheet.create({
   centered: { textAlign: 'center' },
   section: { gap: spacing.two, borderTopWidth: 1, paddingTop: spacing.four },
   listingsTitle: { marginTop: spacing.two },
+  reportLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    gap: spacing.one,
+    minHeight: 44,
+    paddingHorizontal: spacing.two,
+    marginTop: spacing.three,
+  },
+  pressed: { opacity: 0.8 },
 });

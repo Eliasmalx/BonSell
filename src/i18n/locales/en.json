@@ -420,7 +420,35 @@
     },
     "details": "Details",
     "detailsPlaceholder": "Additional information...",
-    "submitError": "Could not submit the report. Please try again."
+    "submitError": "Could not submit the report. Please try again.",
+    "title": {
+      "listing": "Report listing",
+      "user": "Report user",
+      "message": "Report message"
+    },
+    "targetLabel": {
+      "listing": "Listing",
+      "user": "User",
+      "message": "Message"
+    },
+    "reasonRequired": "Choose a reason.",
+    "privacy": "Only our moderators see reports. The person you report is not told who reported them.",
+    "submit": "Send report",
+    "sentTitle": "Thanks for your report",
+    "sentBody": "Our moderators will review it. You don't need to do anything else.",
+    "alreadyTitle": "Already reported",
+    "alreadyBody": "You already reported this and we are reviewing it.",
+    "back": "Back",
+    "notFound": "This content is no longer available.",
+    "reportUser": "Report this user",
+    "reportUserNamed": "Report {{name}}",
+    "reportMessage": "Report message"
+  },
+  "safety": {
+    "title": "Stay safe",
+    "meetInPublic": "Meet in a public place and check the item before paying.",
+    "noAdvancePayment": "Never pay in advance or send money to someone you haven't met.",
+    "noCodes": "Never share codes you receive by SMS or email, not even with the seller or with bon trato."
   },
   "myListings": {
     "fetchError": "Could not load your listings",

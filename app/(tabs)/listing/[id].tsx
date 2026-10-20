@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 
 import { ListingGallery } from '@/components/listing-gallery';
+import { SafetyTips } from '@/components/safety-tips';
 import { Screen } from '@/components/screen';
 import { EmptyState, LoadingState } from '@/components/states';
 import { ThemedButton } from '@/components/themed-button';
@@ -464,6 +465,9 @@ export default function ListingDetailScreen() {
     </Pressable>
   );
 
+  // Shown to buyers before they get in touch.
+  const safetyTips = isOwner ? null : <SafetyTips />;
+
   const publishedNotice =
     published === '1' && !publishedNoticeHidden ? (
       <View
@@ -512,6 +516,7 @@ export default function ListingDetailScreen() {
                 {actionErrorText}
                 {reportLink}
               </View>
+              {safetyTips}
               {ownerPanel}
               {seller}
             </View>
@@ -521,6 +526,7 @@ export default function ListingDetailScreen() {
             <ListingGallery images={images} title={listing.title} maxHeight={galleryMaxHeight} />
             {summary}
             {actionErrorText}
+            {safetyTips}
             {ownerPanel}
             {seller}
             {description}

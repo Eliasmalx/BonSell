@@ -7,6 +7,7 @@ import { ChatComposer } from '@/components/chat-composer';
 import { ChatHeader } from '@/components/chat-header';
 import { MessageBubble } from '@/components/message-bubble';
 import { RateUserPanel } from '@/components/rate-user-panel';
+import { SafetyTips } from '@/components/safety-tips';
 import { Screen } from '@/components/screen';
 import { PUBLIC_PROFILE_FIELDS, type PublicProfile } from '@/components/seller-summary';
 import { ErrorState, LoadingState } from '@/components/states';
@@ -28,6 +29,7 @@ import {
 } from '@/lib/chat-thread';
 import { getRateLimit, rateLimitMessage } from '@/lib/rate-limits';
 import { canRateConversation, hasRatedConversation, submitRating } from '@/lib/ratings';
+import { reportHref } from '@/lib/reports';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 
@@ -261,6 +263,11 @@ export default function ChatThread() {
               : undefined
           }
           onRetry={() => retry(item)}
+          onReport={
+            item.sender_id !== userId && item.status === 'sent'
+              ? () => router.push(reportHref({ type: 'message', id: item.id }) as any)
+              : undefined
+          }
         />
       </View>
     );
@@ -276,6 +283,11 @@ export default function ChatThread() {
             if (otherPerson) router.push(`/user/${otherPerson.id}` as any);
           }}
           onOpenListing={() => router.push(`/listing/${conversation.listing_id}` as any)}
+          onReport={
+            otherPerson
+              ? () => router.push(reportHref({ type: 'user', id: otherPerson.id }) as any)
+              : undefined
+          }
         />
         {otherPerson ? (
           <RateUserPanel
@@ -297,11 +309,15 @@ export default function ChatThread() {
           extraData={seenId}
           contentContainerStyle={[styles.list, messages.length === 0 && styles.listEmpty]}
           ListEmptyComponent={
-            <Text style={[styles.empty, { color: colors.textSecondary }]}>
-              {t('chat.startConversation', {
-                name: otherPerson?.display_name || t('chat.unknownUser'),
-              })}
-            </Text>
+            // Before the first message: who to greet, and how to stay safe.
+            <View style={styles.emptyContent}>
+              <Text style={[styles.empty, { color: colors.textSecondary }]}>
+                {t('chat.startConversation', {
+                  name: otherPerson?.display_name || t('chat.unknownUser'),
+                })}
+              </Text>
+              <SafetyTips />
+            </View>
           }
           keyboardShouldPersistTaps="handled"
         />
@@ -317,6 +333,7 @@ const styles = StyleSheet.create({
   list: { paddingVertical: spacing.three },
   // Inverted lists already flip ListEmptyComponent back upright.
   listEmpty: { flexGrow: 1, justifyContent: 'center' },
+  emptyContent: { gap: spacing.three },
   item: { gap: spacing.two, paddingTop: spacing.two },
   dayRow: { alignItems: 'center', paddingVertical: spacing.one },
   day: {

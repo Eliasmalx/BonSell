@@ -336,7 +336,35 @@
     },
     "details": "Details",
     "detailsPlaceholder": "Aanvullende informatie...",
-    "submitError": "Het rapport kon niet worden verzonden. Probeer het opnieuw."
+    "submitError": "Het rapport kon niet worden verzonden. Probeer het opnieuw.",
+    "title": {
+      "listing": "Advertentie melden",
+      "user": "Gebruiker melden",
+      "message": "Bericht melden"
+    },
+    "targetLabel": {
+      "listing": "Advertentie",
+      "user": "Gebruiker",
+      "message": "Bericht"
+    },
+    "reasonRequired": "Kies een reden.",
+    "privacy": "Alleen onze moderators zien meldingen. De gemelde persoon krijgt niet te horen wie hem heeft gemeld.",
+    "submit": "Melding versturen",
+    "sentTitle": "Bedankt voor je melding",
+    "sentBody": "Onze moderators bekijken het. Je hoeft verder niets te doen.",
+    "alreadyTitle": "Al gemeld",
+    "alreadyBody": "Je hebt dit al gemeld en we bekijken het.",
+    "back": "Terug",
+    "notFound": "Deze inhoud is niet meer beschikbaar.",
+    "reportUser": "Deze gebruiker melden",
+    "reportUserNamed": "{{name}} melden",
+    "reportMessage": "Bericht melden"
+  },
+  "safety": {
+    "title": "Blijf veilig",
+    "meetInPublic": "Spreek af op een openbare plek en controleer het artikel voordat je betaalt.",
+    "noAdvancePayment": "Betaal nooit vooruit en stuur geen geld naar iemand die je niet hebt ontmoet.",
+    "noCodes": "Deel nooit codes die je per sms of e-mail krijgt, ook niet met de verkoper of met bon trato."
   },
   "tabs": {
     "home": "Home",
