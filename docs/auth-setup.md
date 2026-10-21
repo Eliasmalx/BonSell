@@ -1,6 +1,6 @@
 # Auth email setup (SMTP with Resend)
 
-BonSell signs users in with **email + password** (`supabase.auth.signInWithPassword`
+bon trato signs users in with **email + password** (`supabase.auth.signInWithPassword`
 / `signUp`). Email magic links (`resetPasswordForEmail`) are reserved for **password
 recovery**: the user picks the magic link, the callback exchange emits
 `PASSWORD_RECOVERY`, and the app asks for a new password before entering.
@@ -15,9 +15,10 @@ this repository.
 ## 1. Resend
 
 1. Create an account at <https://resend.com>.
-2. Add and verify a sending (sub)domain, e.g. `auth.bonsell.com`, by adding the
+2. Add and verify a sending (sub)domain, e.g. `auth.<domain>` (the app's domain, once chosen), by adding the
    DNS records Resend provides: **SPF**, **DKIM** and **DMARC**.
-3. Create an API key. It is used as the SMTP password and must stay secret.
+3. Create an API key. It is used as the SMTP password and must stay secret: keep
+   it only in the Supabase dashboard, never in the app's `.env`.
 
 ## 2. Supabase — SMTP settings
 
@@ -30,8 +31,8 @@ Dashboard: **Authentication → Emails → SMTP Settings** (or the Management AP
 | Port        | `465` (SSL) or `587` (STARTTLS)  |
 | Username    | `resend`                         |
 | Password    | the Resend API key               |
-| Sender name | `BonSell`                        |
-| Sender email| `no-reply@auth.bonsell.com`      |
+| Sender name | `bon trato`                      |
+| Sender email| `no-reply@auth.<domain>`         |
 
 With a custom SMTP the "only pre-authorized addresses" restriction no longer
 applies.

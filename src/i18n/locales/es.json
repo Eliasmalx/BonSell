@@ -514,5 +514,100 @@
     "title": "Página no encontrada",
     "description": "Este enlace no funciona o la página ya no existe.",
     "goHome": "Ir a la página de inicio"
+  },
+  "legal": {
+    "section": "Legal",
+    "contact": "Contacto",
+    "contactDescription": "Preguntas, denuncias de abusos o solicitudes de privacidad",
+    "lastUpdated": "Última actualización: {{date}}",
+    "consent": "Al continuar aceptas las <terms>Condiciones de uso</terms> y la <privacy>Política de privacidad</privacy>.",
+    "privacy": {
+      "title": "Política de privacidad",
+      "intro": "Esta política explica qué datos personales recoge bon trato, para qué y qué puedes hacer al respecto. bon trato lo gestiona {{operator}} (\"nosotros\"). Preguntas: {{email}}.",
+      "sections": [
+        {
+          "title": "Qué datos recogemos",
+          "body": "• Cuenta: tu email o tu número de teléfono, para iniciar sesión. Nunca se muestra a otros usuarios.\n• Perfil: nombre visible, zona, una bio breve y, si la añades, una foto de perfil. Son públicos.\n• Teléfono y WhatsApp (opcional): solo se muestran a usuarios con sesión iniciada en tus anuncios si eliges compartir tu número.\n• Anuncios: título, descripción, precio, categoría, zona, estado y fotos. Los anuncios activos son públicos.\n• Mensajes: tus chats con otros usuarios. Solo pueden leerlos las personas de la conversación, salvo que una de ellas la denuncie.\n• Las valoraciones que das y recibes, que son públicas; tus favoritos y las denuncias que envías, que son privados.\n• Datos técnicos necesarios para el servicio, como tu sesión y los registros de nuestro proveedor de alojamiento (por ejemplo, la dirección IP y la hora de una petición)."
+        },
+        {
+          "title": "Para qué los usamos",
+          "body": "• Para darte el servicio en el que te registraste: tu cuenta, anuncios, chat y valoraciones (ejecución de un contrato).\n• Para que el mercado sea seguro: límites contra el spam y la recogida masiva, la gestión de denuncias y la retirada de contenido que incumple las condiciones (interés legítimo).\n• Para enviarte los emails y SMS que tu cuenta necesita, como códigos de confirmación o el cambio de contraseña (ejecución de un contrato).\nNo vendemos tus datos, no mostramos publicidad de terceros ni creamos perfiles. La app no tiene herramientas de analítica ni de publicidad."
+        },
+        {
+          "title": "Quién puede ver tus datos",
+          "body": "• Cualquiera, también visitantes sin cuenta: tu perfil público, tus anuncios activos y tus valoraciones.\n• Usuarios con sesión iniciada: tu número de teléfono o WhatsApp en tus anuncios, solo si elegiste compartirlo. Para evitar la recogida masiva, cada usuario puede ver como máximo 100 números al día.\n• Moderadores: los anuncios, perfiles y mensajes denunciados, y las propias denuncias.\n• Proveedores que tratan datos en nuestro nombre: Supabase (base de datos, inicio de sesión y almacenamiento de fotos), Resend (emails de la cuenta) y Twilio (SMS con códigos). Pueden guardar datos fuera del Caribe Neerlandés y de la Unión Europea; en ese caso nos basamos en sus contratos de encargo de tratamiento y en cláusulas contractuales tipo."
+        },
+        {
+          "title": "Fotos",
+          "body": "Las fotos se comprimen y se vuelven a codificar en tu dispositivo antes de subirse, lo que está pensado para eliminar datos incrustados como la ubicación GPS. Las fotos de los anuncios activos son públicas. Su dirección web puede seguir funcionando un tiempo después de pausar, vender o retirar un anuncio."
+        },
+        {
+          "title": "Cuánto tiempo los guardamos",
+          "body": "• Cuenta, perfil, anuncios y mensajes: mientras exista tu cuenta.\n• Denuncias: hasta 12 meses después de resolverse.\n• Registros para los límites contra el spam (por ejemplo, qué números de vendedores viste): 24 horas.\n• Registros del alojamiento: durante el periodo limitado que fijan nuestros proveedores."
+        },
+        {
+          "title": "En tu dispositivo",
+          "body": "La app guarda en tu dispositivo tu sesión, el idioma y el tema, para que sigas con la sesión iniciada y conserves tus ajustes. No se usan para rastrearte."
+        },
+        {
+          "title": "Tus derechos",
+          "body": "Puedes pedir acceder a tus datos personales, corregirlos, exportarlos o borrarlos, u oponerte a cómo los usamos. Casi todo lo puedes cambiar tú en Perfil. Para lo demás, incluido borrar tu cuenta, escribe a {{email}}. Respondemos en el plazo de un mes.\nTambién puedes reclamar ante la autoridad de protección de datos (para Bonaire: la Commissie toezicht bescherming persoonsgegevens BES)."
+        },
+        {
+          "title": "Edad",
+          "body": "bon trato no está pensado para menores de {{minimumAge}} años. No crees una cuenta si eres menor."
+        },
+        {
+          "title": "Cambios",
+          "body": "Si cambiamos esta política, actualizamos la fecha de arriba. Te avisamos en la app de los cambios importantes."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Condiciones de uso",
+      "intro": "Estas condiciones son el acuerdo entre tú y {{operator}}, que gestiona bon trato. Al crear una cuenta o usar la app, las aceptas. Preguntas: {{email}}.",
+      "sections": [
+        {
+          "title": "El servicio",
+          "body": "bon trato es un lugar donde la gente de Bonaire publica y encuentra anuncios clasificados. No somos parte de ningún trato: compradores y vendedores acuerdan directamente entre ellos, y no gestionamos pagos, envíos ni garantías."
+        },
+        {
+          "title": "Tu cuenta",
+          "body": "Debes tener al menos {{minimumAge}} años. Da datos correctos, no compartas tu contraseña ni tu teléfono y avísanos si otra persona usa tu cuenta. Eres responsable de lo que ocurra a través de tu cuenta."
+        },
+        {
+          "title": "Publicar anuncios",
+          "body": "Publica solo artículos o servicios que sean tuyos o que puedas ofrecer legalmente, con una descripción honesta, fotos reales y el precio real en dólares estadounidenses. Marca el anuncio como vendido, o páusalo, cuando ya no esté disponible."
+        },
+        {
+          "title": "Tolerancia cero con los abusos",
+          "body": "No toleramos el contenido inapropiado ni a los usuarios que acosan a otros. No puedes publicar ni enviar:\n• artículos o servicios ilegales, armas, drogas, productos robados o falsificados, o animales ofrecidos en contra de la ley;\n• estafas, anuncios falsos o peticiones de pago fuera de un trato real;\n• acoso, amenazas, discursos de odio, contenido sexual o violento;\n• spam, anuncios duplicados o publicidad que no sea un anuncio;\n• datos personales de otras personas, o contenido que no tienes derecho a usar."
+        },
+        {
+          "title": "Seguridad y denuncias",
+          "body": "Queda en un lugar público, revisa el artículo antes de pagar y nunca envíes dinero por adelantado a alguien que no conoces. Denuncia con el botón de denunciar cualquier anuncio, perfil o mensaje que incumpla estas normas. Las denuncias son privadas: la persona denunciada no ve quién las envió."
+        },
+        {
+          "title": "Moderación",
+          "body": "Revisamos las denuncias, normalmente en menos de 24 horas. Podemos retirar contenido, limitar funciones o cerrar cuentas que incumplan estas condiciones, con o sin aviso previo. Si crees que nos hemos equivocado, escribe a {{email}}."
+        },
+        {
+          "title": "Tu contenido",
+          "body": "Los derechos de tus anuncios y fotos siguen siendo tuyos. Nos permites guardarlos, mostrarlos y compartirlos (por ejemplo, en los enlaces que compartes) solo para que bon trato funcione y para darlo a conocer. Podemos retirar contenido en cualquier momento."
+        },
+        {
+          "title": "Responsabilidad",
+          "body": "Ofrecemos la app tal como es. En la medida en que la ley lo permita, no somos responsables de los artículos, de las personas con las que tratas ni de los tratos que cierras, ni de los daños causados por interrupciones temporales."
+        },
+        {
+          "title": "Baja",
+          "body": "Puedes dejar de usar bon trato cuando quieras y pedirnos que borremos tu cuenta en {{email}}. Podemos cerrar las cuentas que incumplan estas condiciones."
+        },
+        {
+          "title": "Cambios y ley aplicable",
+          "body": "Podemos cambiar estas condiciones. Actualizamos la fecha de arriba y te avisamos en la app de los cambios importantes. Estas condiciones se rigen por la ley aplicable en Bonaire (Caribe Neerlandés)."
+        }
+      ]
+    }
   }
 }

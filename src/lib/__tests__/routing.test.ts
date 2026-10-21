@@ -8,6 +8,8 @@ describe('isPublicRoute', () => {
     [['(tabs)', 'listing', '[id]']],
     [['(tabs)', 'user', '[id]']],
     [['+not-found']],
+    [['privacy']],
+    [['terms']],
   ])('allows %j without an account', (segments) => {
     expect(isPublicRoute(segments)).toBe(true);
   });

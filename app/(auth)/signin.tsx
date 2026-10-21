@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { FormScrollView } from '@/components/form-scroll-view';
@@ -293,6 +293,30 @@ export default function SignInScreen() {
             ) : null}
           </>
         )}
+
+        <ThemedText variant="bodySmall" style={styles.legalNotice}>
+          <Trans
+            i18nKey="legal.consent"
+            components={{
+              terms: (
+                <ThemedText
+                  variant="bodySmall"
+                  accessibilityRole="link"
+                  onPress={() => router.push('/terms')}
+                  style={[styles.legalLink, { color: colors.primary }]}
+                />
+              ),
+              privacy: (
+                <ThemedText
+                  variant="bodySmall"
+                  accessibilityRole="link"
+                  onPress={() => router.push('/privacy')}
+                  style={[styles.legalLink, { color: colors.primary }]}
+                />
+              ),
+            }}
+          />
+        </ThemedText>
       </FormScrollView>
     </Screen>
   );
@@ -338,4 +362,6 @@ const styles = StyleSheet.create({
     marginVertical: spacing.two,
   },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  legalNotice: { textAlign: 'center', marginTop: spacing.two },
+  legalLink: { textDecorationLine: 'underline' },
 });

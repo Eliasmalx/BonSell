@@ -514,5 +514,100 @@
     "title": "Page not found",
     "description": "This link is broken or the page no longer exists.",
     "goHome": "Go to the home page"
+  },
+  "legal": {
+    "section": "Legal",
+    "contact": "Contact us",
+    "contactDescription": "Questions, abuse reports or privacy requests",
+    "lastUpdated": "Last updated: {{date}}",
+    "consent": "By continuing you agree to the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "This policy explains which personal data bon trato collects, why, and what you can do about it. bon trato is run by {{operator}} (\"we\"). Questions: {{email}}.",
+      "sections": [
+        {
+          "title": "What we collect",
+          "body": "• Account: your email address or phone number, used to sign in. It is never shown to other users.\n• Profile: display name, area, a short bio and, if you add one, a profile photo. These are public.\n• Phone and WhatsApp (optional): shown to signed-in users on your listings only if you choose to share your number.\n• Listings: title, description, price, category, area, condition and photos. Active listings are public.\n• Messages: your chats with other users. Only the people in the conversation can read them, unless one of them reports it.\n• Ratings you give and receive, which are public; your favorites and the reports you send, which are private.\n• Technical data needed to run the service, such as your sign-in session and the logs kept by our hosting provider (for example the IP address and time of a request)."
+        },
+        {
+          "title": "Why we use it",
+          "body": "• To provide the service you signed up for: your account, listings, chat and ratings (performance of a contract).\n• To keep the marketplace safe: limits against spam and scraping, handling reports and removing content that breaks the terms (legitimate interest).\n• To send the emails and text messages your account needs, such as confirmation codes and password resets (performance of a contract).\nWe do not sell your data, show ads or build profiles. The app has no analytics or advertising trackers."
+        },
+        {
+          "title": "Who can see your data",
+          "body": "• Everyone, including visitors without an account: your public profile, your active listings and your ratings.\n• Signed-in users: your phone or WhatsApp number on your listings, only if you chose to share it. To prevent bulk collection, each user can see at most 100 numbers a day.\n• Moderators: reported listings, profiles and messages, and the reports themselves.\n• Providers that process data on our behalf: Supabase (database, sign-in and photo storage), Resend (account emails) and Twilio (text messages with codes). They may store data outside the Caribbean Netherlands and the European Union; in that case we rely on their data processing agreements and standard contractual clauses."
+        },
+        {
+          "title": "Photos",
+          "body": "Photos are compressed and re-encoded on your device before they are uploaded, which is designed to remove embedded data such as GPS location. Photos of active listings are public. Their web address may keep working for some time after a listing is paused, sold or removed."
+        },
+        {
+          "title": "How long we keep it",
+          "body": "• Account, profile, listings and messages: as long as your account exists.\n• Reports: up to 12 months after they are resolved.\n• Records used for the anti-spam limits (for example, which seller numbers you saw): 24 hours.\n• Hosting logs: for the limited period set by our providers."
+        },
+        {
+          "title": "On your device",
+          "body": "The app stores your sign-in session, language and theme on your device, so you stay signed in and keep your settings. They are not used for tracking."
+        },
+        {
+          "title": "Your rights",
+          "body": "You can ask to access, correct, export or delete your personal data, or object to how we use it. You can change most of it yourself in Profile. For anything else, including deleting your account, write to {{email}}. We answer within one month.\nYou can also complain to the data protection authority (for Bonaire: the Commissie toezicht bescherming persoonsgegevens BES)."
+        },
+        {
+          "title": "Age",
+          "body": "bon trato is not meant for anyone under {{minimumAge}}. Do not create an account if you are younger."
+        },
+        {
+          "title": "Changes",
+          "body": "If we change this policy, we update the date at the top. We tell you in the app about important changes."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "intro": "These terms are the agreement between you and {{operator}}, who runs bon trato. By creating an account or using the app, you accept them. Questions: {{email}}.",
+      "sections": [
+        {
+          "title": "The service",
+          "body": "bon trato is a place where people on Bonaire publish and find classified ads. We are not a party to any deal: buyers and sellers agree directly with each other, and we do not handle payments, delivery or guarantees."
+        },
+        {
+          "title": "Your account",
+          "body": "You must be at least {{minimumAge}} years old. Give correct information, keep your password and phone to yourself, and tell us if someone else uses your account. You are responsible for what happens through your account."
+        },
+        {
+          "title": "Publishing listings",
+          "body": "Only publish items or services that you own or may legally offer, with an honest description, real photos and the real price in US dollars. Mark a listing as sold, or pause it, when it is no longer available."
+        },
+        {
+          "title": "Zero tolerance for abuse",
+          "body": "We have zero tolerance for objectionable content and abusive users. You may not publish or send:\n• illegal items or services, weapons, drugs, stolen or counterfeit goods, or animals offered against the law;\n• scams, fake listings or requests to pay outside a real deal;\n• harassment, threats, hate speech, sexual or violent content;\n• spam, duplicate listings or advertising that is not a listing;\n• other people's personal data, or content you have no right to use."
+        },
+        {
+          "title": "Safety and reports",
+          "body": "Meet in a public place, check the item before you pay and never send money in advance to someone you do not know. Report any listing, profile or message that breaks these rules with the report button. Reports are private: the reported person does not see who sent them."
+        },
+        {
+          "title": "Moderation",
+          "body": "We review reports, normally within 24 hours. We may remove content, limit features or close accounts that break these terms, with or without notice. If you think we made a mistake, write to {{email}}."
+        },
+        {
+          "title": "Your content",
+          "body": "You keep the rights to your listings and photos. You allow us to store, show and share them (for example, in the links you share) only to run and promote bon trato. We may remove content at any time."
+        },
+        {
+          "title": "Liability",
+          "body": "We provide the app as it is. As far as the law allows, we are not responsible for the items, for the people you deal with or for the deals you make, nor for losses caused by temporary outages."
+        },
+        {
+          "title": "Ending",
+          "body": "You can stop using bon trato at any time and ask us to delete your account at {{email}}. We may close accounts that break these terms."
+        },
+        {
+          "title": "Changes and applicable law",
+          "body": "We may change these terms. We update the date at the top and tell you in the app about important changes. These terms are governed by the law that applies in Bonaire (Caribbean Netherlands)."
+        }
+      ]
+    }
   }
 }

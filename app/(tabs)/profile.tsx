@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { RatingSummary } from '@/components/rating-summary';
 import { Screen } from '@/components/screen';
@@ -17,6 +17,7 @@ import { ThemedButton } from '@/components/themed-button';
 import { ThemedSelect } from '@/components/themed-select';
 import { ThemedText } from '@/components/themed-text';
 import { UserAvatar } from '@/components/user-avatar';
+import { LEGAL_CONTACT_EMAIL } from '@/constants/legal';
 import type { ThemeMode } from '@/contexts/theme-context';
 import {
   isSupportedLanguage,
@@ -268,6 +269,27 @@ export default function ProfileScreen() {
               ]}
             />
           </SettingsRow>
+        </SettingsSection>
+
+        <SettingsSection title={t('legal.section')}>
+          <SettingsRow
+            icon="shield-outline"
+            label={t('legal.privacy.title')}
+            onPress={() => router.push('/privacy')}
+            divider={false}
+          />
+          <SettingsRow
+            icon="document-text-outline"
+            label={t('legal.terms.title')}
+            onPress={() => router.push('/terms')}
+          />
+          <SettingsRow
+            icon="mail-outline"
+            label={t('legal.contact')}
+            description={t('legal.contactDescription')}
+            value={LEGAL_CONTACT_EMAIL}
+            onPress={() => void Linking.openURL(`mailto:${LEGAL_CONTACT_EMAIL}`)}
+          />
         </SettingsSection>
 
         <SettingsSection title={t('profile.account')}>

@@ -29,7 +29,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
 import { signInHref, takePendingReturnTo } from '@/lib/return-to';
-import { isPublicRoute } from '@/lib/routing';
+import { isLegalRoute, isPublicRoute } from '@/lib/routing';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { fontFiles, useTheme } from '@/theme/tokens';
 
@@ -79,8 +79,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Force onboarding on the first sign in.
+    // Force onboarding on the first sign in (the legal pages stay readable).
     if (!onboardingCompleted) {
+      if (isLegalRoute(segments)) return;
       if (!(inAuth && authSegment === 'onboarding')) {
         router.replace('/(auth)/onboarding' as any);
       }

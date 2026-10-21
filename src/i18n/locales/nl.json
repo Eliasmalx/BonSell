@@ -514,5 +514,100 @@
     "title": "Pagina niet gevonden",
     "description": "Deze link werkt niet of de pagina bestaat niet meer.",
     "goHome": "Naar de startpagina"
+  },
+  "legal": {
+    "section": "Juridisch",
+    "contact": "Contact",
+    "contactDescription": "Vragen, meldingen van misbruik of privacyverzoeken",
+    "lastUpdated": "Laatst bijgewerkt: {{date}}",
+    "consent": "Door verder te gaan ga je akkoord met de <terms>Gebruiksvoorwaarden</terms> en het <privacy>Privacybeleid</privacy>.",
+    "privacy": {
+      "title": "Privacybeleid",
+      "intro": "Dit beleid legt uit welke persoonsgegevens bon trato verzamelt, waarom, en wat je daarmee kunt doen. bon trato wordt beheerd door {{operator}} (\"wij\"). Vragen: {{email}}.",
+      "sections": [
+        {
+          "title": "Wat we verzamelen",
+          "body": "• Account: je e-mailadres of telefoonnummer, om in te loggen. Andere gebruikers zien dit nooit.\n• Profiel: weergavenaam, gebied, een korte bio en, als je die toevoegt, een profielfoto. Deze zijn openbaar.\n• Telefoon en WhatsApp (optioneel): alleen zichtbaar voor ingelogde gebruikers bij je advertenties als je ervoor kiest je nummer te delen.\n• Advertenties: titel, beschrijving, prijs, categorie, gebied, staat en foto's. Actieve advertenties zijn openbaar.\n• Berichten: je chats met andere gebruikers. Alleen de mensen in het gesprek kunnen ze lezen, tenzij een van hen het gesprek meldt.\n• Beoordelingen die je geeft en krijgt, die openbaar zijn; je favorieten en de meldingen die je verstuurt, die privé zijn.\n• Technische gegevens die nodig zijn voor de dienst, zoals je inlogsessie en de logs van onze hostingprovider (bijvoorbeeld het IP-adres en tijdstip van een verzoek)."
+        },
+        {
+          "title": "Waarom we ze gebruiken",
+          "body": "• Om de dienst te leveren waarvoor je je hebt aangemeld: je account, advertenties, chat en beoordelingen (uitvoering van een overeenkomst).\n• Om de marktplaats veilig te houden: limieten tegen spam en massaal verzamelen, het afhandelen van meldingen en het verwijderen van inhoud die de voorwaarden schendt (gerechtvaardigd belang).\n• Om de e-mails en sms'jes te sturen die je account nodig heeft, zoals bevestigingscodes en wachtwoordherstel (uitvoering van een overeenkomst).\nWe verkopen je gegevens niet, tonen geen advertenties van derden en maken geen profielen. De app heeft geen analyse- of advertentietrackers."
+        },
+        {
+          "title": "Wie je gegevens kan zien",
+          "body": "• Iedereen, ook bezoekers zonder account: je openbare profiel, je actieve advertenties en je beoordelingen.\n• Ingelogde gebruikers: je telefoon- of WhatsAppnummer bij je advertenties, alleen als je ervoor koos het te delen. Om massaal verzamelen te voorkomen, kan elke gebruiker maximaal 100 nummers per dag zien.\n• Moderators: gemelde advertenties, profielen en berichten, en de meldingen zelf.\n• Dienstverleners die namens ons gegevens verwerken: Supabase (database, inloggen en opslag van foto's), Resend (account-e-mails) en Twilio (sms'jes met codes). Zij kunnen gegevens opslaan buiten Caribisch Nederland en de Europese Unie; in dat geval baseren we ons op hun verwerkersovereenkomsten en standaardcontractbepalingen."
+        },
+        {
+          "title": "Foto's",
+          "body": "Foto's worden op je toestel gecomprimeerd en opnieuw gecodeerd voordat ze worden geüpload. Dit is bedoeld om ingesloten gegevens zoals de GPS-locatie te verwijderen. Foto's van actieve advertenties zijn openbaar. Hun webadres kan nog enige tijd werken nadat een advertentie is gepauzeerd, verkocht of verwijderd."
+        },
+        {
+          "title": "Hoe lang we ze bewaren",
+          "body": "• Account, profiel, advertenties en berichten: zolang je account bestaat.\n• Meldingen: tot 12 maanden nadat ze zijn afgehandeld.\n• Gegevens voor de limieten tegen spam (bijvoorbeeld welke verkopersnummers je hebt gezien): 24 uur.\n• Hostinglogs: gedurende de beperkte periode die onze dienstverleners hanteren."
+        },
+        {
+          "title": "Op je toestel",
+          "body": "De app bewaart je inlogsessie, taal en thema op je toestel, zodat je ingelogd blijft en je instellingen behoudt. Deze worden niet gebruikt om je te volgen."
+        },
+        {
+          "title": "Je rechten",
+          "body": "Je kunt vragen om je persoonsgegevens in te zien, te corrigeren, te exporteren of te verwijderen, of bezwaar maken tegen hoe we ze gebruiken. Het meeste kun je zelf aanpassen in Profiel. Voor al het andere, ook het verwijderen van je account, schrijf je naar {{email}}. We antwoorden binnen een maand.\nJe kunt ook een klacht indienen bij de toezichthouder op gegevensbescherming (voor Bonaire: de Commissie toezicht bescherming persoonsgegevens BES)."
+        },
+        {
+          "title": "Leeftijd",
+          "body": "bon trato is niet bedoeld voor personen jonger dan {{minimumAge}}. Maak geen account aan als je jonger bent."
+        },
+        {
+          "title": "Wijzigingen",
+          "body": "Als we dit beleid wijzigen, passen we de datum bovenaan aan. Over belangrijke wijzigingen informeren we je in de app."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Gebruiksvoorwaarden",
+      "intro": "Deze voorwaarden vormen de overeenkomst tussen jou en {{operator}}, die bon trato beheert. Door een account aan te maken of de app te gebruiken, ga je ermee akkoord. Vragen: {{email}}.",
+      "sections": [
+        {
+          "title": "De dienst",
+          "body": "bon trato is een plek waar mensen op Bonaire advertenties plaatsen en vinden. Wij zijn geen partij bij een deal: kopers en verkopers spreken rechtstreeks met elkaar af, en wij regelen geen betalingen, levering of garanties."
+        },
+        {
+          "title": "Je account",
+          "body": "Je moet minstens {{minimumAge}} jaar oud zijn. Geef juiste gegevens, houd je wachtwoord en telefoon voor jezelf, en laat het ons weten als iemand anders je account gebruikt. Je bent verantwoordelijk voor wat er via je account gebeurt."
+        },
+        {
+          "title": "Advertenties plaatsen",
+          "body": "Plaats alleen spullen of diensten die van jou zijn of die je wettelijk mag aanbieden, met een eerlijke beschrijving, echte foto's en de echte prijs in Amerikaanse dollars. Markeer een advertentie als verkocht, of pauzeer haar, als ze niet meer beschikbaar is."
+        },
+        {
+          "title": "Geen tolerantie voor misbruik",
+          "body": "We tolereren geen aanstootgevende inhoud en geen gebruikers die anderen lastigvallen. Je mag het volgende niet plaatsen of versturen:\n• illegale spullen of diensten, wapens, drugs, gestolen of nagemaakte goederen, of dieren die in strijd met de wet worden aangeboden;\n• oplichting, nepadvertenties of verzoeken om te betalen buiten een echte deal om;\n• intimidatie, bedreigingen, haatzaaiende taal, seksuele of gewelddadige inhoud;\n• spam, dubbele advertenties of reclame die geen advertentie is;\n• persoonsgegevens van anderen, of inhoud die je niet mag gebruiken."
+        },
+        {
+          "title": "Veiligheid en meldingen",
+          "body": "Spreek af op een openbare plek, controleer het artikel voordat je betaalt en stuur nooit vooraf geld naar iemand die je niet kent. Meld elke advertentie, elk profiel of bericht dat deze regels schendt met de meldknop. Meldingen zijn privé: de gemelde persoon ziet niet wie ze heeft verstuurd."
+        },
+        {
+          "title": "Moderatie",
+          "body": "We bekijken meldingen, normaal gesproken binnen 24 uur. We kunnen inhoud verwijderen, functies beperken of accounts sluiten die deze voorwaarden schenden, met of zonder voorafgaande kennisgeving. Denk je dat we een fout hebben gemaakt, schrijf dan naar {{email}}."
+        },
+        {
+          "title": "Je inhoud",
+          "body": "De rechten op je advertenties en foto's blijven van jou. Je geeft ons toestemming om ze op te slaan, te tonen en te delen (bijvoorbeeld in de links die je deelt), uitsluitend om bon trato te laten werken en te promoten. We kunnen inhoud op elk moment verwijderen."
+        },
+        {
+          "title": "Aansprakelijkheid",
+          "body": "We bieden de app aan zoals ze is. Voor zover de wet dat toestaat, zijn we niet verantwoordelijk voor de artikelen, de mensen met wie je handelt of de deals die je sluit, noch voor schade door tijdelijke storingen."
+        },
+        {
+          "title": "Beëindiging",
+          "body": "Je kunt op elk moment stoppen met bon trato en ons vragen je account te verwijderen via {{email}}. We kunnen accounts sluiten die deze voorwaarden schenden."
+        },
+        {
+          "title": "Wijzigingen en toepasselijk recht",
+          "body": "We kunnen deze voorwaarden wijzigen. We passen de datum bovenaan aan en informeren je in de app over belangrijke wijzigingen. Op deze voorwaarden is het recht van toepassing dat op Bonaire (Caribisch Nederland) geldt."
+        }
+      ]
+    }
   }
 }
