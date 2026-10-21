@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
 import { fetchSellerWhatsApp } from '@/lib/listing-contact';
+import { reportError } from '@/lib/monitoring';
 import { useSupabase } from '@/lib/supabase';
 
 /**
@@ -18,12 +19,15 @@ export function useSellerContact(
   const isVisitor = Boolean(supabase && listingId && sellerId && viewerId && viewerId !== sellerId);
 
   // One view per visit (not per refocus); anon cannot call the RPC and the
-  // database ignores the owner too.
+  // database ignores the owner too. The query builder is lazy: the request is
+  // only sent once `then` is called, so it cannot be fire-and-forget with `void`.
   const countedViewFor = useRef<string | null>(null);
   useEffect(() => {
     if (!isVisitor || countedViewFor.current === listingId) return;
     countedViewFor.current = listingId!;
-    void supabase!.rpc('increment_listing_views', { p_listing: listingId });
+    supabase!.rpc('increment_listing_views', { p_listing: listingId }).then(({ error }) => {
+      if (error) reportError('Count listing view', error);
+    });
   }, [isVisitor, supabase, listingId]);
 
   const { data } = useQuery({
