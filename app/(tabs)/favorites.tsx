@@ -1,6 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
@@ -14,17 +13,11 @@ import { getCategoryIcon } from '@/hooks/use-categories';
 import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
+import { useFavoriteListings } from '@/features/favorites/hooks/use-favorite-listings';
 import { useAuth } from '@/lib/auth-provider';
-import {
-  FAVORITE_LISTING_SELECT,
-  toFavoriteListings,
-  type FavoriteListing,
-  type FavoriteRow,
-} from '@/lib/favorites';
+import type { FavoriteListing } from '@/lib/favorites';
 import { getHomeGrid } from '@/lib/home-grid';
-import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
-import { reportError } from '@/lib/monitoring';
 import { useFormatDate } from '@/hooks/use-format-date';
 import { areaLabel } from '@/hooks/use-areas';
 
@@ -33,13 +26,12 @@ import { areaLabel } from '@/hooks/use-areas';
  * an empty heart) so it can be undone; the list is rebuilt on the next visit.
  */
 export default function FavoritesScreen() {
-  const supabase = useSupabase();
   const { t } = useTranslation();
   const formatDate = useFormatDate();
   const { colors } = useTheme();
   const formatPrice = useFormatPrice();
   const { user } = useAuth();
-  const userId = user?.id ?? null;
+  const userId = user?.id;
   const { width, mode, horizontalPadding, maxContentWidth } = useResponsiveLayout();
   const grid = getHomeGrid(width, mode, horizontalPadding, maxContentWidth);
   // Each cell pads half the gap on both sides, so gaps between cards are uniform.
@@ -50,52 +42,11 @@ export default function FavoritesScreen() {
     toggle: toggleFavorite,
     toggleFailed: favoriteToggleFailed,
   } = useFavoriteIds();
-  const [favorites, setFavorites] = useState<FavoriteListing[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState(false);
+  const saved = useFavoriteListings(userId, refreshFavorites);
+  const { favorites, loading } = saved;
+  const error = saved.failed;
 
-  const fetchFavorites = useCallback(
-    async (isRefresh = false) => {
-      if (!supabase || !userId) return;
-      if (isRefresh) setRefreshing(true);
-      setError(false);
-      try {
-        // The ids drive the hearts; load them with the list so a tap never toggles stale state.
-        const [{ data, error: fetchError }] = await Promise.all([
-          supabase
-            .from('favorites')
-            .select(FAVORITE_LISTING_SELECT)
-            .eq('user_id', userId)
-            .order('created_at', { ascending: false }),
-          refreshFavorites(),
-        ]);
-        if (fetchError) throw fetchError;
-        setFavorites(
-          toFavoriteListings(
-            (data ?? []) as unknown as FavoriteRow[],
-            (path) => supabase.storage.from('listing-images').getPublicUrl(path).data.publicUrl,
-          ),
-        );
-      } catch (err) {
-        reportError('Fetch favorites', err);
-        setError(true);
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [refreshFavorites, supabase, userId],
-  );
-
-  // Tabs stay mounted: reload on every visit, since favorites change on other screens.
-  useFocusEffect(
-    useCallback(() => {
-      void fetchFavorites();
-    }, [fetchFavorites]),
-  );
-
-  if (!supabase || !userId) {
+  if (!userId) {
     return (
       <SignInRequired title={t('favorites.title')} description={t('auth.signInToSeeFavorites')} />
     );
@@ -145,10 +96,7 @@ export default function FavoritesScreen() {
         <ErrorState
           title={t('favorites.fetchError')}
           actionLabel={t('common.retry')}
-          onAction={() => {
-            setLoading(true);
-            void fetchFavorites();
-          }}
+          onAction={saved.retry}
         />
       ) : (
         <EmptyState
@@ -180,7 +128,7 @@ export default function FavoritesScreen() {
           paddingBottom: spacing.five,
         }}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void fetchFavorites(true)} />
+          <RefreshControl refreshing={saved.refreshing} onRefresh={() => void saved.refresh()} />
         }
       />
       <FloatingNotice message={favoriteToggleFailed ? t('favorites.toggleError') : null} />
