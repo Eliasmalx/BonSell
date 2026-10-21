@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { fetchHomeListingsPage, mergePages, type HomeListingsPage } from '@/features/home-feed/api';
 import type { HomeFilters } from '@/lib/listing-search';
 import { reportError } from '@/lib/monitoring';
-import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
+import { withCoverUrls } from '@/lib/listing-cards';
 import { useSupabase } from '@/lib/supabase';
 
 /**
@@ -34,16 +34,7 @@ export function useHomeListings(filters: HomeFilters, filtersKey: string) {
 
   const pages = query.data?.pages;
   const listings = useMemo(
-    () =>
-      supabase && pages
-        ? mergePages(pages).map((item) => ({
-            ...item,
-            coverUrl: item.coverPath
-              ? supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(item.coverPath).data
-                  .publicUrl
-              : null,
-          }))
-        : [],
+    () => (supabase && pages ? withCoverUrls(supabase, mergePages(pages)) : []),
     [supabase, pages],
   );
 

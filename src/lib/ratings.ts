@@ -1,4 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
+
+import { reportError } from '@/lib/monitoring';
 
 /** ratings.comment CHECK constraint (20261009101300_ratings.sql). */
 export const RATING_COMMENT_MAX = 500;
@@ -64,13 +67,21 @@ export async function submitRating(
   return error.code === UNIQUE_VIOLATION ? 'already-rated' : 'error';
 }
 
-export type Review = {
-  id: string;
-  rating: number;
-  comment: string | null;
-  created_at: string;
-  reviewer: { id: string; display_name: string | null; avatar_url: string | null } | null;
-};
+const reviewSchema = z.object({
+  id: z.string(),
+  rating: z.number(),
+  comment: z.string().nullable(),
+  created_at: z.string(),
+  reviewer: z
+    .object({
+      id: z.string(),
+      display_name: z.string().nullable(),
+      avatar_url: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+export type Review = z.infer<typeof reviewSchema>;
 
 /** Latest reviews of a user (ratings are publicly readable). */
 export async function fetchReviews(
@@ -87,5 +98,11 @@ export async function fetchReviews(
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error || !data) return [];
-  return data as unknown as Review[];
+  // Reviews are secondary on the profile: unexpected data hides them instead of failing.
+  const reviews = z.array(reviewSchema).safeParse(data);
+  if (!reviews.success) {
+    reportError('Parse reviews', reviews.error);
+    return [];
+  }
+  return reviews.data;
 }

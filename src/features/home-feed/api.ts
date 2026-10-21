@@ -1,42 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { z } from 'zod';
 
-import { coverImagePath } from '@/lib/listing-images';
+import { parseListingCards, type ListingCardData } from '@/lib/listing-cards';
 import { toPrefixTsQuery, type HomeFilters } from '@/lib/listing-search';
 import { parsePriceToCents } from '@/lib/price';
 
 export const PAGE_SIZE = 20;
 
-const slugJoin = z.object({ slug: z.string() }).nullable();
-
-const homeListingRowSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  price_cents: z.number().int(),
-  created_at: z.string(),
-  categories: slugJoin,
-  areas: slugJoin,
-  listing_images: z
-    .array(
-      z.object({
-        storage_path: z.string(),
-        thumb_path: z.string().nullable(),
-        sort_order: z.number(),
-      }),
-    )
-    .nullable(),
-});
-
-/** A card in the home feed; `coverPath` is the cover's thumbnail when it has one. */
-export type HomeListing = {
-  id: string;
-  title: string;
-  priceCents: number;
-  createdAt: string;
-  categorySlug?: string;
-  areaSlug?: string;
-  coverPath?: string;
-};
+/** A card in the home feed. */
+export type HomeListing = ListingCardData;
 
 export type HomeListingsPage = { items: HomeListing[]; hasMore: boolean };
 
@@ -49,6 +20,7 @@ export async function fetchHomeListingsPage(
   let query = supabase
     .from('listings')
     .select(
+      // LISTING_CARD_COLUMNS, with inner joins when filtering on them.
       `id, title, price_cents, created_at,
        ${filters.category ? 'categories!inner (slug)' : 'categories (slug)'},
        ${filters.area ? 'areas!inner (slug)' : 'areas (slug)'},
@@ -75,18 +47,10 @@ export async function fetchHomeListingsPage(
     .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
   if (error) throw error;
 
-  const rows = z.array(homeListingRowSchema).parse(data ?? []);
+  const items = parseListingCards(data);
   return {
-    items: rows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      priceCents: row.price_cents,
-      createdAt: row.created_at,
-      categorySlug: row.categories?.slug,
-      areaSlug: row.areas?.slug,
-      coverPath: coverImagePath(row.listing_images),
-    })),
-    hasMore: rows.length === PAGE_SIZE,
+    items,
+    hasMore: items.length === PAGE_SIZE,
   };
 }
 
