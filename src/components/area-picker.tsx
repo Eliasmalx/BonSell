@@ -2,8 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { areas } from '@/constants/areas';
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { radius, spacing, useTheme } from '@/theme/tokens';
 
 type AreaPickerProps = {
   label?: string;
@@ -17,7 +16,7 @@ type AreaPickerProps = {
  * so onboarding also works on iOS/Android.
  */
 export function AreaPicker({ label, value, onChange }: AreaPickerProps) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
 
   return (
     <View style={styles.container}>
@@ -34,7 +33,7 @@ export function AreaPicker({ label, value, onChange }: AreaPickerProps) {
               style={[
                 styles.chip,
                 {
-                  backgroundColor: selected ? theme.primary : theme.backgroundElement,
+                  backgroundColor: selected ? theme.primary : theme.surface,
                   borderColor: selected ? theme.primary : theme.border,
                 },
               ]}
@@ -55,19 +54,19 @@ export function AreaPicker({ label, value, onChange }: AreaPickerProps) {
 
 const styles = StyleSheet.create({
   container: {
-    gap: Spacing.half,
+    gap: spacing.half,
   },
   options: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.two,
+    gap: spacing.two,
   },
   chip: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Radius.pill,
+    paddingVertical: spacing.one,
+    paddingHorizontal: spacing.three,
+    borderRadius: radius.pill,
     borderWidth: 1,
   },
 });

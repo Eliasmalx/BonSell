@@ -3,15 +3,13 @@ import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/lib/auth-provider';
 
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
-import { typeScale } from '@/theme/tokens';
+import { typeScale, useTheme } from '@/theme/tokens';
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
   const { isDesktop } = useResponsiveLayout();
 
   return (

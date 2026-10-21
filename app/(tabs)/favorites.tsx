@@ -26,6 +26,7 @@ import { getHomeGrid } from '@/lib/home-grid';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
+import { useFormatDate } from '@/hooks/use-format-date';
 
 /**
  * The signed-in user's saved listings as a grid. Unsaving keeps the card (with
@@ -33,7 +34,8 @@ import { reportError } from '@/lib/monitoring';
  */
 export default function FavoritesScreen() {
   const supabase = useSupabase();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const { colors } = useTheme();
   const formatPrice = useFormatPrice();
   const { user } = useAuth();
@@ -99,12 +101,6 @@ export default function FavoritesScreen() {
     );
   }
 
-  const formatDate = (date: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(date));
-
   const savedCount = favorites.filter((item) => favoriteIds.has(item.id)).length;
 
   const renderItem = ({ item }: { item: FavoriteListing }) => {
@@ -125,7 +121,7 @@ export default function FavoritesScreen() {
           dateLabel={formatDate(item.createdAt)}
           imageUrl={item.imageUrl}
           onPress={() => router.push(`/listing/${item.id}` as any)}
-          accessibilityLabel={`${item.title}, ${priceLabel}`}
+          accessibilityLabel={t('listing.cardLabel', { title: item.title, price: priceLabel })}
           isFavorite={isFavorite}
           onToggleFavorite={() => void toggleFavorite(item.id)}
           favoriteLabel={isFavorite ? t('listing.unfavorite') : t('listing.favorite')}

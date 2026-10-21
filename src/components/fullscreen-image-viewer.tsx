@@ -11,10 +11,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import { fontFamily } from '@/theme/tokens';
+import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 type FullscreenImageViewerProps = {
   images: string[];
@@ -41,8 +40,9 @@ export function FullscreenImageViewer({
   onPrevious,
   onNext,
 }: FullscreenImageViewerProps) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const closeRef = useRef<React.ElementRef<typeof Pressable>>(null);
   const previousRef = useRef<React.ElementRef<typeof Pressable>>(null);
   const nextRef = useRef<React.ElementRef<typeof Pressable>>(null);
@@ -83,10 +83,10 @@ export function FullscreenImageViewer({
   const canGoNext = index < images.length - 1;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
       <View style={[styles.overlay, { backgroundColor: theme.background }]} accessibilityViewIsModal>
         {/* Icons instead of "×"/"‹"/"›" glyphs: font glyphs sit off-center in round buttons. */}
-        <Pressable ref={closeRef} onPress={onClose} style={[styles.closeButton, { top: insets.top + Spacing.three, right: insets.right + Spacing.three, backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={closeLabel}>
+        <Pressable ref={closeRef} onPress={onClose} style={[styles.closeButton, { top: insets.top + spacing.three, right: insets.right + spacing.three, backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={closeLabel}>
           <Ionicons name="close" size={26} color={theme.text} />
         </Pressable>
         <View style={styles.imageFrame}>
@@ -114,7 +114,7 @@ export function FullscreenImageViewer({
         )}
         {images.length > 1 && (
           // Own background: the counter can overlap the photo.
-          <Text style={[styles.counter, { bottom: insets.bottom + Spacing.four, color: theme.text, backgroundColor: theme.primarySoft }]}>{`${index + 1}/${images.length}`}</Text>
+          <Text style={[styles.counter, { bottom: insets.bottom + spacing.four, color: theme.text, backgroundColor: theme.primarySoft }]}>{`${index + 1}/${images.length}`}</Text>
         )}
       </View>
     </Modal>
@@ -123,11 +123,11 @@ export function FullscreenImageViewer({
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  imageFrame: { width: '100%', height: '100%', padding: Spacing.five },
+  imageFrame: { width: '100%', height: '100%', padding: spacing.five },
   image: { width: '100%', height: '100%' },
-  closeButton: { position: 'absolute', zIndex: 2, width: 44, height: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  navButton: { position: 'absolute', top: '50%', width: 48, height: 48, marginTop: -24, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  leftButton: { left: Spacing.two },
-  rightButton: { right: Spacing.two },
-  counter: { position: 'absolute', fontFamily: fontFamily.regular, fontSize: 16, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.pill, overflow: 'hidden' },
+  closeButton: { position: 'absolute', zIndex: 2, width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  navButton: { position: 'absolute', top: '50%', width: 48, height: 48, marginTop: -24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  leftButton: { left: spacing.two },
+  rightButton: { right: spacing.two },
+  counter: { position: 'absolute', ...typeScale.body, paddingHorizontal: spacing.two, paddingVertical: spacing.one, borderRadius: radius.pill, overflow: 'hidden' },
 });

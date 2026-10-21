@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { FocusPressable } from '@/components/focus-pressable';
 import { ThemedText } from '@/components/themed-text';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 
@@ -101,7 +102,7 @@ export function SettingsRow({
   }
 
   return (
-    <Pressable
+    <FocusPressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={value ? `${label}, ${value}` : label}
@@ -109,7 +110,7 @@ export function SettingsRow({
       style={({ pressed }) => [rowStyle, pressed && { backgroundColor: colors.primarySoft }]}
     >
       {content}
-    </Pressable>
+    </FocusPressable>
   );
 }
 

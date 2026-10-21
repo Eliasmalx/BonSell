@@ -6,10 +6,9 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } 
 import { useTranslation } from 'react-i18next';
 import { FullscreenImageViewer } from '@/components/fullscreen-image-viewer';
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
+import { radius, spacing, useTheme } from '@/theme/tokens';
 
 type ListingGalleryProps = {
   images: string[];
@@ -19,7 +18,7 @@ type ListingGalleryProps = {
 };
 
 function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: string; thumbnail?: boolean }) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(!uri);
   return (
@@ -48,7 +47,7 @@ function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: 
 export function ListingGallery({ images, title, maxHeight }: ListingGalleryProps) {
   const { t } = useTranslation();
   const { isDesktop } = useResponsiveLayout();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
   const [index, setIndex] = useState(0);
   const [viewerVisible, setViewerVisible] = useState(false);
   const [galleryWidth, setGalleryWidth] = useState(0);
@@ -102,7 +101,7 @@ export function ListingGallery({ images, title, maxHeight }: ListingGalleryProps
       {isDesktop && galleryImages.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbnails}>
           {galleryImages.map((uri, imageIndex) => (
-            <Pressable key={`thumb-${imageIndex}`} onPress={() => goTo(imageIndex)} style={[styles.thumbnail, imageIndex === index && { borderColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={`${t('listing.thumbnail')} ${imageIndex + 1}`}>
+            <Pressable key={`thumb-${imageIndex}`} onPress={() => goTo(imageIndex)} style={[styles.thumbnail, imageIndex === index && { borderColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={t('listing.thumbnailN', { number: imageIndex + 1 })}>
               <GalleryImage uri={uri} title={title} thumbnail />
             </Pressable>
           ))}
@@ -125,18 +124,18 @@ export function ListingGallery({ images, title, maxHeight }: ListingGalleryProps
 }
 
 const styles = StyleSheet.create({
-  wrapper: { width: '100%', gap: Spacing.two },
-  gallery: { width: '100%', aspectRatio: 4 / 3, overflow: 'hidden', borderRadius: Radius.md },
+  wrapper: { width: '100%', gap: spacing.two },
+  gallery: { width: '100%', aspectRatio: 4 / 3, overflow: 'hidden', borderRadius: radius.md },
   scrollContent: { flexGrow: 1 },
   page: {},
   imageFrame: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
-  counter: { position: 'absolute', bottom: Spacing.two, alignSelf: 'center', paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, borderRadius: Radius.pill },
-  arrow: { position: 'absolute', top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  leftArrow: { left: Spacing.two },
-  rightArrow: { right: Spacing.two },
-  thumbnails: { gap: Spacing.two, paddingHorizontal: Spacing.one },
-  thumbnail: { width: 88, height: 66, borderWidth: 2, borderColor: 'transparent', borderRadius: Radius.sm, overflow: 'hidden' },
+  counter: { position: 'absolute', bottom: spacing.two, alignSelf: 'center', paddingHorizontal: spacing.two, paddingVertical: spacing.one, borderRadius: radius.pill },
+  arrow: { position: 'absolute', top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  leftArrow: { left: spacing.two },
+  rightArrow: { right: spacing.two },
+  thumbnails: { gap: spacing.two, paddingHorizontal: spacing.one },
+  thumbnail: { width: 88, height: 66, borderWidth: 2, borderColor: 'transparent', borderRadius: radius.sm, overflow: 'hidden' },
   thumbnailFrame: { width: '100%', height: '100%' },
   thumbnailImage: { width: '100%', height: '100%' },
 });

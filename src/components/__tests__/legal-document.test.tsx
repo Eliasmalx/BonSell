@@ -8,7 +8,6 @@ import en from '@/i18n/locales/en.json';
 import es from '@/i18n/locales/es.json';
 import nl from '@/i18n/locales/nl.json';
 
-jest.mock('@/global.css', () => ({}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

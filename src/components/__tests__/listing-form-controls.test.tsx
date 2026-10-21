@@ -8,7 +8,6 @@ import { ThemedTextInput } from '@/components/themed-text-input';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { lightColors } from '@/theme/tokens';
 
-jest.mock('@/global.css', () => ({}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

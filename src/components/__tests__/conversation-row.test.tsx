@@ -5,7 +5,6 @@ import { ConversationRow } from '@/components/conversation-row';
 import { ThemeProvider } from '@/contexts/theme-context';
 import type { ConversationItem } from '@/lib/conversations';
 
-jest.mock('@/global.css', () => ({}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

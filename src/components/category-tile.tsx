@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import type { CategoryIconName } from '@/hooks/use-categories';
-import { fontFamily, radius, spacing, typography, useTheme } from '@/theme/tokens';
+import { fontFamily, radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 
 export const CATEGORY_TILE_WIDTH = 84;
 const ICON_BOX_SIZE = 56;
@@ -154,15 +154,13 @@ const styles = StyleSheet.create({
   label: {
     alignSelf: 'stretch',
     textAlign: 'center',
+    ...typeScale.caption,
     fontFamily: fontFamily.regular,
-    fontSize: typography.fontSize.label,
-    lineHeight: typography.lineHeight.label,
   },
   caption: {
     alignSelf: 'stretch',
     textAlign: 'center',
+    ...typeScale.caption,
     fontFamily: fontFamily.regular,
-    fontSize: typography.fontSize.label,
-    lineHeight: typography.lineHeight.label,
   },
 });

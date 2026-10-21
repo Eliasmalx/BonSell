@@ -44,6 +44,14 @@ if (!i18n.isInitialized) {
   });
 }
 
+// Web: screen readers pronounce the page with the language in <html lang>
+// (app/+html.tsx renders "en" at build time).
+function syncDocumentLanguage(language: string) {
+  if (typeof document !== 'undefined') document.documentElement.lang = language;
+}
+syncDocumentLanguage(i18n.language);
+i18n.on('languageChanged', syncDocumentLanguage);
+
 /**
  * Restores the language chosen by the user, if any. Called once at startup;
  * a storage failure keeps the device language.

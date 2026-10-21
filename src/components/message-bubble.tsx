@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     gap: spacing.half,
     marginTop: spacing.half,
   },
-  time: { ...typeScale.caption, fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 14 },
+  time: { ...typeScale.micro, fontFamily: fontFamily.regular },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.half, minHeight: 20 },
   statusText: { ...typeScale.caption },
   statusTextWrap: { flexShrink: 1, textAlign: 'right' },

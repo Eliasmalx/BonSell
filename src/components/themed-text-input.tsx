@@ -3,9 +3,7 @@ import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 
 import { CharacterCount } from '@/components/character-count';
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Spacing, Radius } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { typeScale } from '@/theme/tokens';
+import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 
 export type ThemedTextInputProps = TextInputProps & {
   label?: string;
@@ -24,9 +22,9 @@ export function ThemedTextInput({
   style,
   ...props
 }: ThemedTextInputProps) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
   const errorText = error ? (
-    <ThemedText variant="muted" style={[styles.errorText, { color: theme.danger }]}>
+    <ThemedText variant="muted" style={[styles.errorText, { color: theme.error }]}>
       {error}
     </ThemedText>
   ) : null;
@@ -43,8 +41,8 @@ export function ThemedTextInput({
       style={[
         styles.input,
         {
-          borderColor: error ? theme.danger : theme.border,
-          backgroundColor: theme.backgroundElement,
+          borderColor: error ? theme.error : theme.border,
+          backgroundColor: theme.surface,
           color: theme.text,
         },
         trailing ? styles.inputWithTrailing : null,
@@ -85,13 +83,13 @@ const TRAILING_WIDTH = 44;
 
 const styles = StyleSheet.create({
   label: {
-    marginBottom: Spacing.half,
+    marginBottom: spacing.half,
   },
   input: {
     borderWidth: 1,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.three,
+    paddingVertical: spacing.two,
     fontFamily: typeScale.body.fontFamily,
     fontSize: typeScale.body.fontSize,
   },
@@ -111,12 +109,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   errorText: {
-    marginTop: Spacing.half,
+    marginTop: spacing.half,
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: Spacing.two,
+    gap: spacing.two,
   },
   footerError: {
     flex: 1,

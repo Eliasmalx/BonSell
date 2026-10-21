@@ -20,11 +20,13 @@ import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
+import { useFormatDate } from '@/hooks/use-format-date';
 
 /** The owner's listings (all but deleted or removed by moderation) with quick status actions. */
 export default function MyListingsScreen() {
   const supabase = useSupabase();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const formatDate = useFormatDate({ withYear: true });
   const { colors } = useTheme();
   const formatPrice = useFormatPrice();
   const { user } = useAuth();
@@ -122,13 +124,6 @@ export default function MyListingsScreen() {
       },
     ]);
   };
-
-  const formatDate = (date: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(date));
 
   if (loading) {
     return (

@@ -15,12 +15,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthGate } from '@/components/auth-gate';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider } from '@/lib/auth-provider';
 import { initMonitoring, withMonitoring } from '@/lib/monitoring';
 import { ThemeProvider } from '@/contexts/theme-context';
-import { fontFiles } from '@/theme/tokens';
+import { fontFiles, useTheme } from '@/theme/tokens';
 
 // Before anything renders, so startup crashes are reported too.
 initMonitoring();
@@ -87,9 +86,24 @@ function RootLayout() {
 export default withMonitoring(RootLayout);
 
 function InnerLayout() {
-  const scheme = useColorScheme();
+  const { colors, scheme } = useTheme();
+  // React Navigation paints containers and transitions with these: use the brand
+  // palette so no stock greys flash between screens.
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+      notification: colors.accent,
+    },
+  };
   return (
-    <ExpoThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ExpoThemeProvider value={navigationTheme}>
       <AuthProvider>
         <AuthGate>
           <RootNavigation />

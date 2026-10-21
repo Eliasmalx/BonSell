@@ -460,9 +460,10 @@
     "edit": "Bewerken",
     "delete": "Verwijderen",
     "openGallery": "Fotogalerij openen",
-    "thumbnail": "Foto",
     "removedNotice": "Onze moderators hebben deze advertentie verwijderd omdat ze de gebruiksvoorwaarden schendt. Denk je dat dit een fout is, schrijf dan naar {{email}}.",
-    "deletedNotice": "Je hebt deze advertentie verwijderd. Ze is niet meer gepubliceerd en kan niet worden bewerkt."
+    "deletedNotice": "Je hebt deze advertentie verwijderd. Ze is niet meer gepubliceerd en kan niet worden bewerkt.",
+    "thumbnailN": "Foto {{number}}",
+    "cardLabel": "{{title}}, {{price}}"
   },
   "user": {
     "memberSince": "Lid sinds {{date}}",

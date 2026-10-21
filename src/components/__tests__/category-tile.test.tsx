@@ -4,7 +4,6 @@ import { computeTileGap } from '@/components/category-strip';
 import { CATEGORY_TILE_WIDTH, CategoryTile } from '@/components/category-tile';
 import { ThemeProvider } from '@/contexts/theme-context';
 
-jest.mock('@/global.css', () => ({}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

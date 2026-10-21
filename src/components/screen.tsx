@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/app-header';
 import { ResponsiveContainer } from '@/components/responsive-container';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { spacing } from '@/theme/tokens';
 
 export type ScreenProps = ViewProps & {
   title?: string;
@@ -55,9 +55,9 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingTop: Spacing.three,
+    paddingTop: spacing.three,
   },
   title: {
-    marginBottom: Spacing.three,
+    marginBottom: spacing.three,
   },
 });

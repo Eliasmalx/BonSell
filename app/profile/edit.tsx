@@ -18,7 +18,7 @@ import {
   type ProfileFormErrors,
   type ProfileFormValues,
 } from '@/lib/profile-form';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
 
@@ -26,7 +26,7 @@ export default function EditProfileScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { user, refreshSession } = useAuth();
-  const supabase = getSupabase();
+  const supabase = useSupabase();
   const userId = user?.id;
   const [values, setValues] = useState<ProfileFormValues>(emptyProfileForm);
   const [errors, setErrors] = useState<ProfileFormErrors>({});
@@ -38,7 +38,7 @@ export default function EditProfileScreen() {
   // The form only shows once the stored profile and contact are loaded, so a
   // save never overwrites them with blanks.
   useEffect(() => {
-    if (!userId) return;
+    if (!supabase || !userId) return;
     let active = true;
     const load = async () => {
       const [profileRes, contactRes] = await Promise.all([
@@ -84,7 +84,7 @@ export default function EditProfileScreen() {
   );
 
   const handleSave = async () => {
-    if (!userId) return;
+    if (!supabase || !userId) return;
     const validated = validateProfileForm(values);
     if (!validated.ok) {
       setErrors(validated.errors);

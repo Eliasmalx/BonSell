@@ -6,7 +6,6 @@ import { MessageBubble } from '@/components/message-bubble';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { MESSAGE_MAX_LENGTH, type ChatMessage } from '@/lib/chat-thread';
 
-jest.mock('@/global.css', () => ({}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

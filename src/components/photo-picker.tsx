@@ -130,10 +130,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   coverText: {
-    ...typeScale.caption,
+    ...typeScale.micro,
     fontFamily: fontFamily.semibold,
-    fontSize: 12,
-    lineHeight: 16,
   },
   remove: {
     position: 'absolute',

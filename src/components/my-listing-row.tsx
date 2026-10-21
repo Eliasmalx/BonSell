@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.pill,
   },
-  actionText: { ...typeScale.caption, fontFamily: fontFamily.semibold, fontSize: 14 },
+  actionText: { ...typeScale.caption, fontFamily: fontFamily.semibold },
   delete: {
     width: 44,
     height: 44,

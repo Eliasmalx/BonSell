@@ -7,11 +7,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { HeaderAction } from '@/components/header-action';
 import { Logo, logoSize, type LogoVariant } from '@/components/logo';
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { useAuth } from '@/lib/auth-provider';
 import { goBackOr } from '@/lib/navigation';
+import { spacing, useTheme } from '@/theme/tokens';
 
 type AppHeaderProps = {
   title?: string;
@@ -52,8 +51,8 @@ export function headerLogoVariant(
   { hasBack, hasTitle }: { hasBack: boolean; hasTitle: boolean },
 ): LogoVariant {
   const reserved =
-    (hasBack ? HEADER_ACTION_SIZE + Spacing.one : 0) +
-    (hasTitle ? MIN_TITLE_WIDTH + Spacing.one : 0);
+    (hasBack ? HEADER_ACTION_SIZE + spacing.one : 0) +
+    (hasTitle ? MIN_TITLE_WIDTH + spacing.one : 0);
   return contentWidth - reserved >= logoFootprint('full') ? 'full' : 'mark';
 }
 
@@ -62,7 +61,7 @@ export function AppHeader({ title, showBack = false }: AppHeaderProps) {
   const { isDesktop, width, horizontalPadding } = useResponsiveLayout();
   const { user } = useAuth();
   const pathname = usePathname();
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
 
   const goBack = () => goBackOr('/(tabs)');
 
@@ -173,16 +172,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.five,
-    gap: Spacing.two,
+    paddingHorizontal: spacing.five,
+    gap: spacing.two,
   },
   homeLink: { minHeight: HEADER_ACTION_SIZE, justifyContent: 'center' },
   nav: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.four,
+    gap: spacing.one,
+    marginLeft: spacing.four,
     flex: 1,
   },
   mobileHeader: {
@@ -190,7 +189,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1,
-    gap: Spacing.one,
+    gap: spacing.one,
   },
   mobileTitle: { flex: 1, minWidth: 0 },
 });

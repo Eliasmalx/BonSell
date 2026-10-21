@@ -5,7 +5,6 @@ import { PhoneSignIn } from '@/components/phone-sign-in';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { validateOtpCode } from '@/lib/auth-validation';
 
-jest.mock('@/global.css', () => ({}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

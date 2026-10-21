@@ -6,8 +6,8 @@ import {
   StyleSheet,
   type ScrollViewProps,
 } from 'react-native';
+import { spacing } from '@/theme/tokens';
 
-import { Spacing } from '@/constants/theme';
 
 type FormScrollViewProps = ScrollViewProps & { ref?: Ref<ScrollView> };
 
@@ -37,5 +37,5 @@ export function FormScrollView({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingBottom: Spacing.six },
+  content: { paddingBottom: spacing.six },
 });

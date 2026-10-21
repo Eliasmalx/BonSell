@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,10 +25,9 @@ import {
 } from '@/i18n';
 import { useAuth } from '@/lib/auth-provider';
 import { formatPhoneForInput } from '@/lib/phone';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 
-const THEME_KEY = 'bonsell_theme';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -37,7 +35,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const { user, signOut } = useAuth();
-  const supabase = getSupabase();
+  const supabase = useSupabase();
   const { colors, mode, setMode } = useTheme();
 
   const [profile, setProfile] = useState<PublicProfile | null>(null);
@@ -55,7 +53,7 @@ export default function ProfileScreen() {
 
   const loadProfile = useCallback(
     async (isActive: () => boolean = () => true) => {
-      if (!user?.id) return;
+      if (!supabase || !user?.id) return;
       try {
         const [profileRes, listingsRes, contactRes] = await Promise.all([
           supabase.from('profiles').select(PUBLIC_PROFILE_FIELDS).eq('id', user.id).maybeSingle(),
@@ -99,7 +97,7 @@ export default function ProfileScreen() {
   const displayName = profile?.display_name || user?.email || t('common.unknown');
 
   const handleTogglePhone = async (value: boolean) => {
-    if (!user?.id) return;
+    if (!supabase || !user?.id) return;
     setSavingPhone(true);
     setPhoneError(false);
     const previous = phoneRevealed;
@@ -119,11 +117,7 @@ export default function ProfileScreen() {
   };
 
   const handleThemeChange = (value: string) => {
-    const next = value as ThemeMode;
-    setMode(next);
-    AsyncStorage.setItem(THEME_KEY, next).catch(() => {
-      // The choice still applies for this session.
-    });
+    setMode(value as ThemeMode);
   };
 
   const handleSignOut = () => {

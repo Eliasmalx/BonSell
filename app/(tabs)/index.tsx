@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 
+import { FocusPressable } from '@/components/focus-pressable';
 import { FloatingNotice } from '@/components/floating-notice';
 import { CategoryStrip } from '@/components/category-strip';
 import { HomeFiltersSheet, type PanelFilters } from '@/components/home-filters-sheet';
@@ -43,6 +44,7 @@ import { parsePriceToCents } from '@/lib/price';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
+import { useFormatDate } from '@/hooks/use-format-date';
 
 const PAGE_SIZE = 20;
 
@@ -105,7 +107,8 @@ function buildListingsQuery(supabase: SupabaseClient, filters: HomeFilters, page
 
 export default function HomeScreen() {
   const supabase = useSupabase();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const { colors } = useTheme();
   const formatPrice = useFormatPrice();
   const { width, mode, isMobile, horizontalPadding, maxContentWidth } = useResponsiveLayout();
@@ -257,12 +260,6 @@ export default function HomeScreen() {
   const filtered = hasAnyFilter(filters);
   const filterCount = panelFilterCount(filters);
 
-  const formatDate = (date: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(date));
-
   const handleToggleFavorite = (listingId: string) => {
     if (!signedIn) {
       router.push(signInHref('/') as any);
@@ -331,7 +328,7 @@ export default function HomeScreen() {
           dateLabel={formatDate(item.createdAt)}
           imageUrl={item.coverUrl}
           onPress={() => router.push(`/listing/${item.id}` as any)}
-          accessibilityLabel={`${item.title}, ${itemPrice}`}
+          accessibilityLabel={t('listing.cardLabel', { title: item.title, price: itemPrice })}
           isFavorite={favoriteIds.has(item.id)}
           onToggleFavorite={() => handleToggleFavorite(item.id)}
           favoriteLabel={favoriteIds.has(item.id) ? t('listing.unfavorite') : t('listing.favorite')}
@@ -393,7 +390,7 @@ export default function HomeScreen() {
       />
 
       <View style={styles.filtersRow}>
-        <Pressable
+        <FocusPressable
           onPress={() => setFiltersOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={
@@ -422,9 +419,9 @@ export default function HomeScreen() {
               </ThemedText>
             </View>
           ) : null}
-        </Pressable>
+        </FocusPressable>
         {chips.map((chip) => (
-          <Pressable
+          <FocusPressable
             key={chip.key}
             onPress={chip.onRemove}
             accessibilityRole="button"
@@ -439,10 +436,10 @@ export default function HomeScreen() {
               {chip.label}
             </ThemedText>
             <Ionicons name="close-circle" size={18} color={colors.primary} />
-          </Pressable>
+          </FocusPressable>
         ))}
         {chips.length > 1 ? (
-          <Pressable
+          <FocusPressable
             onPress={() => applyFilters({ ...emptyHomeFilters, q: filters.q })}
             accessibilityRole="button"
             style={({ pressed }) => [styles.clearAll, pressed && styles.pressed]}
@@ -450,7 +447,7 @@ export default function HomeScreen() {
             <ThemedText variant="label" style={{ color: colors.primary }}>
               {t('home.clearFilters')}
             </ThemedText>
-          </Pressable>
+          </FocusPressable>
         ) : null}
       </View>
       <View style={styles.headerSpacer} />

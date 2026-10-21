@@ -40,7 +40,7 @@ import { getRateLimit, rateLimitMessage } from '@/lib/rate-limits';
 import { signInHref } from '@/lib/return-to';
 import { listingShareMessage, listingShareUrl } from '@/lib/share';
 import { useSupabase } from '@/lib/supabase';
-import { fontFamily, radius, spacing, useTheme } from '@/theme/tokens';
+import { fontFamily, radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
 
 /** listings.condition values -> publish.conditions.* i18n keys. */
@@ -694,10 +694,7 @@ const styles = StyleSheet.create({
     gap: spacing.two,
   },
   price: {
-    fontFamily: fontFamily.extrabold,
-    fontSize: 30,
-    lineHeight: 36,
-    letterSpacing: -0.5,
+    ...typeScale.priceLarge,
     flexShrink: 1,
   },
   iconActions: { flexDirection: 'row', gap: spacing.two },

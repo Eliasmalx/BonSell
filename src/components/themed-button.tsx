@@ -1,8 +1,7 @@
 import { Platform, Pressable, StyleSheet, Text, TextStyle, View } from 'react-native';
 import { ReactNode, useState } from 'react';
 
-import { Radius, Spacing } from '@/constants/theme';
-import { typeScale, useTheme } from '@/theme/tokens';
+import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 
 import { resolveFontStyle } from '@/components/themed-text';
 
@@ -11,7 +10,8 @@ type ThemedButtonProps = {
   onPress: () => void;
   disabled?: boolean;
   fullWidth?: boolean;
-  variant?: 'primary' | 'secondary' | 'outline';
+  /** Turquoise primary for the main action, outline for the others (design system). */
+  variant?: 'primary' | 'outline';
   style?: TextStyle;
   icon?: ReactNode;
   accessibilityLabel?: string;
@@ -31,24 +31,14 @@ export function ThemedButton({
   const [focused, setFocused] = useState(false);
 
   const backgroundColor =
-    variant === 'primary'
-      ? disabled
-        ? theme.border
-        : theme.primary
-      : variant === 'secondary'
-        ? disabled
-        ? theme.primarySoft
-          : theme.accent
-        : 'transparent';
+    variant === 'primary' ? (disabled ? theme.border : theme.primary) : 'transparent';
 
   const textColor =
     variant === 'outline'
       ? disabled
         ? theme.textSecondary
         : theme.primary
-      : variant === 'secondary'
-        ? theme.onAccent
-        : theme.primaryContrast;
+      : theme.primaryContrast;
 
   const borderColor = variant === 'outline' ? (disabled ? theme.border : theme.primary) : undefined;
 
@@ -85,15 +75,15 @@ export function ThemedButton({
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    borderRadius: Radius.md,
+    paddingVertical: spacing.two,
+    paddingHorizontal: spacing.four,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     minHeight: 48,
     flexDirection: 'row',
-    gap: Spacing.two,
+    gap: spacing.two,
   },
   fullWidth: {
     width: '100%',

@@ -6,17 +6,13 @@ import { ThemedText } from '@/components/themed-text';
 import { UserAvatar } from '@/components/user-avatar';
 import type { Review } from '@/lib/ratings';
 import { fontFamily, spacing, useTheme } from '@/theme/tokens';
+import { useFormatDate } from '@/hooks/use-format-date';
 
 /** Latest reviews on a public profile: reviewer, stars, date and comment. */
 export function ReviewList({ reviews }: { reviews: Review[] }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const formatDate = useFormatDate({ withYear: true });
   const { colors } = useTheme();
-  const formatDate = (date: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(date));
 
   return (
     <View style={styles.list}>

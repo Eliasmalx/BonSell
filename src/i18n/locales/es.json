@@ -419,9 +419,10 @@
     "edit": "Editar",
     "delete": "Eliminar",
     "openGallery": "Abrir galería de imágenes",
-    "thumbnail": "Foto",
     "removedNotice": "Nuestros moderadores retiraron este anuncio porque incumple las condiciones de uso. Si crees que es un error, escribe a {{email}}.",
-    "deletedNotice": "Borraste este anuncio. Ya no está publicado y no se puede editar."
+    "deletedNotice": "Borraste este anuncio. Ya no está publicado y no se puede editar.",
+    "thumbnailN": "Foto {{number}}",
+    "cardLabel": "{{title}}, {{price}}"
   },
   "user": {
     "memberSince": "Miembro desde {{date}}",

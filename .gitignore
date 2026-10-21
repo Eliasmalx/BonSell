@@ -23,6 +23,9 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# test coverage reports (npx jest --coverage)
+coverage/
+
 # debug logs
 npm-debug.*
 yarn-debug.*

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useColorScheme as useRNColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -6,6 +6,7 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 
 type ThemeContextType = {
   mode: ThemeMode;
+  /** Applies the mode and remembers it for the next launch. */
   setMode: (mode: ThemeMode) => void;
   effectiveScheme: 'light' | 'dark';
 };
@@ -15,15 +16,22 @@ const THEME_KEY = 'bonsell_theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useRNColorScheme();
-  const [mode, setMode] = useState<ThemeMode>('system');
+  const [mode, setModeState] = useState<ThemeMode>('system');
   const [loaded, setLoaded] = useState(false);
+
+  const setMode = useCallback((next: ThemeMode) => {
+    setModeState(next);
+    AsyncStorage.setItem(THEME_KEY, next).catch(() => {
+      // The choice still applies for this session.
+    });
+  }, []);
 
   useEffect(() => {
     (async () => {
       try {
         const saved = await AsyncStorage.getItem(THEME_KEY);
         if (saved === 'light' || saved === 'dark' || saved === 'system') {
-          setMode(saved);
+          setModeState(saved);
         }
       } catch {
         // ignore

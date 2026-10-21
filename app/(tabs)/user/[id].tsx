@@ -32,11 +32,13 @@ import { signInHref } from '@/lib/return-to';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
+import { useFormatDate } from '@/hooks/use-format-date';
 
 /** Public seller profile: who they are, their rating and their active listings. */
 export default function UserProfileScreen() {
   const supabase = useSupabase();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const { colors } = useTheme();
   const formatPrice = useFormatPrice();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -150,12 +152,6 @@ export default function UserProfileScreen() {
     );
   }
 
-  const formatDate = (date: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
-      month: 'short',
-      day: 'numeric',
-    }).format(new Date(date));
-
   const handleToggleFavorite = (listingId: string) => {
     if (!signedIn) {
       router.push(signInHref(`/user/${id}`) as any);
@@ -182,7 +178,7 @@ export default function UserProfileScreen() {
           dateLabel={formatDate(item.created_at)}
           imageUrl={item.coverUrl}
           onPress={() => router.push(`/listing/${listingId}` as any)}
-          accessibilityLabel={`${item.title}, ${priceLabel}`}
+          accessibilityLabel={t('listing.cardLabel', { title: item.title, price: priceLabel })}
           isFavorite={favoriteIds.has(listingId)}
           onToggleFavorite={() => handleToggleFavorite(listingId)}
           favoriteLabel={

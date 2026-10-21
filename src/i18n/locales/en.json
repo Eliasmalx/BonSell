@@ -359,9 +359,10 @@
     "edit": "Edit",
     "delete": "Delete",
     "openGallery": "Open image gallery",
-    "thumbnail": "Photo",
     "removedNotice": "Our moderators removed this listing because it breaks the terms of use. If you think this is a mistake, write to {{email}}.",
-    "deletedNotice": "You deleted this listing. It is no longer published and cannot be edited."
+    "deletedNotice": "You deleted this listing. It is no longer published and cannot be edited.",
+    "thumbnailN": "Photo {{number}}",
+    "cardLabel": "{{title}}, {{price}}"
   },
   "user": {
     "memberSince": "Member since {{date}}",

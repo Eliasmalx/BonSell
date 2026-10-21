@@ -8,7 +8,7 @@ import { Screen } from '@/components/screen';
 import { LoadingState } from '@/components/states';
 import { ThemedButton } from '@/components/themed-button';
 import { ThemedText } from '@/components/themed-text';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 
 type CallbackParams = {
@@ -26,7 +26,7 @@ type CallbackParams = {
 export default function CallbackScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const supabase = getSupabase();
+  const supabase = useSupabase();
   const {
     code,
     type,
@@ -37,7 +37,7 @@ export default function CallbackScreen() {
   const [exchangeFailed, setExchangeFailed] = useState(false);
 
   useEffect(() => {
-    if (!hasCode) return;
+    if (!supabase || !hasCode) return;
     let active = true;
     supabase.auth.exchangeCodeForSession(code as string).then(({ error }) => {
       if (active && error) setExchangeFailed(true);

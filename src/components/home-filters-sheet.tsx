@@ -12,6 +12,7 @@ import { areas } from '@/constants/areas';
 import { priceRangeError, type HomeFilters, type SortOption } from '@/lib/listing-search';
 import { nextPriceInput } from '@/lib/price';
 import { radius, spacing, useTheme } from '@/theme/tokens';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 /** What the panel edits; search and category have their own controls on the page. */
 export type PanelFilters = Pick<HomeFilters, 'area' | 'min' | 'max' | 'sort'>;
@@ -36,8 +37,14 @@ const ALL_AREAS = 'all';
  * a bottom sheet on phones and a centered dialog on wide screens.
  */
 export function HomeFiltersSheet({ visible, initial, onApply, onClose }: HomeFiltersSheetProps) {
+  const reduceMotion = useReducedMotion();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduceMotion ? 'none' : 'slide'}
+      onRequestClose={onClose}
+    >
       {/* Mounted per opening, so the draft always starts from the applied filters. */}
       {visible ? <FiltersPanel initial={initial} onApply={onApply} onClose={onClose} /> : null}
     </Modal>

@@ -36,3 +36,17 @@ describe('persisted language', () => {
     expect(i18n.language).toBe('en');
   });
 });
+
+describe('document language', () => {
+  it('follows the active language on the web', async () => {
+    // The React Native test environment has no DOM; stand in for the web one.
+    const html = { lang: 'en' };
+    (globalThis as { document?: unknown }).document = { documentElement: html };
+    try {
+      await i18n.changeLanguage('nl');
+      expect(html.lang).toBe('nl');
+    } finally {
+      delete (globalThis as { document?: unknown }).document;
+    }
+  });
+});

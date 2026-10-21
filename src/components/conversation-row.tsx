@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { ...typeScale.caption, fontFamily: fontFamily.bold, fontSize: 12, lineHeight: 16 },
+  badgeText: { ...typeScale.micro, fontFamily: fontFamily.bold },
 });

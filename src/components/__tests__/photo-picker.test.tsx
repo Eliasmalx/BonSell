@@ -4,7 +4,6 @@ import '@/i18n';
 import { PhotoPicker } from '@/components/photo-picker';
 import { ThemeProvider } from '@/contexts/theme-context';
 
-jest.mock('@/global.css', () => ({}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

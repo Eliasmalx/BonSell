@@ -16,7 +16,7 @@ Enforce small, maintainable React Native (Expo + TypeScript) components. Keep fi
 - **TypeScript strict:** No `any`. Export explicit types from `types/` or colocated.
 - **i18n:** All user-visible strings via `t('key')` (i18next). Add to all locales (en, nl, es).
 - **Accessibility:** Labels on touch targets (≥ 44x44), `accessibilityLabel`/`accessibilityRole`, respect reduced motion.
-- **Theme:** Use theme tokens from `@/constants/theme`. Support light/dark.
+- **Theme:** Use the tokens from `@/theme/tokens` (`useTheme()` for colors, `spacing`, `radius`, `typeScale`, `fontFamily`). Support light/dark.
 - **States:** Every data-fetching screen must handle loading/empty/error.
 - **No inline giant objects:** Split props, prefer composition.
 - **Hooks order:** All hooks called unconditionally before any early return.

@@ -3,9 +3,7 @@ import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import { fontFamily } from '@/theme/tokens';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { fontFamily, radius, spacing, useTheme } from '@/theme/tokens';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -20,7 +18,7 @@ type StateMessageProps = {
 type OptionalIconProps = Omit<StateMessageProps, 'icon'> & { icon?: IconName };
 
 function StateMessage({ icon, title, description, actionLabel, onAction }: StateMessageProps) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
 
   return (
     <View style={styles.container}>
@@ -61,7 +59,7 @@ export function ErrorState({ icon = 'alert-circle-outline', ...rest }: OptionalI
 }
 
 export function LoadingState({ message }: { message?: string }) {
-  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const { colors: theme } = useTheme();
 
   return (
     <View style={styles.container}>
@@ -80,8 +78,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.two,
-    padding: Spacing.four,
+    gap: spacing.two,
+    padding: spacing.four,
   },
   title: {
     textAlign: 'center',
@@ -90,10 +88,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    marginTop: Spacing.three,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    borderRadius: Radius.pill,
+    marginTop: spacing.three,
+    paddingVertical: spacing.two,
+    paddingHorizontal: spacing.four,
+    borderRadius: radius.pill,
   },
   buttonLabel: {
     fontFamily: fontFamily.semibold,

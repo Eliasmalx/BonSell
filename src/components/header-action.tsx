@@ -1,9 +1,9 @@
 import { ReactNode, useState } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
+import { radius, spacing, type ThemeColors } from '@/theme/tokens';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
 
-type Theme = typeof Colors.light | typeof Colors.dark;
+type Theme = ThemeColors;
 
 type HeaderActionProps = {
   accessibilityLabel: string;
@@ -41,13 +41,13 @@ const styles = StyleSheet.create({
   action: {
     minHeight: 44,
     minWidth: 44,
-    paddingHorizontal: Spacing.two,
-    borderRadius: Radius.md,
+    paddingHorizontal: spacing.two,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: 'transparent',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.one,
+    gap: spacing.one,
   },
 });

@@ -5,7 +5,6 @@ import ReportScreen from '../../../app/report/[id]';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { createFakeSupabase } from '@/test-utils/fake-supabase';
 
-jest.mock('@/global.css', () => ({}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

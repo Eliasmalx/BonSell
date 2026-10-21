@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.half,
     borderRadius: radius.pill,
   },
-  chipText: { ...typeScale.caption, flexShrink: 1, fontSize: 12, lineHeight: 16 },
+  chipText: { ...typeScale.micro, flexShrink: 1 },
   favorite: {
     position: 'absolute',
     top: PHOTO_INSET,
@@ -199,10 +199,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   content: { gap: spacing.half, paddingHorizontal: spacing.one, paddingBottom: spacing.one },
-  price: { fontFamily: fontFamily.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.25 },
+  price: typeScale.price,
   title: {
+    ...typeScale.bodySmall,
     fontFamily: fontFamily.medium,
-    fontSize: 15,
     lineHeight: TITLE_LINE_HEIGHT,
     // Reserve two lines so cards in the same row line up.
     minHeight: TITLE_LINES * TITLE_LINE_HEIGHT,

@@ -1,20 +1,20 @@
 import { useWindowDimensions } from 'react-native';
+import { breakpoints, maxContentWidth, spacing } from '@/theme/tokens';
 
-import { Breakpoints, MaxContentWidth, Spacing } from '@/constants/theme';
 
 export type LayoutMode = 'mobile' | 'tablet' | 'desktop';
 
 export function useResponsiveLayout() {
   const { width } = useWindowDimensions();
   const mode: LayoutMode =
-    width > Breakpoints.desktop
+    width > breakpoints.desktop
       ? 'desktop'
-      : width >= Breakpoints.tablet
+      : width >= breakpoints.tablet
         ? 'tablet'
         : 'mobile';
 
   const horizontalPadding =
-    mode === 'desktop' ? Spacing.five : mode === 'tablet' ? Spacing.four : Spacing.three;
+    mode === 'desktop' ? spacing.five : mode === 'tablet' ? spacing.four : spacing.three;
 
   return {
     width,
@@ -22,6 +22,6 @@ export function useResponsiveLayout() {
     isDesktop: mode === 'desktop',
     isMobile: mode === 'mobile',
     horizontalPadding,
-    maxContentWidth: MaxContentWidth,
+    maxContentWidth: maxContentWidth,
   } as const;
 }

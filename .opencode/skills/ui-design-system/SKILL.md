@@ -13,8 +13,10 @@ overrides generic or default color choices from other design guidance.
 
 - Never hard-code hex values in components; read colors from the theme tokens.
 - Keep the visual proportion near 60% sand/white, 30% turquoise and 10% coral.
-- Use at most one coral primary button per screen for the main action.
-- Use turquoise or neutral styles for secondary actions.
+- The primary button (the main action of a screen) is turquoise (`primary`),
+  at most one per screen; secondary actions use the outline or neutral styles.
+  Coral is an accent (favorites, small highlights), not a button color
+  (decided 2026-10-21).
 - Yellow highlight always uses dark text, never white text.
 - Do not use pure pink as a brand color.
 - Keep interactive targets at least 44x44 points.

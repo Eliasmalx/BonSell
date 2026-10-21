@@ -6,6 +6,9 @@ import { darkColors, lightColors } from './colors';
 
 export { darkColors, lightColors } from './colors';
 
+/** The palette of the active scheme (light or dark), as `useTheme().colors` returns it. */
+export type ThemeColors = typeof lightColors | typeof darkColors;
+
 export const spacing = {
   half: 2,
   one: 4,
@@ -84,7 +87,10 @@ export type TypeScaleName =
   | 'body'
   | 'bodySmall'
   | 'caption'
-  | 'button';
+  | 'micro'
+  | 'button'
+  | 'price'
+  | 'priceLarge';
 
 export const typeScale = {
   display: { fontFamily: fontFamily.extrabold, fontSize: 36, lineHeight: 44, letterSpacing: -1 },
@@ -94,27 +100,14 @@ export const typeScale = {
   body: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
   bodySmall: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 22, letterSpacing: 0 },
   caption: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
+  /** Badges, chips and timestamps; the smallest text in the app. */
+  micro: { fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16, letterSpacing: 0 },
   button: { fontFamily: fontFamily.semibold, fontSize: 16, lineHeight: 20, letterSpacing: 0 },
+  /** Price on listing cards. */
+  price: { fontFamily: fontFamily.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.25 },
+  /** Price on the listing detail. */
+  priceLarge: { fontFamily: fontFamily.extrabold, fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
 } as const satisfies Record<TypeScaleName, TextStyle>;
-
-export const typography = {
-  fontFamily,
-  scale: typeScale,
-  fontSize: {
-    label: 13,
-    muted: 15,
-    body: 16,
-    subtitle: 20,
-    title: 28,
-  },
-  lineHeight: {
-    label: 18,
-    muted: 22,
-    body: 24,
-    subtitle: 26,
-    title: 34,
-  },
-} as const;
 
 export function useTheme() {
   const { effectiveScheme, mode, setMode } = useThemeContext();
@@ -124,7 +117,7 @@ export function useTheme() {
     colors,
     spacing,
     radius,
-    typography,
+    typeScale,
     mode,
     setMode,
     scheme: effectiveScheme,

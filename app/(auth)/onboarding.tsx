@@ -18,7 +18,7 @@ import {
 } from '@/lib/profile-form';
 import { formatPhoneForInput } from '@/lib/phone';
 import { takePendingReturnTo } from '@/lib/return-to';
-import { getSupabase } from '@/lib/supabase';
+import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
 
@@ -26,7 +26,7 @@ export default function OnboardingScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { user, completeOnboarding } = useAuth();
-  const supabase = getSupabase();
+  const supabase = useSupabase();
   // Phone accounts already verified their number: offer it as the contact phone
   // (still private unless they choose to show it).
   const [values, setValues] = useState<ProfileFormValues>(() => ({
@@ -57,7 +57,7 @@ export default function OnboardingScreen() {
   };
 
   const handleSave = async () => {
-    if (!user?.id) return;
+    if (!supabase || !user?.id) return;
     const validated = validateProfileForm(values);
     if (!validated.ok) {
       setErrors(validated.errors);
@@ -80,7 +80,7 @@ export default function OnboardingScreen() {
   };
 
   const handleSkip = async () => {
-    if (!user?.id) return;
+    if (!supabase || !user?.id) return;
     Keyboard.dismiss();
     setLoading(true);
     setError(null);
