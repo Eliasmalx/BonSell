@@ -3,11 +3,11 @@ import { useMemo } from 'react';
 
 import {
   fetchListingDetail,
-  updateListingStatus,
   type ListingDetailData,
   type OwnerStatusChange,
 } from '@/features/listing-detail/api';
 import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
+import { updateOwnListingStatus } from '@/lib/listing-status';
 import { reportError } from '@/lib/monitoring';
 import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
 import { useSupabase } from '@/lib/supabase';
@@ -53,11 +53,14 @@ export function useListingDetail(id: string | undefined) {
 
   const statusMutation = useMutation({
     mutationFn: (input: { userId: string; status: OwnerStatusChange }) =>
-      updateListingStatus(supabase!, { id: id!, ...input }),
+      updateOwnListingStatus(supabase!, { id: id!, ...input }),
     onSuccess: (_, { status }) => {
       queryClient.setQueryData<ListingDetailData | null>(key, (current) =>
         current ? { ...current, listing: { ...current.listing, status } } : current,
       );
+      // My listings and the profile's active count show the status too.
+      void queryClient.invalidateQueries({ queryKey: ['my-listings'] });
+      void queryClient.invalidateQueries({ queryKey: ['own-profile'] });
     },
   });
 

@@ -81,16 +81,3 @@ export async function fetchListingDetail(
     .map((image) => image.storage_path);
   return { listing, imagePaths };
 }
-
-/** Changes the owner's listing status (RLS: owner only, never to removed). */
-export async function updateListingStatus(
-  supabase: SupabaseClient,
-  { id, userId, status }: { id: string; userId: string; status: OwnerStatusChange },
-): Promise<void> {
-  const { error } = await supabase
-    .from('listings')
-    .update({ status })
-    .eq('id', id)
-    .eq('user_id', userId);
-  if (error) throw error;
-}

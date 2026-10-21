@@ -1,6 +1,7 @@
 import { ZodError } from 'zod';
 
-import { fetchListingDetail, updateListingStatus } from '@/features/listing-detail/api';
+import { fetchListingDetail } from '@/features/listing-detail/api';
+import { updateOwnListingStatus } from '@/lib/listing-status';
 import { createFakeSupabase } from '@/test-utils/fake-supabase';
 
 const row = {
@@ -73,13 +74,13 @@ describe('fetchListingDetail', () => {
   });
 });
 
-describe('updateListingStatus', () => {
+describe('updateOwnListingStatus', () => {
   it('throws when the database refuses the change', async () => {
     const fake = createFakeSupabase();
     const error = { message: 'new row violates row-level security policy' };
     fake.respond('listings', { error });
     await expect(
-      updateListingStatus(fake.client as never, { id: 'l1', userId: 'u1', status: 'sold' }),
+      updateOwnListingStatus(fake.client as never, { id: 'l1', userId: 'u1', status: 'sold' }),
     ).rejects.toBe(error);
   });
 
@@ -87,7 +88,7 @@ describe('updateListingStatus', () => {
     const fake = createFakeSupabase();
     fake.respond('listings', { error: null });
     await expect(
-      updateListingStatus(fake.client as never, { id: 'l1', userId: 'u1', status: 'paused' }),
+      updateOwnListingStatus(fake.client as never, { id: 'l1', userId: 'u1', status: 'paused' }),
     ).resolves.toBeUndefined();
   });
 });

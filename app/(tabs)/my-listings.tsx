@@ -1,5 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Platform, RefreshControl, StyleSheet, View } from 'react-native';
 
@@ -8,77 +7,23 @@ import { Screen } from '@/components/screen';
 import { SignInRequired } from '@/components/sign-in-required';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { ThemedText } from '@/components/themed-text';
+import { useMyListings } from '@/features/my-listings/hooks/use-my-listings';
+import { useFormatDate } from '@/hooks/use-format-date';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useAuth } from '@/lib/auth-provider';
-import {
-  toOwnListings,
-  type OwnListing,
-  type OwnListingRow,
-  type StatusChange,
-} from '@/lib/my-listings';
-import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
-import { useSupabase } from '@/lib/supabase';
+import type { OwnListing } from '@/lib/my-listings';
 import { radius, spacing, useTheme } from '@/theme/tokens';
-import { reportError } from '@/lib/monitoring';
-import { useFormatDate } from '@/hooks/use-format-date';
 
 /** The owner's listings (all but deleted or removed by moderation) with quick status actions. */
 export default function MyListingsScreen() {
-  const supabase = useSupabase();
   const { t } = useTranslation();
-  const formatDate = useFormatDate({ withYear: true });
   const { colors } = useTheme();
   const formatPrice = useFormatPrice();
+  const formatDate = useFormatDate({ withYear: true });
   const { user } = useAuth();
-  const userId = user?.id;
-  const [listings, setListings] = useState<OwnListing[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const mine = useMyListings(user?.id);
 
-  const fetchListings = useCallback(
-    async (refresh = false) => {
-      if (!supabase || !userId) return;
-      if (refresh) setRefreshing(true);
-      try {
-        const { data, error } = await supabase
-          .from('listings')
-          .select(
-            'id, title, price_cents, status, created_at, listing_images (storage_path, thumb_path, sort_order)',
-          )
-          .eq('user_id', userId)
-          .not('status', 'in', '(removed,deleted)')
-          .order('created_at', { ascending: false });
-        if (error) throw error;
-        setListings(
-          toOwnListings(
-            (data ?? []) as OwnListingRow[],
-            (path) =>
-              supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl,
-          ),
-        );
-        setLoadError(false);
-      } catch (err) {
-        reportError('Fetch my listings', err);
-        setLoadError(true);
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [supabase, userId],
-  );
-
-  // Reload on every visit: listings change on "Publish", "Edit" and the listing screen.
-  useFocusEffect(
-    useCallback(() => {
-      void fetchListings();
-    }, [fetchListings]),
-  );
-
-  if (!supabase || !userId) {
+  if (!user) {
     return (
       <SignInRequired
         title={t('profile.myListings')}
@@ -87,32 +32,12 @@ export default function MyListingsScreen() {
     );
   }
 
-  const changeStatus = async (item: OwnListing, status: StatusChange | 'deleted') => {
-    setBusyId(item.id);
-    setActionError(null);
-    const { error } = await supabase
-      .from('listings')
-      .update({ status })
-      .eq('id', item.id)
-      .eq('user_id', userId);
-    setBusyId(null);
-    if (error) {
-      reportError('Update listing status', error);
-      setActionError(t('listing.statusError'));
-      return;
-    }
-    setListings((prev) =>
-      status === 'deleted'
-        ? prev.filter((listing) => listing.id !== item.id)
-        : prev.map((listing) => (listing.id === item.id ? { ...listing, status } : listing)),
-    );
-  };
-
   // Soft delete: the listing is hidden, not erased (reports and chats keep their reference).
   const confirmDelete = (item: OwnListing) => {
     const message = t('listing.deleteConfirm');
+    // Native Alert does nothing on the web (themed dialogs: roadmap 3.1).
     if (Platform.OS === 'web') {
-      if (globalThis.confirm(message)) void changeStatus(item, 'deleted');
+      if (globalThis.confirm(message)) mine.changeStatus(item.id, 'deleted');
       return;
     }
     Alert.alert(message, item.title, [
@@ -120,12 +45,12 @@ export default function MyListingsScreen() {
       {
         text: t('common.delete'),
         style: 'destructive',
-        onPress: () => void changeStatus(item, 'deleted'),
+        onPress: () => mine.changeStatus(item.id, 'deleted'),
       },
     ]);
   };
 
-  if (loading) {
+  if (mine.loading) {
     return (
       <Screen title={t('profile.myListings')}>
         <LoadingState message={t('common.loading')} />
@@ -133,16 +58,13 @@ export default function MyListingsScreen() {
     );
   }
 
-  if (loadError && listings.length === 0) {
+  if (mine.failed) {
     return (
       <Screen title={t('profile.myListings')}>
         <ErrorState
           title={t('myListings.fetchError')}
           actionLabel={t('common.retry')}
-          onAction={() => {
-            setLoading(true);
-            void fetchListings();
-          }}
+          onAction={mine.retry}
         />
       </Screen>
     );
@@ -151,28 +73,28 @@ export default function MyListingsScreen() {
   return (
     <Screen title={t('profile.myListings')}>
       <FlatList
-        data={listings}
+        data={mine.listings}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <MyListingRow
             listing={item}
             priceLabel={formatPrice(item.priceCents)}
             dateLabel={formatDate(item.createdAt)}
-            busy={busyId === item.id}
+            busy={mine.busyId === item.id}
             onOpen={() => router.push(`/listing/${item.id}`)}
             onEdit={() => router.push(`/profile/edit/${item.id}`)}
-            onChangeStatus={(status) => void changeStatus(item, status)}
+            onChangeStatus={(status) => mine.changeStatus(item.id, status)}
             onDelete={() => confirmDelete(item)}
           />
         )}
         ListHeaderComponent={
-          actionError ? (
+          mine.statusFailed ? (
             <View
               style={[styles.error, { borderColor: colors.error }]}
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
             >
-              <ThemedText style={{ color: colors.error }}>{actionError}</ThemedText>
+              <ThemedText style={{ color: colors.error }}>{t('listing.statusError')}</ThemedText>
             </View>
           ) : null
         }
@@ -185,9 +107,9 @@ export default function MyListingsScreen() {
             onAction={() => router.navigate('/publish')}
           />
         }
-        contentContainerStyle={[styles.list, listings.length === 0 && styles.listEmpty]}
+        contentContainerStyle={[styles.list, mine.listings.length === 0 && styles.listEmpty]}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void fetchListings(true)} />
+          <RefreshControl refreshing={mine.refreshing} onRefresh={() => void mine.refresh()} />
         }
       />
     </Screen>
