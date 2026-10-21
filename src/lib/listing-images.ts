@@ -1,3 +1,13 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+/** Storage bucket of the listing photos (public: listings are public). */
+export const LISTING_IMAGES_BUCKET = 'listing-images';
+
+/** Public url of a photo or thumbnail stored in the listing-images bucket. */
+export function publicImageUrl(supabase: SupabaseClient, storagePath: string): string {
+  return supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(storagePath).data.publicUrl;
+}
+
 type ListingImageRow = { storage_path: string; sort_order: number; thumb_path?: string | null };
 
 /**

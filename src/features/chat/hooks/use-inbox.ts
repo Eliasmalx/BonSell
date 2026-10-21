@@ -5,7 +5,7 @@ import { fetchInbox, subscribeToInbox } from '@/features/chat/inbox-api';
 import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
 import { toConversationItems } from '@/lib/conversations';
 import { reportError } from '@/lib/monitoring';
-import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
+import { publicImageUrl } from '@/lib/listing-images';
 import { useSupabase } from '@/lib/supabase';
 
 /**
@@ -45,7 +45,7 @@ export function useInbox(userId: string | undefined) {
             rows,
             userId,
             (path) =>
-              supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl,
+              publicImageUrl(supabase, path),
           )
         : [],
     [supabase, userId, rows],

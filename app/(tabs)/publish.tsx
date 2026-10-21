@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { PublishForm } from '@/components/publish-form';
 import { Screen } from '@/components/screen';
 import { SignInRequired } from '@/components/sign-in-required';
-import { useListingEditor } from '@/hooks/use-listing-editor';
+import { PublishForm } from '@/features/publish/components/publish-form';
+import { useListingEditor } from '@/features/publish/hooks/use-listing-editor';
 
 export default function PublishScreen() {
   const { t } = useTranslation();

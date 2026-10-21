@@ -5,7 +5,7 @@ import { fetchFavoriteRows } from '@/features/favorites/api';
 import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
 import { toFavoriteListings } from '@/lib/favorites';
 import { reportError } from '@/lib/monitoring';
-import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
+import { publicImageUrl } from '@/lib/listing-images';
 import { useSupabase } from '@/lib/supabase';
 
 /**
@@ -39,7 +39,7 @@ export function useFavoriteListings(userId: string | undefined, onLoad: () => Pr
         ? toFavoriteListings(
             rows,
             (path) =>
-              supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl,
+              publicImageUrl(supabase, path),
           )
         : [],
     [supabase, rows],

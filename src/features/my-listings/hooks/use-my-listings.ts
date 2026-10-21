@@ -6,7 +6,7 @@ import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
 import { updateOwnListingStatus, type OwnerStatus } from '@/lib/listing-status';
 import { reportError } from '@/lib/monitoring';
 import { toOwnListings, type OwnListingRow } from '@/lib/my-listings';
-import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
+import { publicImageUrl } from '@/lib/listing-images';
 import { useSupabase } from '@/lib/supabase';
 
 /**
@@ -40,7 +40,7 @@ export function useMyListings(userId: string | undefined) {
         ? toOwnListings(
             rows,
             (path) =>
-              supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl,
+              publicImageUrl(supabase, path),
           )
         : [],
     [supabase, rows],

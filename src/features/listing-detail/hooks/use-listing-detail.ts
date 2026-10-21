@@ -9,7 +9,7 @@ import {
 import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
 import { updateOwnListingStatus } from '@/lib/listing-status';
 import { reportError } from '@/lib/monitoring';
-import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
+import { publicImageUrl } from '@/lib/listing-images';
 import { useSupabase } from '@/lib/supabase';
 
 export const listingDetailKey = (id: string | undefined) => ['listing-detail', id] as const;
@@ -45,7 +45,7 @@ export function useListingDetail(id: string | undefined) {
       supabase && imagePaths
         ? imagePaths.map(
             (path) =>
-              supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl,
+              publicImageUrl(supabase, path),
           )
         : [],
     [supabase, imagePaths],

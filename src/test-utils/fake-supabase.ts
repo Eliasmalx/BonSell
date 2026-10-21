@@ -49,7 +49,15 @@ export function createFakeSupabase() {
   };
 
   return {
-    client: { from: (table: string) => query(table) },
+    client: {
+      from: (table: string) => query(table),
+      // Public urls are predictable: https://cdn.test/<path>.
+      storage: {
+        from: () => ({
+          getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/${path}` } }),
+        }),
+      },
+    },
     /** Queues the results the next queries on `table` resolve to, in order. */
     respond(table: string, ...results: Result[]) {
       queued.set(table, [...(queued.get(table) ?? []), ...results]);

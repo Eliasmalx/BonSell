@@ -1,8 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { coverImagePath } from '@/lib/listing-images';
-import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
+import { coverImagePath, publicImageUrl } from '@/lib/listing-images';
 
 /** Columns a listing card needs (with its joins), for `.select()`. */
 export const LISTING_CARD_COLUMNS =
@@ -63,7 +62,7 @@ export function withCoverUrls<T extends { coverPath?: string }>(
   return cards.map((card) => ({
     ...card,
     coverUrl: card.coverPath
-      ? supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(card.coverPath).data.publicUrl
+      ? publicImageUrl(supabase, card.coverPath)
       : null,
   }));
 }
