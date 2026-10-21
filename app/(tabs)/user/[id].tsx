@@ -10,11 +10,7 @@ import { ListingCard } from '@/components/listing-card';
 import { RatingSummary } from '@/components/rating-summary';
 import { ReviewList } from '@/components/review-list';
 import { Screen } from '@/components/screen';
-import {
-  PUBLIC_PROFILE_FIELDS,
-  useProfileFacts,
-  type PublicProfile,
-} from '@/components/seller-summary';
+import { useProfileFacts } from '@/components/seller-summary';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { ThemedText } from '@/components/themed-text';
 import { UserAvatar } from '@/components/user-avatar';
@@ -33,6 +29,7 @@ import { spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
 import { useFormatDate } from '@/hooks/use-format-date';
 import { areaLabel } from '@/hooks/use-areas';
+import { PUBLIC_PROFILE_FIELDS, type PublicProfile } from '@/lib/public-profile';
 
 /** Public seller profile: who they are, their rating and their active listings. */
 /** The columns the seller's listings query selects. */

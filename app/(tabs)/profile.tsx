@@ -5,11 +5,7 @@ import { Alert, Linking, Platform, ScrollView, StyleSheet, Switch, View } from '
 
 import { RatingSummary } from '@/components/rating-summary';
 import { Screen } from '@/components/screen';
-import {
-  useProfileFacts,
-  PUBLIC_PROFILE_FIELDS,
-  type PublicProfile,
-} from '@/components/seller-summary';
+import { useProfileFacts } from '@/components/seller-summary';
 import { SettingsRow, SettingsSection } from '@/components/settings-row';
 import { ErrorState, LoadingState } from '@/components/states';
 import { ThemedButton } from '@/components/themed-button';
@@ -27,6 +23,7 @@ import { useAuth } from '@/lib/auth-provider';
 import { formatPhoneForInput } from '@/lib/phone';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
+import { PUBLIC_PROFILE_FIELDS, type PublicProfile } from '@/lib/public-profile';
 
 type LoadState = 'loading' | 'ready' | 'error';
 

@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { RatingSummary } from '@/components/rating-summary';
-import { useProfileFacts, type PublicProfile } from '@/components/seller-summary';
+import { useProfileFacts } from '@/components/seller-summary';
 import { ThemedText } from '@/components/themed-text';
 import { UserAvatar } from '@/components/user-avatar';
 import { fontFamily, spacing, useTheme } from '@/theme/tokens';
+import type { PublicProfile } from '@/lib/public-profile';
 
 type ChatHeaderProps = {
   /** The other participant (buyer or seller). */

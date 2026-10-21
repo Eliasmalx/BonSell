@@ -9,7 +9,6 @@ import { MessageBubble } from '@/components/message-bubble';
 import { RateUserPanel } from '@/components/rate-user-panel';
 import { SafetyTips } from '@/components/safety-tips';
 import { Screen } from '@/components/screen';
-import { PUBLIC_PROFILE_FIELDS, type PublicProfile } from '@/components/seller-summary';
 import { ErrorState, LoadingState } from '@/components/states';
 import { useAuth } from '@/lib/auth-provider';
 import {
@@ -33,6 +32,7 @@ import { reportHref } from '@/lib/reports';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
+import { PUBLIC_PROFILE_FIELDS, type PublicProfile } from '@/lib/public-profile';
 
 type Conversation = {
   listing_id: string;
