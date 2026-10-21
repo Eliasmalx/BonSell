@@ -15,10 +15,11 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { FloatingNotice } from '@/components/floating-notice';
 import { ListingGallery } from '@/components/listing-gallery';
 import { SafetyTips } from '@/components/safety-tips';
 import { Screen } from '@/components/screen';
-import { EmptyState, LoadingState } from '@/components/states';
+import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { ThemedButton } from '@/components/themed-button';
 import { PUBLIC_PROFILE_FIELDS, SellerSummary } from '@/components/seller-summary';
 import { ThemedText } from '@/components/themed-text';
@@ -77,6 +78,7 @@ export default function ListingDetailScreen() {
     ids: favoriteIds,
     refresh: refreshFavorites,
     toggle: toggleFavorite,
+    toggleFailed: favoriteToggleFailed,
     signedIn,
   } = useFavoriteIds();
   const [listing, setListing] = useState<any>(null);
@@ -92,58 +94,62 @@ export default function ListingDetailScreen() {
   // Reloaded on every focus (e.g. back from "Edit"); the spinner only shows
   // when there is nothing of this listing on screen yet.
   const shownListingId = useRef<string | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      if (!supabase || !id) return;
-      const fetchListing = async () => {
-        if (shownListingId.current !== id) setLoading(true);
-        setError(null);
-        try {
-          const { data: listingData, error: listingError } = await supabase
-            .from('listings')
-            .select(
-              `
+  const fetchListing = useCallback(async () => {
+    if (!supabase || !id) return;
+    if (shownListingId.current !== id) setLoading(true);
+    setError(null);
+    try {
+      const { data: listingData, error: listingError } = await supabase
+        .from('listings')
+        .select(
+          `
             *,
             categories (slug, sort_order),
             areas (slug, sort_order),
             profiles!listings_user_id_fkey (${PUBLIC_PROFILE_FIELDS})
           `,
-            )
-            .eq('id', id)
-            .single();
+        )
+        .eq('id', id)
+        .maybeSingle();
 
-          if (listingError) throw listingError;
+      if (listingError) throw listingError;
+      // No row: it does not exist or is no longer public (not an error).
+      if (!listingData) {
+        setListing(null);
+        shownListingId.current = null;
+        return;
+      }
 
-          const { data: imagesData, error: imagesError } = await supabase
-            .from('listing_images')
-            .select('storage_path, sort_order')
-            .eq('listing_id', id)
-            .order('sort_order', { ascending: true });
+      const { data: imagesData, error: imagesError } = await supabase
+        .from('listing_images')
+        .select('storage_path, sort_order')
+        .eq('listing_id', id)
+        .order('sort_order', { ascending: true });
 
-          if (imagesError) throw imagesError;
+      if (imagesError) throw imagesError;
 
-          const imageUrls = await Promise.all(
-            imagesData.map(async (img) => {
-              const { data } = supabase.storage
-                .from('listing-images')
-                .getPublicUrl(img.storage_path);
-              return data.publicUrl;
-            }),
-          );
+      const imageUrls = await Promise.all(
+        imagesData.map(async (img) => {
+          const { data } = supabase.storage.from('listing-images').getPublicUrl(img.storage_path);
+          return data.publicUrl;
+        }),
+      );
 
-          setListing(listingData);
-          setImages(imageUrls);
-          shownListingId.current = String(id);
-        } catch (err) {
-          console.error('Fetch listing error:', err);
-          // A failed background reload keeps the listing already on screen.
-          if (shownListingId.current !== id) setError(t('listing.fetchError'));
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchListing();
-    }, [supabase, id, t]),
+      setListing(listingData);
+      setImages(imageUrls);
+      shownListingId.current = String(id);
+    } catch (err) {
+      console.error('Fetch listing error:', err);
+      // A failed background reload keeps the listing already on screen.
+      if (shownListingId.current !== id) setError(t('listing.fetchError'));
+    } finally {
+      setLoading(false);
+    }
+  }, [supabase, id, t]);
+  useFocusEffect(
+    useCallback(() => {
+      void fetchListing();
+    }, [fetchListing]),
   );
 
   useEffect(() => {
@@ -293,13 +299,22 @@ export default function ListingDetailScreen() {
     );
   }
 
-  if (error || !listing) {
+  if (error) {
     return (
       <Screen showBack>
-        <EmptyState
-          title={t('listing.notFound')}
-          description={error || t('listing.notFoundDesc')}
+        <ErrorState
+          title={error}
+          actionLabel={t('common.retry')}
+          onAction={() => void fetchListing()}
         />
+      </Screen>
+    );
+  }
+
+  if (!listing) {
+    return (
+      <Screen showBack>
+        <EmptyState title={t('listing.notFound')} description={t('listing.notFoundDesc')} />
       </Screen>
     );
   }
@@ -322,15 +337,20 @@ export default function ListingDetailScreen() {
     ? DESKTOP_GALLERY_MAX_HEIGHT
     : Math.round(windowHeight * MOBILE_GALLERY_HEIGHT_RATIO);
 
-  const status: ListingStatus = listing.status;
+  const status: ListingStatus | 'expired' | 'removed' = listing.status;
+  // Removed listings stay visible to their owner but cannot be edited or
+  // reactivated (RLS refuses it).
+  const removed = status === 'removed';
 
   const actions = isOwner ? (
-    <ThemedButton
-      title={t('listing.edit')}
-      onPress={() => router.push(`/profile/edit/${id}` as any)}
-      fullWidth
-      icon={<Ionicons name="create-outline" size={20} color={colors.primaryContrast} />}
-    />
+    removed ? null : (
+      <ThemedButton
+        title={t('listing.edit')}
+        onPress={() => router.push(`/profile/edit/${id}` as any)}
+        fullWidth
+        icon={<Ionicons name="create-outline" size={20} color={colors.primaryContrast} />}
+      />
+    )
   ) : (
     <View style={styles.actionRow}>
       <View style={styles.actionItem}>
@@ -376,40 +396,44 @@ export default function ListingDetailScreen() {
           {t('listing.views', { count: listing.views_count ?? 0 })}
         </ThemedText>
       </View>
-      <View style={styles.actionRow}>
-        {status === 'active' ? (
-          <>
+      {removed ? (
+        <ThemedText variant="bodySmall">{t('listing.removedNotice')}</ThemedText>
+      ) : (
+        <View style={styles.actionRow}>
+          {status === 'active' ? (
+            <>
+              <View style={styles.actionItem}>
+                <ThemedButton
+                  title={t('listing.markSold')}
+                  onPress={() => void handleStatus('sold')}
+                  disabled={busy}
+                  variant="outline"
+                  fullWidth
+                />
+              </View>
+              <View style={styles.actionItem}>
+                <ThemedButton
+                  title={t('listing.pause')}
+                  onPress={() => void handleStatus('paused')}
+                  disabled={busy}
+                  variant="outline"
+                  fullWidth
+                />
+              </View>
+            </>
+          ) : (
             <View style={styles.actionItem}>
               <ThemedButton
-                title={t('listing.markSold')}
-                onPress={() => void handleStatus('sold')}
+                title={t('listing.reactivate')}
+                onPress={() => void handleStatus('active')}
                 disabled={busy}
                 variant="outline"
                 fullWidth
               />
             </View>
-            <View style={styles.actionItem}>
-              <ThemedButton
-                title={t('listing.pause')}
-                onPress={() => void handleStatus('paused')}
-                disabled={busy}
-                variant="outline"
-                fullWidth
-              />
-            </View>
-          </>
-        ) : (
-          <View style={styles.actionItem}>
-            <ThemedButton
-              title={t('listing.reactivate')}
-              onPress={() => void handleStatus('active')}
-              disabled={busy}
-              variant="outline"
-              fullWidth
-            />
-          </View>
-        )}
-      </View>
+          )}
+        </View>
+      )}
     </View>
   ) : null;
 
@@ -604,7 +628,7 @@ export default function ListingDetailScreen() {
           </View>
         )}
       </ScrollView>
-      {isDesktop ? null : (
+      {isDesktop || !actions ? null : (
         // Contact actions stay reachable while scrolling on phones and tablets.
         <View
           style={[
@@ -619,6 +643,7 @@ export default function ListingDetailScreen() {
           {actions}
         </View>
       )}
+      <FloatingNotice message={favoriteToggleFailed ? t('favorites.toggleError') : null} />
     </Screen>
   );
 }

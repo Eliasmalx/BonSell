@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { FloatingNotice } from '@/components/floating-notice';
 import { ListingCard } from '@/components/listing-card';
 import { RatingSummary } from '@/components/rating-summary';
 import { ReviewList } from '@/components/review-list';
@@ -47,6 +48,7 @@ export default function UserProfileScreen() {
     ids: favoriteIds,
     refresh: refreshFavorites,
     toggle: toggleFavorite,
+    toggleFailed: favoriteToggleFailed,
     signedIn,
   } = useFavoriteIds();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
@@ -265,6 +267,7 @@ export default function UserProfileScreen() {
           paddingBottom: spacing.five,
         }}
       />
+      <FloatingNotice message={favoriteToggleFailed ? t('favorites.toggleError') : null} />
     </Screen>
   );
 }

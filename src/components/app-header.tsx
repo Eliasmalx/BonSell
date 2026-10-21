@@ -11,6 +11,7 @@ import { Colors, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { useAuth } from '@/lib/auth-provider';
+import { goBackOr } from '@/lib/navigation';
 
 type AppHeaderProps = {
   title?: string;
@@ -63,13 +64,7 @@ export function AppHeader({ title, showBack = false }: AppHeaderProps) {
   const pathname = usePathname();
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
 
-  const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/(tabs)' as Href);
-    }
-  };
+  const goBack = () => goBackOr('/(tabs)');
 
   const homeLink = (variant: LogoVariant) => (
     <Link href="/" replace asChild>

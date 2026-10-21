@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, StyleSheet, View } from 'react-native';
@@ -10,6 +9,7 @@ import { ErrorState, LoadingState } from '@/components/states';
 import { ThemedButton } from '@/components/themed-button';
 import { ThemedText } from '@/components/themed-text';
 import { useAuth } from '@/lib/auth-provider';
+import { goBackOr } from '@/lib/navigation';
 import { formatPhoneForInput } from '@/lib/phone';
 import {
   emptyProfileForm,
@@ -95,7 +95,7 @@ export default function EditProfileScreen() {
     try {
       await saveProfile(supabase, userId, values, validated.phoneE164);
       await refreshSession();
-      router.back();
+      goBackOr('/(tabs)/profile');
     } catch (err) {
       console.error('Save profile error:', err);
       setSaveError(true);
@@ -150,7 +150,7 @@ export default function EditProfileScreen() {
           />
           <ThemedButton
             title={t('profile.cancel')}
-            onPress={() => router.back()}
+            onPress={() => goBackOr('/(tabs)/profile')}
             variant="outline"
             fullWidth
           />

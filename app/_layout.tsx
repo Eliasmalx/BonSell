@@ -1,4 +1,4 @@
-import '@/i18n';
+import { loadPersistedLanguage } from '@/i18n';
 
 import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
 import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
@@ -18,17 +18,20 @@ import {
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ErrorState, LoadingState } from '@/components/states';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
 import { signInHref, takePendingReturnTo } from '@/lib/return-to';
 import { isPublicRoute } from '@/lib/routing';
 import { ThemeProvider } from '@/contexts/theme-context';
-import { fontFiles } from '@/theme/tokens';
+import { fontFiles, useTheme } from '@/theme/tokens';
 
 // Keep the native splash visible until the brand fonts are ready.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -43,7 +46,10 @@ const brandFonts = {
 };
 
 function AuthGate({ children }: { children: React.ReactNode }) {
-  const { loading, user, onboardingCompleted, recoveryMode } = useAuth();
+  const { loading, user, onboardingCompleted, recoveryMode, authCheckFailed, retryAuthCheck } =
+    useAuth();
+  const { t } = useTranslation();
+  const { colors } = useTheme();
   const router = useRouter();
   const segments = useSegments();
   const pathname = usePathname();
@@ -88,7 +94,21 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   }, [loading, user, onboardingCompleted, recoveryMode, segments, pathname, router]);
 
   if (loading) {
-    return null;
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        {authCheckFailed ? (
+          <ErrorState
+            icon="cloud-offline-outline"
+            title={t('auth.checkFailed.title')}
+            description={t('auth.checkFailed.description')}
+            actionLabel={t('common.retry')}
+            onAction={retryAuthCheck}
+          />
+        ) : (
+          <LoadingState />
+        )}
+      </View>
+    );
   }
 
   return <>{children}</>;
@@ -110,14 +130,23 @@ function RootNavigation() {
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(brandFonts);
   const fontsReady = fontsLoaded || !!fontError;
+  // The language chosen in Profile, so the first frame is not in the device language.
+  const [languageReady, setLanguageReady] = useState(false);
+  const ready = fontsReady && languageReady;
 
   useEffect(() => {
-    if (fontsReady) SplashScreen.hideAsync().catch(() => {});
-  }, [fontsReady]);
+    loadPersistedLanguage()
+      .catch(() => {})
+      .finally(() => setLanguageReady(true));
+  }, []);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
 
   // Rendering nothing until the fonts resolve avoids a layout shift on web.
   // If loading fails, the token stacks fall back to system-ui.
-  if (!fontsReady) return null;
+  if (!ready) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

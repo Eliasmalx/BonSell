@@ -99,7 +99,7 @@ export function PhotoPicker({
           ) : (
             <>
               <Ionicons name="camera-outline" size={26} color={colors.primary} />
-              <Text style={[styles.addText, { color: colors.primary }]}>
+              <Text style={[styles.addText, { color: colors.onPrimarySoft }]}>
                 {t('publish.addPhotos')}
               </Text>
             </>

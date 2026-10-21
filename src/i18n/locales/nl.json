@@ -50,7 +50,9 @@
       "expired": "Deze link is verlopen. Log in om een nieuwe bevestigingsmail te krijgen.",
       "recoveryExpired": "Deze link is verlopen. Vraag een nieuwe aan."
     },
-    "signout": { "confirm": "Weet je zeker dat je wilt uitloggen?" },
+    "signout": {
+      "confirm": "Weet je zeker dat je wilt uitloggen?"
+    },
     "onboarding": {
       "title": "Welkom bij bon trato",
       "subtitle": "Vul je profiel aan om te beginnen",
@@ -164,7 +166,11 @@
     "signInToContact": "Log in om contact op te nemen met de verkoper.",
     "signInToReport": "Log in om deze advertentie te melden.",
     "required": "Inloggen vereist",
-    "loginRequired": "Log in om door te gaan"
+    "loginRequired": "Log in om door te gaan",
+    "checkFailed": {
+      "title": "Geen verbinding",
+      "description": "We konden je account niet laden. Controleer je internetverbinding en probeer het opnieuw."
+    }
   },
   "profile": {
     "title": "Profiel",
@@ -446,13 +452,15 @@
       "active": "Actief",
       "paused": "Gepauzeerd",
       "sold": "Verkocht",
-      "expired": "Verlopen"
+      "expired": "Verlopen",
+      "removed": "Verwijderd"
     },
     "saved": "Opgeslagen",
     "edit": "Bewerken",
     "delete": "Verwijderen",
     "openGallery": "Fotogalerij openen",
-    "thumbnail": "Foto"
+    "thumbnail": "Foto",
+    "removedNotice": "Deze advertentie is niet meer gepubliceerd en kan niet worden bewerkt."
   },
   "user": {
     "memberSince": "Lid sinds {{date}}",
@@ -476,7 +484,8 @@
     "empty": {
       "title": "Nog geen favorieten",
       "description": "Sla advertenties op om ze hier later terug te vinden."
-    }
+    },
+    "toggleError": "Je favorieten konden niet worden bijgewerkt. Controleer je verbinding en probeer het opnieuw."
   },
   "myListings": {
     "fetchError": "Je advertenties konden niet worden geladen",
@@ -500,5 +509,10 @@
     "submit": "Beoordeling versturen",
     "thankYou": "Bedankt voor je beoordeling",
     "alreadyRated": "Je hebt deze gebruiker al beoordeeld"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "description": "Deze link werkt niet of de pagina bestaat niet meer.",
+    "goHome": "Naar de startpagina"
   }
 }

@@ -5,7 +5,7 @@ import { StarRating } from '@/components/star-rating';
 import { ThemedText } from '@/components/themed-text';
 import { UserAvatar } from '@/components/user-avatar';
 import type { Review } from '@/lib/ratings';
-import { spacing, useTheme } from '@/theme/tokens';
+import { fontFamily, spacing, useTheme } from '@/theme/tokens';
 
 /** Latest reviews on a public profile: reviewer, stars, date and comment. */
 export function ReviewList({ reviews }: { reviews: Review[] }) {
@@ -54,6 +54,6 @@ const styles = StyleSheet.create({
   item: { borderTopWidth: 1, paddingTop: spacing.three, gap: spacing.two },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.two },
   meta: { flex: 1, minWidth: 0, gap: spacing.half },
-  name: { fontWeight: '600' },
+  name: { fontFamily: fontFamily.semibold },
   starsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.two, flexWrap: 'wrap' },
 });

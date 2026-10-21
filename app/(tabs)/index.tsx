@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 
+import { FloatingNotice } from '@/components/floating-notice';
 import { CategoryStrip } from '@/components/category-strip';
 import { HomeFiltersSheet, type PanelFilters } from '@/components/home-filters-sheet';
 import { ListingCard } from '@/components/listing-card';
@@ -114,6 +115,7 @@ export default function HomeScreen() {
     ids: favoriteIds,
     refresh: refreshFavorites,
     toggle: toggleFavorite,
+    toggleFailed: favoriteToggleFailed,
     signedIn,
   } = useFavoriteIds();
 
@@ -406,7 +408,10 @@ export default function HomeScreen() {
           ]}
         >
           <Ionicons name="options-outline" size={18} color={colors.primary} />
-          <ThemedText variant="label" style={{ color: colors.primary }}>
+          <ThemedText
+            variant="label"
+            style={{ color: filterCount > 0 ? colors.onPrimarySoft : colors.primary }}
+          >
             {t('home.filters')}
           </ThemedText>
           {filterCount > 0 ? (
@@ -429,7 +434,7 @@ export default function HomeScreen() {
               pressed && styles.pressed,
             ]}
           >
-            <ThemedText variant="label" style={{ color: colors.primary }}>
+            <ThemedText variant="label" style={{ color: colors.onPrimarySoft }}>
               {chip.label}
             </ThemedText>
             <Ionicons name="close-circle" size={18} color={colors.primary} />
@@ -527,6 +532,7 @@ export default function HomeScreen() {
           applyFilters({ ...filters, ...panel });
         }}
       />
+      <FloatingNotice message={favoriteToggleFailed ? t('favorites.toggleError') : null} />
     </Screen>
   );
 }

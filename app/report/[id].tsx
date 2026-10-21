@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, StyleSheet, View } from 'react-native';
@@ -12,6 +12,7 @@ import { ThemedSelect } from '@/components/themed-select';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedTextInput } from '@/components/themed-text-input';
 import { useAuth } from '@/lib/auth-provider';
+import { goBackOr } from '@/lib/navigation';
 import {
   REPORT_DETAILS_MAX,
   REPORT_REASONS,
@@ -202,7 +203,7 @@ export default function ReportScreen() {
           <ThemedText variant="bodySmall" style={styles.center}>
             {t(sent ? 'report.sentBody' : 'report.alreadyBody')}
           </ThemedText>
-          <ThemedButton title={t('report.back')} onPress={() => router.back()} fullWidth />
+          <ThemedButton title={t('report.back')} onPress={() => goBackOr()} fullWidth />
         </View>
       </Screen>
     );

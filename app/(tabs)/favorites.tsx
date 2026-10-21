@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
+import { FloatingNotice } from '@/components/floating-notice';
 import { ListingCard } from '@/components/listing-card';
 import { Screen } from '@/components/screen';
 import { SignInRequired } from '@/components/sign-in-required';
@@ -40,7 +41,12 @@ export default function FavoritesScreen() {
   const grid = getHomeGrid(width, mode, horizontalPadding, maxContentWidth);
   // Each cell pads half the gap on both sides, so gaps between cards are uniform.
   const halfGap = grid.gap / 2;
-  const { ids: favoriteIds, refresh: refreshFavorites, toggle: toggleFavorite } = useFavoriteIds();
+  const {
+    ids: favoriteIds,
+    refresh: refreshFavorites,
+    toggle: toggleFavorite,
+    toggleFailed: favoriteToggleFailed,
+  } = useFavoriteIds();
   const [favorites, setFavorites] = useState<FavoriteListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -184,6 +190,7 @@ export default function FavoritesScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={() => void fetchFavorites(true)} />
         }
       />
+      <FloatingNotice message={favoriteToggleFailed ? t('favorites.toggleError') : null} />
     </Screen>
   );
 }

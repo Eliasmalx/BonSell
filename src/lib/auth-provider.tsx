@@ -22,6 +22,12 @@ interface AuthContextType {
    * password before entering the app.
    */
   recoveryMode: boolean;
+  /**
+   * True when the onboarding status could not be loaded (e.g. offline). The
+   * user is not sent to onboarding in that case; call `retryAuthCheck`.
+   */
+  authCheckFailed: boolean;
+  retryAuthCheck: () => void;
   signInWithPassword: (email: string, password: string) => Promise<{ error: AuthError | null }>;
   /**
    * Creates the account. With "Confirm email" on (the hosted default) there is
@@ -64,19 +70,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     userId: string;
     completed: boolean;
   } | null>(null);
+  const [authCheckFailed, setAuthCheckFailed] = useState(false);
+  // Bumped by retryAuthCheck to run the session and onboarding checks again.
+  const [checkAttempt, setCheckAttempt] = useState(0);
 
   const supabase = useSupabase();
   const userId = user?.id ?? null;
 
+  // Initial session. Reading it can fail when the stored session must be
+  // refreshed offline; retryAuthCheck runs it again.
+  useEffect(() => {
+    if (!supabase || authReady) return;
+    let active = true;
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        if (!active) return;
+        setSession(session);
+        setUser(session?.user ?? null);
+        setAuthReady(true);
+      })
+      .catch(() => {
+        if (active) setAuthCheckFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [supabase, authReady, checkAttempt]);
+
   useEffect(() => {
     if (!supabase) return;
-
-    // Initial session.
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setAuthReady(true);
-    });
 
     // Auth state changes.
     const {
@@ -103,15 +126,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .select('onboarded_at')
       .eq('id', userId)
       .maybeSingle()
-      .then(({ data }) => {
-        if (!active) return;
-        setOnboardingState({ userId, completed: Boolean(data?.onboarded_at) });
-      });
+      .then(
+        ({ data, error }) => {
+          if (!active) return;
+          // A failed request is not "not onboarded": keep loading and let the
+          // user retry instead of forcing the onboarding form.
+          if (error) {
+            setAuthCheckFailed(true);
+            return;
+          }
+          setAuthCheckFailed(false);
+          setOnboardingState({ userId, completed: Boolean(data?.onboarded_at) });
+        },
+        () => {
+          if (active) setAuthCheckFailed(true);
+        },
+      );
 
     return () => {
       active = false;
     };
-  }, [supabase, userId]);
+  }, [supabase, userId, checkAttempt]);
+
+  const retryAuthCheck = useCallback(() => {
+    setAuthCheckFailed(false);
+    setCheckAttempt((attempt) => attempt + 1);
+  }, []);
 
   const signInWithPassword = async (email: string, password: string) => {
     const supabase = getSupabase();
@@ -204,6 +244,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         onboardingCompleted: onboardingResolved && onboardingState!.completed,
         recoveryMode,
+        authCheckFailed,
+        retryAuthCheck,
         signInWithPassword,
         signUp,
         resendConfirmation,

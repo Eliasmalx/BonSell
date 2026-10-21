@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { useListingEditor } from '@/hooks/use-listing-editor';
 import { useAuth } from '@/lib/auth-provider';
+import { goBackOr } from '@/lib/navigation';
 import { formatCentsForInput } from '@/lib/price';
 import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
 import { useSupabase } from '@/lib/supabase';
@@ -31,7 +32,7 @@ export default function EditListingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'notFound' | 'error'>('loading');
   const [reloadKey, setReloadKey] = useState(0);
-  const onSaved = useCallback(() => router.back(), []);
+  const onSaved = useCallback(() => goBackOr('/(tabs)/my-listings'), []);
   const { formProps, load } = useListingEditor('edit', onSaved);
 
   useEffect(() => {

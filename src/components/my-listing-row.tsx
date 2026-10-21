@@ -41,7 +41,7 @@ export function MyListingRow({
 
   // Yellow highlight always takes dark text (design system).
   const badge = {
-    active: { background: colors.primarySoft, text: colors.primary },
+    active: { background: colors.primarySoft, text: colors.onPrimarySoft },
     paused: { background: colors.highlight, text: colors.onHighlight },
     sold: { background: colors.border, text: colors.text },
     expired: { background: colors.border, text: colors.textSecondary },

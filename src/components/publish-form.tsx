@@ -84,7 +84,11 @@ export function PublishForm({
   const { t } = useTranslation();
   const { colors } = useTheme();
   // Ids come from the database: they are not guaranteed to match across environments.
-  const { data: categories = [] } = useCategories();
+  const {
+    data: categories = [],
+    isError: categoriesFailed,
+    refetch: refetchCategories,
+  } = useCategories();
   const scrollRef = useRef<ScrollView>(null);
   const sectionY = useRef<Partial<Record<SectionId, number>>>({});
   const errorText = (field: ListingFormField) =>
@@ -178,6 +182,16 @@ export function PublishForm({
         t('publish.classificationHeading'),
         <>
           <ChipField label={t('publish.categoryLabel')} error={errorText('category')}>
+            {categoriesFailed ? (
+              <View style={styles.categoriesError}>
+                <ThemedText variant="muted">{t('home.categoriesError')}</ThemedText>
+                <ThemedButton
+                  title={t('home.retry')}
+                  onPress={() => void refetchCategories()}
+                  variant="outline"
+                />
+              </View>
+            ) : null}
             <ThemedSelect
               value={values.categoryId}
               onChange={(id) => {
@@ -283,6 +297,7 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.two },
   descriptionInput: { minHeight: 112, textAlignVertical: 'top' },
   chipField: { gap: spacing.two },
+  categoriesError: { gap: spacing.two, alignItems: 'flex-start' },
   message: {
     flexDirection: 'row',
     alignItems: 'flex-start',

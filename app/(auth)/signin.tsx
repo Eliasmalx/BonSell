@@ -166,7 +166,7 @@ export default function SignInScreen() {
                 />
                 <ThemedText
                   variant="label"
-                  style={{ color: selected ? colors.primary : colors.textSecondary }}
+                  style={{ color: selected ? colors.onPrimarySoft : colors.textSecondary }}
                 >
                   {t(option === 'email' ? 'auth.methodEmail' : 'auth.methodPhone')}
                 </ThemedText>
@@ -200,7 +200,7 @@ export default function SignInScreen() {
                   >
                     <ThemedText
                       variant="label"
-                      style={{ color: selected ? colors.primary : colors.textSecondary }}
+                      style={{ color: selected ? colors.onPrimarySoft : colors.textSecondary }}
                     >
                       {label}
                     </ThemedText>

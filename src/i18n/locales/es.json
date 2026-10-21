@@ -50,7 +50,9 @@
       "expired": "Este enlace ha caducado. Inicia sesión para recibir un nuevo email de confirmación.",
       "recoveryExpired": "Este enlace ha caducado. Pide uno nuevo."
     },
-    "signout": { "confirm": "¿Seguro que quieres cerrar sesión?" },
+    "signout": {
+      "confirm": "¿Seguro que quieres cerrar sesión?"
+    },
     "onboarding": {
       "title": "Te damos la bienvenida a bon trato",
       "subtitle": "Completa tu perfil para empezar",
@@ -164,7 +166,11 @@
     "signInToContact": "Inicia sesión para contactar con el vendedor.",
     "signInToReport": "Inicia sesión para denunciar este anuncio.",
     "required": "Se necesita iniciar sesión",
-    "loginRequired": "Inicia sesión para continuar"
+    "loginRequired": "Inicia sesión para continuar",
+    "checkFailed": {
+      "title": "No se pudo conectar",
+      "description": "No pudimos cargar tu cuenta. Comprueba tu conexión a internet e inténtalo de nuevo."
+    }
   },
   "profile": {
     "title": "Perfil",
@@ -232,7 +238,7 @@
     "events-community": "Eventos & Comunidad"
   },
   "publish": {
-    "categoryPlaceholder": "Selecciona una categor\u00eda",
+    "categoryPlaceholder": "Selecciona una categoría",
     "areaPlaceholder": "Selecciona una zona",
     "conditionPlaceholder": "Selecciona el estado",
     "title": "Publicar",
@@ -321,8 +327,8 @@
     },
     "startConversation": "Saluda a {{name}} y pregunta por el anuncio.",
     "empty": {
-      "title": "A\u00fan no hay conversaciones",
-      "description": "Tus mensajes con compradores y vendedores aparecer\u00e1n aqu\u00ed."
+      "title": "Aún no hay conversaciones",
+      "description": "Tus mensajes con compradores y vendedores aparecerán aquí."
     }
   },
   "tabs": {
@@ -344,7 +350,7 @@
     "emptyFilteredDescription": "Prueba a cambiar la búsqueda o los filtros.",
     "title": "bon trato",
     "searchPlaceholder": "Buscar anuncios...",
-    "allCategories": "Todas las categor\u00edas",
+    "allCategories": "Todas las categorías",
     "allAreas": "Todas las zonas",
     "clearSearch": "Borrar búsqueda",
     "filters": "Filtros",
@@ -367,8 +373,8 @@
     "clearFilters": "Borrar filtros",
     "removeFilter": "Quitar filtro: {{label}}",
     "empty": {
-      "title": "A\u00fan no hay anuncios",
-      "description": "Los anuncios nuevos aparecer\u00e1n aqu\u00ed."
+      "title": "Aún no hay anuncios",
+      "description": "Los anuncios nuevos aparecerán aquí."
     }
   },
   "listing": {
@@ -384,11 +390,11 @@
     "views_other": "{{count}} visitas",
     "report": "Denunciar",
     "reported": "Denunciado",
-    "deleteConfirm": "\u00bfEliminar este anuncio?",
+    "deleteConfirm": "¿Eliminar este anuncio?",
     "free": "Gratis",
     "negotiable": "Negociable",
-    "description": "Descripci\u00f3n",
-    "noDescription": "Sin descripci\u00f3n",
+    "description": "Descripción",
+    "noDescription": "Sin descripción",
     "chat": "Chatear",
     "whatsapp": "WhatsApp",
     "whatsappMessage": "¡Hola! Me interesa tu anuncio \"{{title}}\" en bon trato.",
@@ -399,19 +405,21 @@
     "reactivate": "Reactivar",
     "statusError": "No se pudo actualizar el anuncio. Inténtalo de nuevo.",
     "details": "Detalles",
-    "sellerInfo": "Informaci\u00f3n del vendedor",
+    "sellerInfo": "Información del vendedor",
     "status": {
       "label": "Estado",
       "active": "Activo",
       "paused": "Pausado",
       "sold": "Vendido",
-      "expired": "Caducado"
+      "expired": "Caducado",
+      "removed": "Retirado"
     },
     "saved": "Guardado",
     "edit": "Editar",
     "delete": "Eliminar",
     "openGallery": "Abrir galería de imágenes",
-    "thumbnail": "Foto"
+    "thumbnail": "Foto",
+    "removedNotice": "Este anuncio ya no está publicado y no se puede editar."
   },
   "user": {
     "memberSince": "Miembro desde {{date}}",
@@ -433,14 +441,15 @@
     "count_other": "{{count}} anuncios guardados",
     "fetchError": "No se pudieron cargar tus favoritos",
     "empty": {
-      "title": "A\u00fan no hay favoritos",
-      "description": "Guarda anuncios para encontrarlos aqu\u00ed m\u00e1s tarde."
-    }
+      "title": "Aún no hay favoritos",
+      "description": "Guarda anuncios para encontrarlos aquí más tarde."
+    },
+    "toggleError": "No se pudieron actualizar tus favoritos. Comprueba tu conexión e inténtalo de nuevo."
   },
   "myListings": {
     "fetchError": "No se pudieron cargar tus anuncios",
     "empty": {
-      "title": "A\u00fan no hay anuncios",
+      "title": "Aún no hay anuncios",
       "description": "Crea tu primer anuncio para empezar"
     }
   },
@@ -453,11 +462,11 @@
     "notYet": "Podrás valorar a {{name}} cuando los dos hayáis escrito en este chat.",
     "reviews": "Valoraciones",
     "title": "Valora a este usuario",
-    "yourRating": "Tu valoraci\u00f3n",
+    "yourRating": "Tu valoración",
     "comment": "Comentario (opcional)",
     "commentPlaceholder": "Comparte tu experiencia...",
-    "submit": "Enviar valoraci\u00f3n",
-    "thankYou": "Gracias por tu valoraci\u00f3n",
+    "submit": "Enviar valoración",
+    "thankYou": "Gracias por tu valoración",
     "alreadyRated": "Ya has valorado a este usuario"
   },
   "report": {
@@ -500,5 +509,10 @@
     "meetInPublic": "Queda en un lugar público y revisa el artículo antes de pagar.",
     "noAdvancePayment": "Nunca pagues por adelantado ni envíes dinero a alguien que no conoces en persona.",
     "noCodes": "Nunca compartas códigos que recibas por SMS o email, ni siquiera con el vendedor o con bon trato."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "Este enlace no funciona o la página ya no existe.",
+    "goHome": "Ir a la página de inicio"
   }
 }

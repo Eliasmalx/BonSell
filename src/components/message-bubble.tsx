@@ -88,7 +88,7 @@ export function MessageBubble({
             onReport();
           }}
           accessibilityRole="button"
-          hitSlop={spacing.two}
+          hitSlop={spacing.three}
           style={styles.status}
           testID="message-report"
         >
@@ -103,7 +103,7 @@ export function MessageBubble({
           onPress={onRetry}
           accessibilityRole="button"
           accessibilityLabel={failedLabel ?? t('chat.notSent')}
-          hitSlop={spacing.two}
+          hitSlop={spacing.three}
           style={styles.status}
         >
           <Ionicons name="alert-circle" size={14} color={colors.error} />

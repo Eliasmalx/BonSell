@@ -44,9 +44,12 @@ if (!i18n.isInitialized) {
   });
 }
 
-/** Restores the language chosen by the user, if any. */
+/**
+ * Restores the language chosen by the user, if any. Called once at startup;
+ * a storage failure keeps the device language.
+ */
 export async function loadPersistedLanguage(): Promise<void> {
-  const saved = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
+  const saved = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY).catch(() => null);
   if (saved && isSupportedLanguage(saved) && saved !== i18n.language) {
     await i18n.changeLanguage(saved);
   }

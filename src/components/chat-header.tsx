@@ -6,7 +6,7 @@ import { RatingSummary } from '@/components/rating-summary';
 import { useProfileFacts, type PublicProfile } from '@/components/seller-summary';
 import { ThemedText } from '@/components/themed-text';
 import { UserAvatar } from '@/components/user-avatar';
-import { spacing, useTheme } from '@/theme/tokens';
+import { fontFamily, spacing, useTheme } from '@/theme/tokens';
 
 type ChatHeaderProps = {
   /** The other participant (buyer or seller). */
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   },
   report: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, minWidth: 0, gap: spacing.half },
-  name: { fontWeight: '600' },
-  listing: { flexDirection: 'row', alignItems: 'center', gap: spacing.one, minHeight: 32 },
+  name: { fontFamily: fontFamily.semibold },
+  listing: { flexDirection: 'row', alignItems: 'center', gap: spacing.one, minHeight: 44 },
   listingTitle: { flexShrink: 1 },
 });
