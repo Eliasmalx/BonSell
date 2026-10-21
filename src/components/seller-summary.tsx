@@ -5,8 +5,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { RatingSummary } from '@/components/rating-summary';
 import { ThemedText } from '@/components/themed-text';
 import { UserAvatar } from '@/components/user-avatar';
-import { areas } from '@/constants/areas';
 import { radius, spacing, useTheme } from '@/theme/tokens';
+import { areaLabel } from '@/hooks/use-areas';
 
 /** Public profile fields (profiles table); never phone or email. */
 export type PublicProfile = {
@@ -14,6 +14,8 @@ export type PublicProfile = {
   display_name: string | null;
   avatar_url?: string | null;
   area_id?: number | null;
+  /** The profile's area, embedded by PUBLIC_PROFILE_FIELDS. */
+  areas?: { slug: string } | null;
   created_at?: string | null;
   bio?: string | null;
   rating_avg?: number | string | null;
@@ -22,13 +24,12 @@ export type PublicProfile = {
 
 /** Select list for PublicProfile, reused by every query that shows a seller. */
 export const PUBLIC_PROFILE_FIELDS =
-  'id, display_name, avatar_url, area_id, created_at, bio, rating_avg, rating_count';
+  'id, display_name, avatar_url, area_id, areas (slug), created_at, bio, rating_avg, rating_count';
 
 export function useProfileFacts(profile: PublicProfile | null | undefined) {
   const { t, i18n } = useTranslation();
-  const areaLabel = profile?.area_id
-    ? areas.find((area) => area.id === profile.area_id)?.label
-    : undefined;
+  const areaSlug = profile?.areas?.slug;
+  const area = areaSlug ? areaLabel(t, areaSlug) : undefined;
   const memberSince = profile?.created_at
     ? t('user.memberSince', {
         date: new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', {
@@ -39,7 +40,7 @@ export function useProfileFacts(profile: PublicProfile | null | undefined) {
     : undefined;
   return {
     name: profile?.display_name || t('common.unknown'),
-    facts: [areaLabel, memberSince].filter(Boolean).join(' · '),
+    facts: [area, memberSince].filter(Boolean).join(' · '),
     // numeric columns come back from PostgREST as strings.
     average: Number(profile?.rating_avg ?? 0),
     count: Number(profile?.rating_count ?? 0),

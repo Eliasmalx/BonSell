@@ -15,6 +15,7 @@ const ana: PublicProfile = {
   display_name: 'Ana B.',
   avatar_url: null,
   area_id: 1,
+  areas: { slug: 'kralendijk' },
   created_at: '2026-03-15T10:00:00Z',
   // PostgREST returns numeric columns as strings.
   rating_avg: '4.75',

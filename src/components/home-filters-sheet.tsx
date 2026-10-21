@@ -8,11 +8,11 @@ import { ThemedButton } from '@/components/themed-button';
 import { ThemedSelect } from '@/components/themed-select';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedTextInput } from '@/components/themed-text-input';
-import { areas } from '@/constants/areas';
 import { priceRangeError, type HomeFilters, type SortOption } from '@/lib/listing-search';
 import { nextPriceInput } from '@/lib/price';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { areaLabel, useAreas } from '@/hooks/use-areas';
 
 /** What the panel edits; search and category have their own controls on the page. */
 export type PanelFilters = Pick<HomeFilters, 'area' | 'min' | 'max' | 'sort'>;
@@ -56,6 +56,10 @@ function FiltersPanel({ initial, onApply, onClose }: Omit<HomeFiltersSheetProps,
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<PanelFilters>(initial);
+  // Without the list (still loading or failed) the applied area stays selectable.
+  const { data: areas = [] } = useAreas();
+  const areaSlugs = areas.map((area) => area.slug);
+  if (draft.area && !areaSlugs.includes(draft.area)) areaSlugs.push(draft.area);
   const rangeError = priceRangeError(draft.min, draft.max);
 
   return (
@@ -111,7 +115,7 @@ function FiltersPanel({ initial, onApply, onClose }: Omit<HomeFiltersSheetProps,
               accessibilityLabel={t('home.area')}
               options={[
                 { value: ALL_AREAS, label: t('home.allAreas') },
-                ...areas.map((area) => ({ value: area.slug, label: area.label })),
+                ...areaSlugs.map((slug) => ({ value: slug, label: areaLabel(t, slug) })),
               ]}
             />
           </View>

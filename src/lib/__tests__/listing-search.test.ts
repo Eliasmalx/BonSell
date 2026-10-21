@@ -49,8 +49,18 @@ describe('URL params', () => {
 
   it('drops invalid values', () => {
     expect(
-      parseHomeParams({ area: 'atlantis', min: 'cheap', max: '-5', sort: 'random', q: ['a', 'b'] }),
+      parseHomeParams({
+        area: 'Atlantis!',
+        min: 'cheap',
+        max: '-5',
+        sort: 'random',
+        q: ['a', 'b'],
+      }),
     ).toEqual({ ...emptyHomeFilters, q: 'a' });
+  });
+
+  it('keeps an unknown area slug, which then matches no listings', () => {
+    expect(parseHomeParams({ area: 'atlantis' }).area).toBe('atlantis');
   });
 });
 

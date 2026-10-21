@@ -375,7 +375,8 @@
     "empty": {
       "title": "Aún no hay anuncios",
       "description": "Los anuncios nuevos aparecerán aquí."
-    }
+    },
+    "areasError": "No se pudieron cargar las zonas."
   },
   "listing": {
     "fetchError": "No se pudo cargar el anuncio",
@@ -612,5 +613,15 @@
         }
       ]
     }
+  },
+  "areas": {
+    "kralendijk": "Kralendijk",
+    "rincon": "Rincon",
+    "playa": "Playa",
+    "hato": "Hato",
+    "antriol": "Antriol",
+    "nikiboko": "Nikiboko",
+    "sorobon": "Sorobon",
+    "belnem": "Belnem"
   }
 }

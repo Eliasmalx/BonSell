@@ -256,7 +256,8 @@
     "empty": {
       "title": "No listings yet",
       "description": "New listings will appear here."
-    }
+    },
+    "areasError": "Could not load the areas."
   },
   "publish": {
     "title": "Publish",
@@ -612,5 +613,15 @@
         }
       ]
     }
+  },
+  "areas": {
+    "kralendijk": "Kralendijk",
+    "rincon": "Rincon",
+    "playa": "Playa",
+    "hato": "Hato",
+    "antriol": "Antriol",
+    "nikiboko": "Nikiboko",
+    "sorobon": "Sorobon",
+    "belnem": "Belnem"
   }
 }

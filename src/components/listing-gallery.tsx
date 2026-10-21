@@ -86,7 +86,9 @@ export function ListingGallery({ images, title, maxHeight }: ListingGalleryProps
               accessibilityRole="button"
               accessibilityLabel={t('listing.openGallery')}
             >
-              <GalleryImage uri={uri} title={title} />
+              {/* Only once the page has its real size: expo-image decodes to the view's
+                  size on Android, so a photo mounted at 1x1 stays blurry when it grows. */}
+              {galleryWidth > 0 ? <GalleryImage uri={uri} title={title} /> : null}
             </Pressable>
           ))}
         </ScrollView>

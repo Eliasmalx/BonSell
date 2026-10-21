@@ -22,7 +22,6 @@ import { Screen } from '@/components/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedTextInput } from '@/components/themed-text-input';
-import { areas } from '@/constants/areas';
 import { getCategoryIcon } from '@/hooks/use-categories';
 import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
@@ -45,6 +44,7 @@ import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
 import { useFormatDate } from '@/hooks/use-format-date';
+import { areaLabel } from '@/hooks/use-areas';
 
 const PAGE_SIZE = 20;
 
@@ -80,7 +80,7 @@ function buildListingsQuery(supabase: SupabaseClient, filters: HomeFilters, page
     .select(
       `id, title, price_cents, created_at,
        ${filters.category ? 'categories!inner (slug)' : 'categories (slug)'},
-       areas (slug),
+       ${filters.area ? 'areas!inner (slug)' : 'areas (slug)'},
        listing_images (storage_path, thumb_path, sort_order)`,
     )
     .eq('status', 'active');
@@ -88,8 +88,7 @@ function buildListingsQuery(supabase: SupabaseClient, filters: HomeFilters, page
   const tsQuery = toPrefixTsQuery(filters.q);
   if (tsQuery) query = query.textSearch('search_vector', tsQuery, { config: 'simple' });
   if (filters.category) query = query.eq('categories.slug', filters.category);
-  const areaId = areas.find((area) => area.slug === filters.area)?.id;
-  if (areaId) query = query.eq('area_id', areaId);
+  if (filters.area) query = query.eq('areas.slug', filters.area);
   const minCents = parsePriceToCents(filters.min);
   const maxCents = parsePriceToCents(filters.max);
   if (minCents !== null) query = query.gte('price_cents', minCents);
@@ -291,7 +290,7 @@ export default function HomeScreen() {
   if (filters.area) {
     chips.push({
       key: 'area',
-      label: areas.find((area) => area.slug === filters.area)?.label ?? filters.area,
+      label: areaLabel(t, filters.area),
       onRemove: () => applyFilters({ ...filters, area: null }),
     });
   }
@@ -322,7 +321,7 @@ export default function HomeScreen() {
           categoryIcon={getCategoryIcon(item.categorySlug)}
           areaLabel={
             item.areaSlug
-              ? (areas.find((area) => area.slug === item.areaSlug)?.label ?? item.areaSlug)
+              ? areaLabel(t, item.areaSlug)
               : undefined
           }
           dateLabel={formatDate(item.createdAt)}

@@ -10,7 +10,6 @@ import { Screen } from '@/components/screen';
 import { SignInRequired } from '@/components/sign-in-required';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { ThemedText } from '@/components/themed-text';
-import { areas } from '@/constants/areas';
 import { getCategoryIcon } from '@/hooks/use-categories';
 import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
@@ -27,6 +26,7 @@ import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
 import { useFormatDate } from '@/hooks/use-format-date';
+import { areaLabel } from '@/hooks/use-areas';
 
 /**
  * The signed-in user's saved listings as a grid. Unsaving keeps the card (with
@@ -115,7 +115,7 @@ export default function FavoritesScreen() {
           categoryIcon={getCategoryIcon(item.categorySlug)}
           areaLabel={
             item.areaSlug
-              ? (areas.find((area) => area.slug === item.areaSlug)?.label ?? item.areaSlug)
+              ? areaLabel(t, item.areaSlug)
               : undefined
           }
           dateLabel={formatDate(item.createdAt)}

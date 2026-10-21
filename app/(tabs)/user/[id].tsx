@@ -18,7 +18,6 @@ import {
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { ThemedText } from '@/components/themed-text';
 import { UserAvatar } from '@/components/user-avatar';
-import { areas } from '@/constants/areas';
 import { getCategoryIcon } from '@/hooks/use-categories';
 import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
@@ -33,6 +32,7 @@ import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
 import { useFormatDate } from '@/hooks/use-format-date';
+import { areaLabel } from '@/hooks/use-areas';
 
 /** Public seller profile: who they are, their rating and their active listings. */
 export default function UserProfileScreen() {
@@ -173,7 +173,7 @@ export default function UserProfileScreen() {
           categoryLabel={categorySlug ? t(`categories.${categorySlug}`) : undefined}
           categoryIcon={getCategoryIcon(categorySlug)}
           areaLabel={
-            areaSlug ? (areas.find((area) => area.slug === areaSlug)?.label ?? areaSlug) : undefined
+            areaSlug ? areaLabel(t, areaSlug) : undefined
           }
           dateLabel={formatDate(item.created_at)}
           imageUrl={item.coverUrl}

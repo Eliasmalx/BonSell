@@ -1,4 +1,3 @@
-import { areas } from '@/constants/areas';
 import { parsePriceToCents } from '@/lib/price';
 
 /**
@@ -14,6 +13,9 @@ export function toPrefixTsQuery(text: string): string | null {
     .filter(Boolean);
   return words.length > 0 ? words.map((word) => `${word}:*`).join(' & ') : null;
 }
+
+/** Shape of an area slug; an unknown one simply matches no listings. */
+const AREA_SLUG = /^[a-z0-9-]{1,40}$/;
 
 export const SORT_OPTIONS = ['newest', 'price_asc', 'price_desc'] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number];
@@ -56,7 +58,7 @@ export function parseHomeParams(params: RawParams): HomeFilters {
   return {
     q: single(params.q),
     category: single(params.category) || null,
-    area: areas.some((option) => option.slug === area) ? area : null,
+    area: AREA_SLUG.test(area) ? area : null,
     min: parsePriceToCents(min) !== null ? min : '',
     max: parsePriceToCents(max) !== null ? max : '',
     sort: (SORT_OPTIONS as readonly string[]).includes(sort) ? (sort as SortOption) : 'newest',

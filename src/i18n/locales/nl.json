@@ -416,7 +416,8 @@
     "empty": {
       "title": "Nog geen advertenties",
       "description": "Nieuwe advertenties verschijnen hier."
-    }
+    },
+    "areasError": "De gebieden konden niet worden geladen."
   },
   "listing": {
     "fetchError": "Advertentie kon niet worden geladen",
@@ -612,5 +613,15 @@
         }
       ]
     }
+  },
+  "areas": {
+    "kralendijk": "Kralendijk",
+    "rincon": "Rincon",
+    "playa": "Playa",
+    "hato": "Hato",
+    "antriol": "Antriol",
+    "nikiboko": "Nikiboko",
+    "sorobon": "Sorobon",
+    "belnem": "Belnem"
   }
 }

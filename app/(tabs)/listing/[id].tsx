@@ -24,7 +24,6 @@ import { ThemedButton } from '@/components/themed-button';
 import { PUBLIC_PROFILE_FIELDS, SellerSummary } from '@/components/seller-summary';
 import { ThemedText } from '@/components/themed-text';
 import { LEGAL_CONTACT_EMAIL } from '@/constants/legal';
-import { areas } from '@/constants/areas';
 import { getCategoryIcon } from '@/hooks/use-categories';
 import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
@@ -42,6 +41,7 @@ import { listingShareMessage, listingShareUrl } from '@/lib/share';
 import { useSupabase } from '@/lib/supabase';
 import { fontFamily, radius, spacing, typeScale, useTheme } from '@/theme/tokens';
 import { reportError } from '@/lib/monitoring';
+import { areaLabel } from '@/hooks/use-areas';
 
 /** listings.condition values -> publish.conditions.* i18n keys. */
 const CONDITION_KEYS: Record<string, string> = {
@@ -326,14 +326,12 @@ export default function ListingDetailScreen() {
   const isFavorite = favoriteIds.has(String(id));
   const categorySlug = listing.categories ? String(listing.categories.slug) : undefined;
   const areaSlug = listing.areas ? String(listing.areas.slug) : undefined;
-  const areaLabel = areaSlug
-    ? (areas.find((area) => area.slug === areaSlug)?.label ?? areaSlug)
-    : undefined;
+  const areaName = areaSlug ? areaLabel(t, areaSlug) : undefined;
   const conditionKey = listing.condition ? CONDITION_KEYS[listing.condition] : undefined;
   const publishedOn = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
     new Date(listing.created_at),
   );
-  const meta = [areaLabel, publishedOn].filter(Boolean).join(' · ');
+  const meta = [areaName, publishedOn].filter(Boolean).join(' · ');
   const sidePadding = getCenteredSidePadding(width, horizontalPadding, maxContentWidth);
   const galleryMaxHeight = isDesktop
     ? DESKTOP_GALLERY_MAX_HEIGHT
@@ -532,8 +530,8 @@ export default function ListingDetailScreen() {
             value={t(`categories.${categorySlug}`)}
           />
         ) : null}
-        {areaLabel ? (
-          <DetailRow icon="location-outline" label={t('publish.areaLabel')} value={areaLabel} />
+        {areaName ? (
+          <DetailRow icon="location-outline" label={t('publish.areaLabel')} value={areaName} />
         ) : null}
         {conditionKey ? (
           <DetailRow
