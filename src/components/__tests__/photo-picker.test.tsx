@@ -4,10 +4,6 @@ import '@/i18n';
 import { PhotoPicker } from '@/components/photo-picker';
 import { ThemeProvider } from '@/contexts/theme-context';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 async function renderPicker(images: string[], overrides: { adding?: boolean; max?: number } = {}) {
   const handlers = { onAdd: jest.fn(), onRemove: jest.fn(), onMakeCover: jest.fn() };
   await render(

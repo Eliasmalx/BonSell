@@ -5,10 +5,6 @@ import { ConversationRow } from '@/components/conversation-row';
 import { ThemeProvider } from '@/contexts/theme-context';
 import type { ConversationItem } from '@/lib/conversations';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 const base: ConversationItem = {
   id: 'c1',
   listingId: 'l1',

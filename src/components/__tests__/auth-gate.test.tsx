@@ -7,10 +7,6 @@ import { AuthGate } from '@/components/auth-gate';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { setPendingReturnTo } from '@/lib/return-to';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 type AuthState = {
   loading: boolean;
   user: { id: string } | null;

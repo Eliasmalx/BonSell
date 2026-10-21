@@ -6,10 +6,6 @@ import { SafetyTips } from '@/components/safety-tips';
 import { ThemeProvider } from '@/contexts/theme-context';
 import type { ChatMessage } from '@/lib/chat-thread';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 async function renderThemed(element: React.ReactElement) {
   await render(<ThemeProvider>{element}</ThemeProvider>);
 }

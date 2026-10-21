@@ -74,6 +74,12 @@ languages are implemented. What follows is what is still missing.
   minimum age (16), report retention (12 months), the 24-hour moderation target,
   and the applicable law and data protection authority for Bonaire. Use
   `<web URL>/privacy` as the privacy policy URL in both stores.
+- **PKCE on native without WebCrypto.** On iOS/Android supabase-js warns
+  "WebCrypto API is not supported": the code verifier comes from
+  `Math.random()` and the challenge is sent `plain`, not SHA-256. Sign-up and
+  the email links still work. Fix before launch with a `crypto` polyfill
+  (`getRandomValues` and `subtle.digest`), e.g. on `expo-crypto` (new native
+  dependency; postponed on 2026-10-21).
 - **`EXPO_PUBLIC_WEB_URL`.** Once there is a domain, set it so the iOS/Android
   apps share real links to listings (today they share only the text).
 

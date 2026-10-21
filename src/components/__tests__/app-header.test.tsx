@@ -6,9 +6,6 @@ import { AppHeader, headerLogoVariant } from '@/components/app-header';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
 jest.mock('@/lib/auth-provider', () => ({ useAuth: () => ({ user: null }) }));
 jest.mock('@/hooks/use-responsive-layout', () => ({ useResponsiveLayout: jest.fn() }));
 

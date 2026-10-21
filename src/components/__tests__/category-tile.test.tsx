@@ -4,15 +4,17 @@ import { computeTileGap } from '@/components/category-strip';
 import { CATEGORY_TILE_WIDTH, CategoryTile } from '@/components/category-tile';
 import { ThemeProvider } from '@/contexts/theme-context';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 async function renderTile(props: Partial<React.ComponentProps<typeof CategoryTile>> = {}) {
   const onPress = jest.fn();
   await render(
     <ThemeProvider>
-      <CategoryTile label="Huisdieren" icon="paw-outline" selected={false} onPress={onPress} {...props} />
+      <CategoryTile
+        label="Huisdieren"
+        icon="paw-outline"
+        selected={false}
+        onPress={onPress}
+        {...props}
+      />
     </ThemeProvider>,
   );
   return { onPress };
@@ -42,7 +44,10 @@ describe('CategoryTile', () => {
   });
 
   it('uses a custom accessibility label and shows the caption', async () => {
-    await renderTile({ caption: '12 advertenties', accessibilityLabel: 'Huisdieren, 12 advertenties' });
+    await renderTile({
+      caption: '12 advertenties',
+      accessibilityLabel: 'Huisdieren, 12 advertenties',
+    });
 
     expect(screen.getByRole('button', { name: 'Huisdieren, 12 advertenties' })).toBeTruthy();
     expect(screen.getByText('12 advertenties')).toBeTruthy();

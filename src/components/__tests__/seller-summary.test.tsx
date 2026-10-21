@@ -7,10 +7,6 @@ import { SellerSummary } from '@/components/seller-summary';
 import { ThemeProvider } from '@/contexts/theme-context';
 import type { PublicProfile } from '@/lib/public-profile';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 const ana: PublicProfile = {
   id: 'u1',
   display_name: 'Ana B.',

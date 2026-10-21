@@ -6,10 +6,6 @@ import { ReviewList } from '@/components/review-list';
 import { StarRating } from '@/components/star-rating';
 import { ThemeProvider } from '@/contexts/theme-context';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 async function renderThemed(element: React.ReactElement) {
   await render(<ThemeProvider>{element}</ThemeProvider>);
 }

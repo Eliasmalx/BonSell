@@ -2,10 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import i18n, { loadPersistedLanguage, setLanguage } from '@/i18n';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 describe('persisted language', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();

@@ -3,10 +3,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SettingsRow, SettingsSection } from '@/components/settings-row';
 import { ThemeProvider } from '@/contexts/theme-context';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 async function renderThemed(element: React.ReactElement) {
   await render(<ThemeProvider>{element}</ThemeProvider>);
 }

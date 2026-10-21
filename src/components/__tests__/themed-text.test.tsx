@@ -1,10 +1,6 @@
 import { resolveFontStyle } from '@/components/themed-text';
 import { fontFamily, fontFamilyForWeight } from '@/theme/tokens';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 describe('brand typography', () => {
   it('maps font weights to Plus Jakarta Sans families', () => {
     expect(fontFamilyForWeight('400')).toBe(fontFamily.regular);

@@ -1,9 +1,5 @@
 import { getHomeGrid } from '@/lib/home-grid';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
-
 describe('getHomeGrid', () => {
   it.each([
     [360, 'mobile', 16, 2, 16],

@@ -5,9 +5,6 @@ import ReportScreen from '../../../app/report/[id]';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { createFakeSupabase } from '@/test-utils/fake-supabase';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'listing-1', type: 'listing' }),
   router: { back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
