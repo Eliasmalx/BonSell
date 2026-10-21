@@ -27,6 +27,16 @@ languages are implemented. What follows is what is still missing.
 - **Listings never expire.** The `expired` status exists but nothing sets it.
   Decide a lifetime (e.g. 60 days with a "renew" action) and add a scheduled job
   (`pg_cron` is available in Supabase).
+- **Block users (required by the stores).** Not needed for a web or closed
+  test launch, but App Store guideline 1.2 and Google Play's UGC policy reject
+  apps without it: build it before the first store submission. Decided: blocking
+  hides the blocked user's listings from the blocker's feed, search and
+  favorites, besides cutting contact. Plan: `user_blocks (blocker_id,
+  blocked_id)` with owner-only RLS; refuse new conversations and messages
+  between a blocked pair (either direction) in the insert policies; filter the
+  inbox (`get_my_conversations`) and the listing queries; "Block" next to
+  "Report" in the chat header and on the public profile; a list of blocked users
+  in Profile to unblock.
 - **Store identifiers.** Android uses the placeholder `com.anonymous.bonsell`
   and iOS has no `bundleIdentifier` (`app.json`). Set them before the first store
   build; they cannot change afterwards.
@@ -190,7 +200,8 @@ Notes:
 3. Moderation: report emails or admin panel (3.4).
 4. Push notifications for chat (1.1).
 5. Listing expiry (1.1).
-6. Account deletion and data export (before the public launch).
+6. Account deletion and data export, and blocking users (both before the
+   first store submission).
 7. Then, as needed: custom dialogs (3.1), chat archive/delete (3.3),
    category fields (3.6), avatars (3.5), chat translation (3.2), and the
    deferred items in section 2.
