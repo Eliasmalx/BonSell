@@ -14,9 +14,11 @@ languages are implemented. What follows is what is still missing.
 
 ### 1.1 Gaps in the product
 
-- **Moderation is only half done.** Moderators can read and resolve reports
-  (RLS), but there is no screen for it, and no policy lets a moderator take a
-  listing down (only its owner can change `status`). See 3.4 for the options.
+- **Moderation: no notifications yet.** Moderators can read and resolve reports
+  and remove or restore listings with `moderate_listing` (audited), working in
+  the SQL editor (`docs/moderation.md`). Nobody is told when a report arrives:
+  add the report email (3.4) once the domain is verified in Resend. Blocking or
+  closing user accounts does not exist yet.
 - **No push notifications.** A message sent while the app is closed goes
   unnoticed, so buyers and sellers stop answering each other. Recommended for
   the MVP even though the spec does not list it: `expo-notifications` (new
@@ -138,8 +140,8 @@ Two options, which can be combined:
   domain (1.2). Moderators then act in the Supabase dashboard.
 - **Admin panel.** In-app (or a separate web) screens for moderators: list open
   reports, see the reported listing/user/message, and resolve, dismiss or take
-  the listing down. Needs a policy letting moderators set
-  `listings.status = 'removed'` and an audit trail (who did what).
+  the listing down. The backend exists: `moderate_listing` (audited in
+  `moderation_actions`) and the moderators' RLS access to reports.
 
 A sensible path: email notifications first, admin panel when volume grows.
 

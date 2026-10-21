@@ -43,9 +43,14 @@ describe('toOwnListings', () => {
     ]);
   });
 
-  it('hides removed listings', () => {
+  it('hides deleted and removed listings', () => {
     const items = toOwnListings(
-      [row({ id: 'a' }), row({ id: 'r', status: 'removed' }), row({ id: 'e', status: 'expired' })],
+      [
+        row({ id: 'a' }),
+        row({ id: 'r', status: 'removed' }),
+        row({ id: 'd', status: 'deleted' }),
+        row({ id: 'e', status: 'expired' }),
+      ],
       getPublicUrl,
     );
     expect(items.map((item) => item.id)).toEqual(['a', 'e']);

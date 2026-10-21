@@ -412,14 +412,16 @@
       "paused": "Pausado",
       "sold": "Vendido",
       "expired": "Caducado",
-      "removed": "Retirado"
+      "removed": "Retirado",
+      "deleted": "Borrado"
     },
     "saved": "Guardado",
     "edit": "Editar",
     "delete": "Eliminar",
     "openGallery": "Abrir galería de imágenes",
     "thumbnail": "Foto",
-    "removedNotice": "Este anuncio ya no está publicado y no se puede editar."
+    "removedNotice": "Nuestros moderadores retiraron este anuncio porque incumple las condiciones de uso. Si crees que es un error, escribe a {{email}}.",
+    "deletedNotice": "Borraste este anuncio. Ya no está publicado y no se puede editar."
   },
   "user": {
     "memberSince": "Miembro desde {{date}}",

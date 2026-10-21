@@ -352,14 +352,16 @@
       "paused": "Paused",
       "sold": "Sold",
       "expired": "Expired",
-      "removed": "Removed"
+      "removed": "Removed",
+      "deleted": "Deleted"
     },
     "saved": "Saved",
     "edit": "Edit",
     "delete": "Delete",
     "openGallery": "Open image gallery",
     "thumbnail": "Photo",
-    "removedNotice": "This listing is no longer published and cannot be edited."
+    "removedNotice": "Our moderators removed this listing because it breaks the terms of use. If you think this is a mistake, write to {{email}}.",
+    "deletedNotice": "You deleted this listing. It is no longer published and cannot be edited."
   },
   "user": {
     "memberSince": "Member since {{date}}",

@@ -453,14 +453,16 @@
       "paused": "Gepauzeerd",
       "sold": "Verkocht",
       "expired": "Verlopen",
-      "removed": "Verwijderd"
+      "removed": "Verwijderd door moderatie",
+      "deleted": "Verwijderd door jou"
     },
     "saved": "Opgeslagen",
     "edit": "Bewerken",
     "delete": "Verwijderen",
     "openGallery": "Fotogalerij openen",
     "thumbnail": "Foto",
-    "removedNotice": "Deze advertentie is niet meer gepubliceerd en kan niet worden bewerkt."
+    "removedNotice": "Onze moderators hebben deze advertentie verwijderd omdat ze de gebruiksvoorwaarden schendt. Denk je dat dit een fout is, schrijf dan naar {{email}}.",
+    "deletedNotice": "Je hebt deze advertentie verwijderd. Ze is niet meer gepubliceerd en kan niet worden bewerkt."
   },
   "user": {
     "memberSince": "Lid sinds {{date}}",

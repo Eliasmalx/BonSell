@@ -20,7 +20,7 @@ import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
 
-/** The owner's listings (all statuses but removed) with quick status actions. */
+/** The owner's listings (all but deleted or removed by moderation) with quick status actions. */
 export default function MyListingsScreen() {
   const supabase = useSupabase();
   const { t, i18n } = useTranslation();
@@ -46,7 +46,7 @@ export default function MyListingsScreen() {
             'id, title, price_cents, status, created_at, listing_images (storage_path, sort_order)',
           )
           .eq('user_id', userId)
-          .neq('status', 'removed')
+          .not('status', 'in', '(removed,deleted)')
           .order('created_at', { ascending: false });
         if (error) throw error;
         setListings(
@@ -84,7 +84,7 @@ export default function MyListingsScreen() {
     );
   }
 
-  const changeStatus = async (item: OwnListing, status: StatusChange | 'removed') => {
+  const changeStatus = async (item: OwnListing, status: StatusChange | 'deleted') => {
     setBusyId(item.id);
     setActionError(null);
     const { error } = await supabase
@@ -99,7 +99,7 @@ export default function MyListingsScreen() {
       return;
     }
     setListings((prev) =>
-      status === 'removed'
+      status === 'deleted'
         ? prev.filter((listing) => listing.id !== item.id)
         : prev.map((listing) => (listing.id === item.id ? { ...listing, status } : listing)),
     );
@@ -109,7 +109,7 @@ export default function MyListingsScreen() {
   const confirmDelete = (item: OwnListing) => {
     const message = t('listing.deleteConfirm');
     if (Platform.OS === 'web') {
-      if (globalThis.confirm(message)) void changeStatus(item, 'removed');
+      if (globalThis.confirm(message)) void changeStatus(item, 'deleted');
       return;
     }
     Alert.alert(message, item.title, [
@@ -117,7 +117,7 @@ export default function MyListingsScreen() {
       {
         text: t('common.delete'),
         style: 'destructive',
-        onPress: () => void changeStatus(item, 'removed'),
+        onPress: () => void changeStatus(item, 'deleted'),
       },
     ]);
   };

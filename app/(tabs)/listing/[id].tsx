@@ -23,6 +23,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { ThemedButton } from '@/components/themed-button';
 import { PUBLIC_PROFILE_FIELDS, SellerSummary } from '@/components/seller-summary';
 import { ThemedText } from '@/components/themed-text';
+import { LEGAL_CONTACT_EMAIL } from '@/constants/legal';
 import { areas } from '@/constants/areas';
 import { getCategoryIcon } from '@/hooks/use-categories';
 import { useFavoriteIds } from '@/hooks/use-favorite-ids';
@@ -337,10 +338,10 @@ export default function ListingDetailScreen() {
     ? DESKTOP_GALLERY_MAX_HEIGHT
     : Math.round(windowHeight * MOBILE_GALLERY_HEIGHT_RATIO);
 
-  const status: ListingStatus | 'expired' | 'removed' = listing.status;
-  // Removed listings stay visible to their owner but cannot be edited or
-  // reactivated (RLS refuses it).
-  const removed = status === 'removed';
+  const status: ListingStatus | 'expired' | 'removed' | 'deleted' = listing.status;
+  // Deleted listings and those removed by moderation stay visible to their owner
+  // but cannot be edited or reactivated (RLS refuses it).
+  const removed = status === 'removed' || status === 'deleted';
 
   const actions = isOwner ? (
     removed ? null : (
@@ -397,7 +398,11 @@ export default function ListingDetailScreen() {
         </ThemedText>
       </View>
       {removed ? (
-        <ThemedText variant="bodySmall">{t('listing.removedNotice')}</ThemedText>
+        <ThemedText variant="bodySmall">
+          {t(status === 'deleted' ? 'listing.deletedNotice' : 'listing.removedNotice', {
+            email: LEGAL_CONTACT_EMAIL,
+          })}
+        </ThemedText>
       ) : (
         <View style={styles.actionRow}>
           {status === 'active' ? (

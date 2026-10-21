@@ -1,4 +1,4 @@
-/** Statuses an owner sees in "My listings" (`removed` listings are hidden). */
+/** Statuses an owner sees in "My listings" (`deleted` and `removed` listings are hidden). */
 export type OwnListingStatus = 'active' | 'paused' | 'sold' | 'expired';
 
 /** Statuses an owner can switch to directly. */

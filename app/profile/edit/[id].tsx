@@ -39,7 +39,7 @@ export default function EditListingScreen() {
     if (!supabase || !userId || !id) return;
     let active = true;
     const fetchListing = async () => {
-      // Listings removed by moderation cannot be edited (RLS refuses the update).
+      // Deleted listings and those removed by moderation cannot be edited (RLS refuses the update).
       const { data, error } = await supabase
         .from('listings')
         .select(
@@ -47,7 +47,7 @@ export default function EditListingScreen() {
         )
         .eq('id', id)
         .eq('user_id', userId)
-        .neq('status', 'removed')
+        .not('status', 'in', '(removed,deleted)')
         .maybeSingle();
       if (!active) return;
       if (error) {
