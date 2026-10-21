@@ -11,6 +11,12 @@ Enforce small, maintainable React Native (Expo + TypeScript) components. Keep fi
   - Screens ≤ 200
   - Custom hooks ≤ 120
   - Utils/helpers ≤ 80
+
+  Screens and hooks are hard limits. For presentational components (mostly
+  layout and styles, no data fetching) and pure utils that have their own tests,
+  the limits are a target, not a rule: split them when a new responsibility
+  appears, not just to cut lines (decided 2026-10-21). Their sizes were 157–215
+  lines (components) and 84–134 (utils) at that time; do not let them grow.
 - **Separation of concerns:** Logic in custom hooks (`use*.ts`), UI in presentational components. Screens are thin orchestrators.
 - **Colocation:** Feature-specific code under `src/features/<feature>/`. Reusable global under `src/components/`.
 - **TypeScript strict:** No `any`. Export explicit types from `types/` or colocated.
