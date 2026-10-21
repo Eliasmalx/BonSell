@@ -1,9 +1,9 @@
 /**
  * A minimal stand-in for the Supabase client in screen tests. Every query on a
  * table resolves to the next result queued for it (or `{ data: null, error: null }`),
- * whatever filters were chained. Inserts are recorded for assertions.
+ * whatever filters were chained. Inserts and upserts are recorded for assertions.
  */
-type Result = { data?: unknown; error?: unknown };
+type Result = { data?: unknown; error?: unknown; count?: number | null };
 
 const CHAIN = [
   'select',
@@ -32,6 +32,10 @@ export function createFakeSupabase() {
     const settle = () => (result ??= Promise.resolve(next(table)));
     const builder: Record<string, unknown> = {
       insert: (rows: unknown) => {
+        inserts.push({ table, rows });
+        return builder;
+      },
+      upsert: (rows: unknown) => {
         inserts.push({ table, rows });
         return builder;
       },

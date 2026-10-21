@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 
 import {
   fetchListingDetail,
@@ -8,6 +7,7 @@ import {
   type ListingDetailData,
   type OwnerStatusChange,
 } from '@/features/listing-detail/api';
+import { useRefetchOnFocus } from '@/hooks/use-refetch-on-focus';
 import { reportError } from '@/lib/monitoring';
 import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
 import { useSupabase } from '@/lib/supabase';
@@ -36,15 +36,8 @@ export function useListingDetail(id: string | undefined) {
     },
   });
 
-  // The first focus is the initial load; later ones refresh.
   const { refetch } = query;
-  const focusedBefore = useRef(false);
-  useFocusEffect(
-    useCallback(() => {
-      if (focusedBefore.current) void refetch();
-      focusedBefore.current = true;
-    }, [refetch]),
-  );
+  useRefetchOnFocus(refetch);
 
   const imagePaths = query.data?.imagePaths;
   const images = useMemo(
