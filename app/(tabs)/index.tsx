@@ -42,6 +42,7 @@ import {
 import { parsePriceToCents } from '@/lib/price';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 const PAGE_SIZE = 20;
 
@@ -195,7 +196,7 @@ export default function HomeScreen() {
         });
       } catch (err) {
         if (id !== requestId.current) return;
-        console.error('Fetch listings error:', err);
+        reportError('Fetch listings', err);
         // A failed next page keeps what is shown; a failed first page shows the error.
         if (pageNum === 0) {
           setResult({ key: filtersKey, items: [], page: 0, hasMore: false, error: true });

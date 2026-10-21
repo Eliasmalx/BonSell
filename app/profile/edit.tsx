@@ -20,6 +20,7 @@ import {
 } from '@/lib/profile-form';
 import { getSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 export default function EditProfileScreen() {
   const { t } = useTranslation();
@@ -50,7 +51,7 @@ export default function EditProfileScreen() {
       ]);
       if (!active) return;
       if (profileRes.error || contactRes.error) {
-        console.error('Load profile error:', profileRes.error ?? contactRes.error);
+        reportError('Load profile', profileRes.error ?? contactRes.error);
         setLoadState('error');
         return;
       }
@@ -97,7 +98,7 @@ export default function EditProfileScreen() {
       await refreshSession();
       goBackOr('/(tabs)/profile');
     } catch (err) {
-      console.error('Save profile error:', err);
+      reportError('Save profile', err);
       setSaveError(true);
     } finally {
       setSaving(false);

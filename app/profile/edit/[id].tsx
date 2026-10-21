@@ -11,6 +11,7 @@ import { goBackOr } from '@/lib/navigation';
 import { formatCentsForInput } from '@/lib/price';
 import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
 import { useSupabase } from '@/lib/supabase';
+import { reportError } from '@/lib/monitoring';
 
 type ListingRow = {
   title: string;
@@ -51,7 +52,7 @@ export default function EditListingScreen() {
         .maybeSingle();
       if (!active) return;
       if (error) {
-        console.error('Load listing for edit error:', error);
+        reportError('Load listing for edit', error);
         setLoadState('error');
         return;
       }

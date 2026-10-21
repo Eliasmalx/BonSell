@@ -25,6 +25,7 @@ import {
 import { getHomeGrid } from '@/lib/home-grid';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 /**
  * The signed-in user's saved listings as a grid. Unsaving keeps the card (with
@@ -75,7 +76,7 @@ export default function FavoritesScreen() {
           ),
         );
       } catch (err) {
-        console.error('Fetch favorites error:', err);
+        reportError('Fetch favorites', err);
         setError(true);
       } finally {
         setLoading(false);

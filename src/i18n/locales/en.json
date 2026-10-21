@@ -529,7 +529,7 @@
       "sections": [
         {
           "title": "What we collect",
-          "body": "• Account: your email address or phone number, used to sign in. It is never shown to other users.\n• Profile: display name, area, a short bio and, if you add one, a profile photo. These are public.\n• Phone and WhatsApp (optional): shown to signed-in users on your listings only if you choose to share your number.\n• Listings: title, description, price, category, area, condition and photos. Active listings are public.\n• Messages: your chats with other users. Only the people in the conversation can read them, unless one of them reports it.\n• Ratings you give and receive, which are public; your favorites and the reports you send, which are private.\n• Technical data needed to run the service, such as your sign-in session and the logs kept by our hosting provider (for example the IP address and time of a request)."
+          "body": "• Account: your email address or phone number, used to sign in. It is never shown to other users.\n• Profile: display name, area, a short bio and, if you add one, a profile photo. These are public.\n• Phone and WhatsApp (optional): shown to signed-in users on your listings only if you choose to share your number.\n• Listings: title, description, price, category, area, condition and photos. Active listings are public.\n• Messages: your chats with other users. Only the people in the conversation can read them, unless one of them reports it.\n• Ratings you give and receive, which are public; your favorites and the reports you send, which are private.\n• Technical data needed to run the service, such as your sign-in session and the logs kept by our hosting provider (for example the IP address and time of a request).\n• Error reports when the app crashes or something fails: device model, operating system, app version and what went wrong. They do not include your name, email, phone or messages."
         },
         {
           "title": "Why we use it",
@@ -537,7 +537,7 @@
         },
         {
           "title": "Who can see your data",
-          "body": "• Everyone, including visitors without an account: your public profile, your active listings and your ratings.\n• Signed-in users: your phone or WhatsApp number on your listings, only if you chose to share it. To prevent bulk collection, each user can see at most 100 numbers a day.\n• Moderators: reported listings, profiles and messages, and the reports themselves.\n• Providers that process data on our behalf: Supabase (database, sign-in and photo storage), Resend (account emails) and Twilio (text messages with codes). They may store data outside the Caribbean Netherlands and the European Union; in that case we rely on their data processing agreements and standard contractual clauses."
+          "body": "• Everyone, including visitors without an account: your public profile, your active listings and your ratings.\n• Signed-in users: your phone or WhatsApp number on your listings, only if you chose to share it. To prevent bulk collection, each user can see at most 100 numbers a day.\n• Moderators: reported listings, profiles and messages, and the reports themselves.\n• Providers that process data on our behalf: Supabase (database, sign-in and photo storage), Resend (account emails), Twilio (text messages with codes) and Sentry (error reports). They may store data outside the Caribbean Netherlands and the European Union; in that case we rely on their data processing agreements and standard contractual clauses."
         },
         {
           "title": "Photos",
@@ -545,7 +545,7 @@
         },
         {
           "title": "How long we keep it",
-          "body": "• Account, profile, listings and messages: as long as your account exists.\n• Reports: up to 12 months after they are resolved.\n• Records used for the anti-spam limits (for example, which seller numbers you saw): 24 hours.\n• Hosting logs: for the limited period set by our providers."
+          "body": "• Account, profile, listings and messages: as long as your account exists.\n• Reports: up to 12 months after they are resolved.\n• Records used for the anti-spam limits (for example, which seller numbers you saw): 24 hours.\n• Error reports: 30 days.\n• Hosting logs: for the limited period set by our providers."
         },
         {
           "title": "On your device",

@@ -529,7 +529,7 @@
       "sections": [
         {
           "title": "Wat we verzamelen",
-          "body": "• Account: je e-mailadres of telefoonnummer, om in te loggen. Andere gebruikers zien dit nooit.\n• Profiel: weergavenaam, gebied, een korte bio en, als je die toevoegt, een profielfoto. Deze zijn openbaar.\n• Telefoon en WhatsApp (optioneel): alleen zichtbaar voor ingelogde gebruikers bij je advertenties als je ervoor kiest je nummer te delen.\n• Advertenties: titel, beschrijving, prijs, categorie, gebied, staat en foto's. Actieve advertenties zijn openbaar.\n• Berichten: je chats met andere gebruikers. Alleen de mensen in het gesprek kunnen ze lezen, tenzij een van hen het gesprek meldt.\n• Beoordelingen die je geeft en krijgt, die openbaar zijn; je favorieten en de meldingen die je verstuurt, die privé zijn.\n• Technische gegevens die nodig zijn voor de dienst, zoals je inlogsessie en de logs van onze hostingprovider (bijvoorbeeld het IP-adres en tijdstip van een verzoek)."
+          "body": "• Account: je e-mailadres of telefoonnummer, om in te loggen. Andere gebruikers zien dit nooit.\n• Profiel: weergavenaam, gebied, een korte bio en, als je die toevoegt, een profielfoto. Deze zijn openbaar.\n• Telefoon en WhatsApp (optioneel): alleen zichtbaar voor ingelogde gebruikers bij je advertenties als je ervoor kiest je nummer te delen.\n• Advertenties: titel, beschrijving, prijs, categorie, gebied, staat en foto's. Actieve advertenties zijn openbaar.\n• Berichten: je chats met andere gebruikers. Alleen de mensen in het gesprek kunnen ze lezen, tenzij een van hen het gesprek meldt.\n• Beoordelingen die je geeft en krijgt, die openbaar zijn; je favorieten en de meldingen die je verstuurt, die privé zijn.\n• Technische gegevens die nodig zijn voor de dienst, zoals je inlogsessie en de logs van onze hostingprovider (bijvoorbeeld het IP-adres en tijdstip van een verzoek).\n• Foutrapporten als de app crasht of iets misgaat: toestelmodel, besturingssysteem, appversie en wat er misging. Ze bevatten niet je naam, e-mailadres, telefoonnummer of berichten."
         },
         {
           "title": "Waarom we ze gebruiken",
@@ -537,7 +537,7 @@
         },
         {
           "title": "Wie je gegevens kan zien",
-          "body": "• Iedereen, ook bezoekers zonder account: je openbare profiel, je actieve advertenties en je beoordelingen.\n• Ingelogde gebruikers: je telefoon- of WhatsAppnummer bij je advertenties, alleen als je ervoor koos het te delen. Om massaal verzamelen te voorkomen, kan elke gebruiker maximaal 100 nummers per dag zien.\n• Moderators: gemelde advertenties, profielen en berichten, en de meldingen zelf.\n• Dienstverleners die namens ons gegevens verwerken: Supabase (database, inloggen en opslag van foto's), Resend (account-e-mails) en Twilio (sms'jes met codes). Zij kunnen gegevens opslaan buiten Caribisch Nederland en de Europese Unie; in dat geval baseren we ons op hun verwerkersovereenkomsten en standaardcontractbepalingen."
+          "body": "• Iedereen, ook bezoekers zonder account: je openbare profiel, je actieve advertenties en je beoordelingen.\n• Ingelogde gebruikers: je telefoon- of WhatsAppnummer bij je advertenties, alleen als je ervoor koos het te delen. Om massaal verzamelen te voorkomen, kan elke gebruiker maximaal 100 nummers per dag zien.\n• Moderators: gemelde advertenties, profielen en berichten, en de meldingen zelf.\n• Dienstverleners die namens ons gegevens verwerken: Supabase (database, inloggen en opslag van foto's), Resend (account-e-mails), Twilio (sms'jes met codes) en Sentry (foutrapporten). Zij kunnen gegevens opslaan buiten Caribisch Nederland en de Europese Unie; in dat geval baseren we ons op hun verwerkersovereenkomsten en standaardcontractbepalingen."
         },
         {
           "title": "Foto's",
@@ -545,7 +545,7 @@
         },
         {
           "title": "Hoe lang we ze bewaren",
-          "body": "• Account, profiel, advertenties en berichten: zolang je account bestaat.\n• Meldingen: tot 12 maanden nadat ze zijn afgehandeld.\n• Gegevens voor de limieten tegen spam (bijvoorbeeld welke verkopersnummers je hebt gezien): 24 uur.\n• Hostinglogs: gedurende de beperkte periode die onze dienstverleners hanteren."
+          "body": "• Account, profiel, advertenties en berichten: zolang je account bestaat.\n• Meldingen: tot 12 maanden nadat ze zijn afgehandeld.\n• Gegevens voor de limieten tegen spam (bijvoorbeeld welke verkopersnummers je hebt gezien): 24 uur.\n• Foutrapporten: 30 dagen.\n• Hostinglogs: gedurende de beperkte periode die onze dienstverleners hanteren."
         },
         {
           "title": "Op je toestel",

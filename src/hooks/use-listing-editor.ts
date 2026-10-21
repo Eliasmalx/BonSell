@@ -23,6 +23,7 @@ import {
 } from '@/lib/publish-listing';
 import { getRateLimit, rateLimitMessage } from '@/lib/rate-limits';
 import { useSupabase } from '@/lib/supabase';
+import { reportError } from '@/lib/monitoring';
 
 export const MAX_IMAGES = 8;
 const COMPRESSION_QUALITY = 0.7;
@@ -180,7 +181,7 @@ export function useListingEditor(mode: Mode, onSaved: (listingId: string) => voi
     setProgress(null);
 
     if (!result.ok) {
-      console.error('Save listing error:', result.error);
+      reportError('Save listing', result.error);
       setResume(result.resume);
       const limit = getRateLimit(result.error);
       if (limit) {

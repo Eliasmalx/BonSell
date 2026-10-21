@@ -20,6 +20,7 @@ import { formatPhoneForInput } from '@/lib/phone';
 import { takePendingReturnTo } from '@/lib/return-to';
 import { getSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 export default function OnboardingScreen() {
   const { t } = useTranslation();
@@ -71,7 +72,7 @@ export default function OnboardingScreen() {
       });
       finish();
     } catch (err) {
-      console.error('Onboarding save error:', err);
+      reportError('Onboarding save', err);
       setError(t('auth.onboarding.error'));
     } finally {
       setLoading(false);
@@ -92,7 +93,7 @@ export default function OnboardingScreen() {
       if (profileError) throw profileError;
       finish();
     } catch (err) {
-      console.error('Onboarding skip error:', err);
+      reportError('Onboarding skip', err);
       setError(t('auth.onboarding.error'));
     } finally {
       setLoading(false);

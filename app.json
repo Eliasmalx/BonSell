@@ -23,6 +23,7 @@
       "expo-localization",
       "expo-web-browser",
       "expo-font",
+      "@sentry/react-native",
       [
         "expo-image-picker",
         {

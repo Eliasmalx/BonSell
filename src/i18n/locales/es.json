@@ -529,7 +529,7 @@
       "sections": [
         {
           "title": "Qué datos recogemos",
-          "body": "• Cuenta: tu email o tu número de teléfono, para iniciar sesión. Nunca se muestra a otros usuarios.\n• Perfil: nombre visible, zona, una bio breve y, si la añades, una foto de perfil. Son públicos.\n• Teléfono y WhatsApp (opcional): solo se muestran a usuarios con sesión iniciada en tus anuncios si eliges compartir tu número.\n• Anuncios: título, descripción, precio, categoría, zona, estado y fotos. Los anuncios activos son públicos.\n• Mensajes: tus chats con otros usuarios. Solo pueden leerlos las personas de la conversación, salvo que una de ellas la denuncie.\n• Las valoraciones que das y recibes, que son públicas; tus favoritos y las denuncias que envías, que son privados.\n• Datos técnicos necesarios para el servicio, como tu sesión y los registros de nuestro proveedor de alojamiento (por ejemplo, la dirección IP y la hora de una petición)."
+          "body": "• Cuenta: tu email o tu número de teléfono, para iniciar sesión. Nunca se muestra a otros usuarios.\n• Perfil: nombre visible, zona, una bio breve y, si la añades, una foto de perfil. Son públicos.\n• Teléfono y WhatsApp (opcional): solo se muestran a usuarios con sesión iniciada en tus anuncios si eliges compartir tu número.\n• Anuncios: título, descripción, precio, categoría, zona, estado y fotos. Los anuncios activos son públicos.\n• Mensajes: tus chats con otros usuarios. Solo pueden leerlos las personas de la conversación, salvo que una de ellas la denuncie.\n• Las valoraciones que das y recibes, que son públicas; tus favoritos y las denuncias que envías, que son privados.\n• Datos técnicos necesarios para el servicio, como tu sesión y los registros de nuestro proveedor de alojamiento (por ejemplo, la dirección IP y la hora de una petición).\n• Informes de errores cuando la app se cierra o algo falla: modelo del dispositivo, sistema operativo, versión de la app y qué salió mal. No incluyen tu nombre, email, teléfono ni mensajes."
         },
         {
           "title": "Para qué los usamos",
@@ -537,7 +537,7 @@
         },
         {
           "title": "Quién puede ver tus datos",
-          "body": "• Cualquiera, también visitantes sin cuenta: tu perfil público, tus anuncios activos y tus valoraciones.\n• Usuarios con sesión iniciada: tu número de teléfono o WhatsApp en tus anuncios, solo si elegiste compartirlo. Para evitar la recogida masiva, cada usuario puede ver como máximo 100 números al día.\n• Moderadores: los anuncios, perfiles y mensajes denunciados, y las propias denuncias.\n• Proveedores que tratan datos en nuestro nombre: Supabase (base de datos, inicio de sesión y almacenamiento de fotos), Resend (emails de la cuenta) y Twilio (SMS con códigos). Pueden guardar datos fuera del Caribe Neerlandés y de la Unión Europea; en ese caso nos basamos en sus contratos de encargo de tratamiento y en cláusulas contractuales tipo."
+          "body": "• Cualquiera, también visitantes sin cuenta: tu perfil público, tus anuncios activos y tus valoraciones.\n• Usuarios con sesión iniciada: tu número de teléfono o WhatsApp en tus anuncios, solo si elegiste compartirlo. Para evitar la recogida masiva, cada usuario puede ver como máximo 100 números al día.\n• Moderadores: los anuncios, perfiles y mensajes denunciados, y las propias denuncias.\n• Proveedores que tratan datos en nuestro nombre: Supabase (base de datos, inicio de sesión y almacenamiento de fotos), Resend (emails de la cuenta), Twilio (SMS con códigos) y Sentry (informes de errores). Pueden guardar datos fuera del Caribe Neerlandés y de la Unión Europea; en ese caso nos basamos en sus contratos de encargo de tratamiento y en cláusulas contractuales tipo."
         },
         {
           "title": "Fotos",
@@ -545,7 +545,7 @@
         },
         {
           "title": "Cuánto tiempo los guardamos",
-          "body": "• Cuenta, perfil, anuncios y mensajes: mientras exista tu cuenta.\n• Denuncias: hasta 12 meses después de resolverse.\n• Registros para los límites contra el spam (por ejemplo, qué números de vendedores viste): 24 horas.\n• Registros del alojamiento: durante el periodo limitado que fijan nuestros proveedores."
+          "body": "• Cuenta, perfil, anuncios y mensajes: mientras exista tu cuenta.\n• Denuncias: hasta 12 meses después de resolverse.\n• Registros para los límites contra el spam (por ejemplo, qué números de vendedores viste): 24 horas.\n• Informes de errores: 30 días.\n• Registros del alojamiento: durante el periodo limitado que fijan nuestros proveedores."
         },
         {
           "title": "En tu dispositivo",

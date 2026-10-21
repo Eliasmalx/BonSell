@@ -32,6 +32,7 @@ import { canRateConversation, hasRatedConversation, submitRating } from '@/lib/r
 import { reportHref } from '@/lib/reports';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 type Conversation = {
   listing_id: string;
@@ -62,7 +63,7 @@ export default function ChatThread() {
   const markRead = useCallback(() => {
     if (!supabase || !id) return;
     void supabase.rpc('mark_conversation_read', { p_conversation: id }).then(({ error }) => {
-      if (error) console.error('Mark conversation read error:', error);
+      if (error) reportError('Mark conversation read', error);
     });
   }, [supabase, id]);
 
@@ -110,7 +111,7 @@ export default function ChatThread() {
         setConversation(conversationResult.data as unknown as Conversation | null);
         setAlreadyRated(rated);
       } catch (err) {
-        console.error('Load conversation error:', err);
+        reportError('Load conversation', err);
         if (active) setLoadError(true);
       } finally {
         if (active) setLoading(false);
@@ -160,7 +161,7 @@ export default function ChatThread() {
       .select(MESSAGE_SELECT)
       .single();
     if (error || !data) {
-      console.error('Send message error:', error);
+      reportError('Send message', error);
       setMessages((prev) => setStatus(prev, tempId, 'failed', getRateLimit(error)));
       return;
     }

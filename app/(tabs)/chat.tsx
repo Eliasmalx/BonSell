@@ -16,6 +16,7 @@ import {
 } from '@/lib/conversations';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 /** The signed-in user's conversations, newest activity first, kept live via Realtime. */
 export default function ChatScreen() {
@@ -46,7 +47,7 @@ export default function ChatScreen() {
         );
         setError(false);
       } catch (err) {
-        console.error('Fetch conversations error:', err);
+        reportError('Fetch conversations', err);
         setError(true);
       } finally {
         setLoading(false);

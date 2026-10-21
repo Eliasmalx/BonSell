@@ -19,6 +19,7 @@ import {
 import { LISTING_IMAGES_BUCKET } from '@/lib/publish-listing';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 /** The owner's listings (all but deleted or removed by moderation) with quick status actions. */
 export default function MyListingsScreen() {
@@ -58,7 +59,7 @@ export default function MyListingsScreen() {
         );
         setLoadError(false);
       } catch (err) {
-        console.error('Fetch my listings error:', err);
+        reportError('Fetch my listings', err);
         setLoadError(true);
       } finally {
         setLoading(false);
@@ -94,7 +95,7 @@ export default function MyListingsScreen() {
       .eq('user_id', userId);
     setBusyId(null);
     if (error) {
-      console.error('Update listing status error:', error);
+      reportError('Update listing status', error);
       setActionError(t('listing.statusError'));
       return;
     }

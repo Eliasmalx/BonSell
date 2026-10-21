@@ -31,6 +31,7 @@ import { reportHref } from '@/lib/reports';
 import { signInHref } from '@/lib/return-to';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 /** Public seller profile: who they are, their rating and their active listings. */
 export default function UserProfileScreen() {
@@ -100,7 +101,7 @@ export default function UserProfileScreen() {
           })),
         );
       } catch (err) {
-        console.error('Fetch profile error:', err);
+        reportError('Fetch profile', err);
         if (active) setError(true);
       } finally {
         if (active) setLoading(false);

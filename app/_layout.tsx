@@ -18,8 +18,12 @@ import { AuthGate } from '@/components/auth-gate';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider } from '@/lib/auth-provider';
+import { initMonitoring, withMonitoring } from '@/lib/monitoring';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { fontFiles } from '@/theme/tokens';
+
+// Before anything renders, so startup crashes are reported too.
+initMonitoring();
 
 // Keep the native splash visible until the brand fonts are ready.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -46,7 +50,7 @@ function RootNavigation() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(brandFonts);
   const fontsReady = fontsLoaded || !!fontError;
   // The language chosen in Profile, so the first frame is not in the device language.
@@ -79,6 +83,8 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default withMonitoring(RootLayout);
 
 function InnerLayout() {
   const scheme = useColorScheme();

@@ -25,6 +25,7 @@ import {
 } from '@/lib/reports';
 import { useSupabase } from '@/lib/supabase';
 import { radius, spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 type LoadState = 'loading' | 'ready' | 'alreadyReported' | 'notFound' | 'error' | 'sent';
 
@@ -111,7 +112,7 @@ export default function ReportScreen() {
               : 'ready',
         );
       } catch (err) {
-        console.error('Load report target error:', err);
+        reportError('Load report target', err);
         if (active) setLoadState('error');
       }
     };
@@ -149,7 +150,7 @@ export default function ReportScreen() {
       return;
     }
     if (error) {
-      console.error('Submit report error:', error);
+      reportError('Submit report', error);
       setSendError(true);
       return;
     }

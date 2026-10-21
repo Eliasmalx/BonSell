@@ -1,7 +1,9 @@
 // Imports .svg files as React components (react-native-svg) on every platform.
-const { getDefaultConfig } = require('expo/metro-config');
+// Sentry's config extends Expo's default one with debug ids, so error reports
+// can be matched to the uploaded source maps.
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 
-const config = getDefaultConfig(__dirname);
+const config = getSentryExpoConfig(__dirname);
 const { transformer, resolver } = config;
 
 config.transformer = {

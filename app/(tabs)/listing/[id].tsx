@@ -41,6 +41,7 @@ import { signInHref } from '@/lib/return-to';
 import { listingShareMessage, listingShareUrl } from '@/lib/share';
 import { useSupabase } from '@/lib/supabase';
 import { fontFamily, radius, spacing, useTheme } from '@/theme/tokens';
+import { reportError } from '@/lib/monitoring';
 
 /** listings.condition values -> publish.conditions.* i18n keys. */
 const CONDITION_KEYS: Record<string, string> = {
@@ -140,7 +141,7 @@ export default function ListingDetailScreen() {
       setImages(imageUrls);
       shownListingId.current = String(id);
     } catch (err) {
-      console.error('Fetch listing error:', err);
+      reportError('Fetch listing', err);
       // A failed background reload keeps the listing already on screen.
       if (shownListingId.current !== id) setError(t('listing.fetchError'));
     } finally {
@@ -216,7 +217,7 @@ export default function ListingDetailScreen() {
       });
       router.push(`/chat/${conversationId}` as any);
     } catch (err) {
-      console.error('Open chat error:', err);
+      reportError('Open chat', err);
       const limit = getRateLimit(err);
       if (limit) {
         const { key, values } = rateLimitMessage(limit);
