@@ -1,4 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
 
 import { makeThumbnail, thumbPathFor } from '@/lib/listing-photos';
 
@@ -124,6 +126,38 @@ export async function publishListing(
   }
 }
 
+/**
+ * Bytes of a local photo. On native, `fetch` cannot read the file:// uris the
+ * image manipulator writes (it answers "File not found", which used to be
+ * uploaded as the photo), so the file is read directly. On the web the uri is a
+ * blob: or data: url that fetch reads.
+ */
+export async function readLocalFile(uri: string): Promise<ArrayBuffer> {
+  if (Platform.OS !== 'web') return new File(uri).arrayBuffer();
+  const response = await fetch(uri);
+  if (!response.ok) throw new Error(`Could not read ${uri} (${response.status})`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Uploads the local JPEG at `uri`. The bytes go up as an ArrayBuffer: storage-js
+ * sends a Blob as multipart form data typed with the Blob's own type, which is
+ * empty on native (so the bucket sees text/plain and refuses it), while an
+ * ArrayBuffer gets our content type.
+ */
+export async function uploadJpeg(
+  supabase: SupabaseClient,
+  storagePath: string,
+  uri: string,
+): Promise<void> {
+  const bytes = await readLocalFile(uri);
+  if (bytes.byteLength === 0) throw new Error(`Empty photo file: ${uri}`);
+  const { error } = await supabase.storage
+    .from(LISTING_IMAGES_BUCKET)
+    .upload(storagePath, bytes, { contentType: 'image/jpeg', upsert: false });
+  if (error) throw error;
+}
+
 /** PublishApi backed by Supabase (RLS: the owner manages their own listing and images). */
 export function createSupabasePublishApi(supabase: SupabaseClient): PublishApi {
   return {
@@ -142,19 +176,10 @@ export function createSupabasePublishApi(supabase: SupabaseClient): PublishApi {
     },
     async uploadImage(storagePath, uri) {
       // Photos are re-encoded as JPEG before this (which also drops EXIF data).
-      const blob = await (await fetch(uri)).blob();
-      const { error } = await supabase.storage
-        .from(LISTING_IMAGES_BUCKET)
-        .upload(storagePath, blob, { contentType: 'image/jpeg', upsert: false });
-      if (error) throw error;
+      await uploadJpeg(supabase, storagePath, uri);
     },
     async uploadThumbnail(thumbPath, uri) {
-      const thumbUri = await makeThumbnail(uri);
-      const blob = await (await fetch(thumbUri)).blob();
-      const { error } = await supabase.storage
-        .from(LISTING_IMAGES_BUCKET)
-        .upload(thumbPath, blob, { contentType: 'image/jpeg', upsert: false });
-      if (error) throw error;
+      await uploadJpeg(supabase, thumbPath, await makeThumbnail(uri));
     },
     async setImages(listingId, storagePaths, thumbs) {
       // Delete first: (listing_id, sort_order) is unique and at most 8 rows are allowed.
