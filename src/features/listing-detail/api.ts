@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { PUBLIC_PROFILE_FIELDS } from '@/lib/public-profile';
+import { PUBLIC_PROFILE_FIELDS, publicProfileSchema } from '@/lib/public-profile';
 
 export const LISTING_STATUSES = [
   'active',
@@ -16,19 +16,6 @@ export type ListingStatus = (typeof LISTING_STATUSES)[number];
 export type OwnerStatusChange = 'active' | 'paused' | 'sold';
 
 const slugJoin = z.object({ slug: z.string() }).nullable();
-
-const publicProfileSchema = z.object({
-  id: z.string(),
-  display_name: z.string().nullable(),
-  avatar_url: z.string().nullable().optional(),
-  area_id: z.number().nullable().optional(),
-  areas: slugJoin.optional(),
-  created_at: z.string().nullable().optional(),
-  bio: z.string().nullable().optional(),
-  // PostgREST returns numeric columns as strings.
-  rating_avg: z.union([z.number(), z.string()]).nullable().optional(),
-  rating_count: z.number().nullable().optional(),
-});
 
 /** The listing as this screen reads it; validated so a schema change fails loudly. */
 export const listingDetailSchema = z.object({
