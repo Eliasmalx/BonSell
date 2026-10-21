@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ComponentProps, useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
 import { fontFamily, radius, spacing, typeScale, useTheme } from '@/theme/tokens';
@@ -79,7 +80,7 @@ export function ListingCard({
             <Image
               source={{ uri: imageUrl! }}
               style={styles.image}
-              resizeMode="cover"
+              contentFit="cover"
               onError={() => setImageFailed(true)}
               accessibilityIgnoresInvertColors
             />

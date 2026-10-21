@@ -44,7 +44,7 @@ export default function MyListingsScreen() {
         const { data, error } = await supabase
           .from('listings')
           .select(
-            'id, title, price_cents, status, created_at, listing_images (storage_path, sort_order)',
+            'id, title, price_cents, status, created_at, listing_images (storage_path, thumb_path, sort_order)',
           )
           .eq('user_id', userId)
           .not('status', 'in', '(removed,deleted)')

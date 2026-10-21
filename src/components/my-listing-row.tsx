@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
 import { statusActions, type OwnListing, type StatusChange } from '@/lib/my-listings';
@@ -62,7 +63,7 @@ export function MyListingRow({
           <Image
             source={{ uri: listing.coverUrl }}
             style={styles.cover}
-            resizeMode="cover"
+            contentFit="cover"
             onError={() => setImageFailed(true)}
             accessibilityIgnoresInvertColors
           />

@@ -24,7 +24,7 @@ import { useFavoriteIds } from '@/hooks/use-favorite-ids';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getHomeGrid } from '@/lib/home-grid';
-import { orderedImagePaths } from '@/lib/listing-images';
+import { coverImagePath } from '@/lib/listing-images';
 import { useAuth } from '@/lib/auth-provider';
 import { fetchReviews, type Review } from '@/lib/ratings';
 import { reportHref } from '@/lib/reports';
@@ -85,7 +85,7 @@ export default function UserProfileScreen() {
         const { data, error: listingsError } = await supabase
           .from('listings')
           .select(
-            'id, title, price_cents, created_at, categories (slug), areas (slug), listing_images (storage_path, sort_order)',
+            'id, title, price_cents, created_at, categories (slug), areas (slug), listing_images (storage_path, thumb_path, sort_order)',
           )
           .eq('user_id', id)
           .eq('status', 'active')
@@ -93,12 +93,15 @@ export default function UserProfileScreen() {
         if (listingsError) throw listingsError;
         if (!active) return;
         setListings(
-          (data || []).map((listing: any) => ({
-            ...listing,
-            images: orderedImagePaths(listing.listing_images).map(
-              (path) => supabase.storage.from('listing-images').getPublicUrl(path).data.publicUrl,
-            ),
-          })),
+          (data || []).map((listing: any) => {
+            const cover = coverImagePath(listing.listing_images);
+            return {
+              ...listing,
+              coverUrl: cover
+                ? supabase.storage.from('listing-images').getPublicUrl(cover).data.publicUrl
+                : undefined,
+            };
+          }),
         );
       } catch (err) {
         reportError('Fetch profile', err);
@@ -177,7 +180,7 @@ export default function UserProfileScreen() {
             areaSlug ? (areas.find((area) => area.slug === areaSlug)?.label ?? areaSlug) : undefined
           }
           dateLabel={formatDate(item.created_at)}
-          imageUrl={item.images?.[0]}
+          imageUrl={item.coverUrl}
           onPress={() => router.push(`/listing/${listingId}` as any)}
           accessibilityLabel={`${item.title}, ${priceLabel}`}
           isFavorite={favoriteIds.has(listingId)}

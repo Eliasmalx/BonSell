@@ -28,7 +28,7 @@ import { useFormatPrice } from '@/hooks/use-format-price';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { getHomeGrid } from '@/lib/home-grid';
 import { signInHref } from '@/lib/return-to';
-import { orderedImagePaths } from '@/lib/listing-images';
+import { coverImagePath } from '@/lib/listing-images';
 import {
   emptyHomeFilters,
   hasAnyFilter,
@@ -53,7 +53,7 @@ type ListingRow = {
   created_at: string;
   categories: { slug: string } | null;
   areas: { slug: string } | null;
-  listing_images: { storage_path: string; sort_order: number }[] | null;
+  listing_images: { storage_path: string; thumb_path: string | null; sort_order: number }[] | null;
 };
 
 type HomeListing = {
@@ -79,7 +79,7 @@ function buildListingsQuery(supabase: SupabaseClient, filters: HomeFilters, page
       `id, title, price_cents, created_at,
        ${filters.category ? 'categories!inner (slug)' : 'categories (slug)'},
        areas (slug),
-       listing_images (storage_path, sort_order)`,
+       listing_images (storage_path, thumb_path, sort_order)`,
     )
     .eq('status', 'active');
 
@@ -167,7 +167,7 @@ export default function HomeScreen() {
 
         const rows = (data ?? []) as unknown as ListingRow[];
         const items = rows.map((row) => {
-          const cover = orderedImagePaths(row.listing_images)[0];
+          const cover = coverImagePath(row.listing_images);
           return {
             id: String(row.id),
             title: row.title,

@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { makeThumbnail, thumbPathFor } from '@/lib/listing-photos';
+
 export const LISTING_IMAGES_BUCKET = 'listing-images';
 
 export type ListingFields = {
@@ -18,8 +20,17 @@ export type PublishApi = {
   createListing: (userId: string, fields: ListingFields) => Promise<string>;
   updateListing: (listingId: string, fields: ListingFields) => Promise<void>;
   uploadImage: (storagePath: string, uri: string) => Promise<void>;
-  /** Replaces the listing's image rows; the array order is the sort order (0 = cover). */
-  setImages: (listingId: string, storagePaths: string[]) => Promise<void>;
+  /** Uploads a small copy of the photo at `uri` for cards. */
+  uploadThumbnail: (thumbPath: string, uri: string) => Promise<void>;
+  /**
+   * Replaces the listing's image rows; the array order is the sort order (0 = cover).
+   * `thumbs` maps a storage path to its thumbnail, when it has one.
+   */
+  setImages: (
+    listingId: string,
+    storagePaths: string[],
+    thumbs: Readonly<Record<string, string>>,
+  ) => Promise<void>;
   activate: (listingId: string) => Promise<void>;
   /** Deletes photo files that no listing row points to any more. */
   removeFiles: (storagePaths: string[]) => Promise<void>;
@@ -33,9 +44,11 @@ export type PublishApi = {
 export type PublishResume = {
   listingId: string | null;
   uploaded: Readonly<Record<string, string>>;
+  /** Thumbnail of each uploaded storage path; photos without one are left out. */
+  thumbs: Readonly<Record<string, string>>;
 };
 
-export const emptyResume: PublishResume = { listingId: null, uploaded: {} };
+export const emptyResume: PublishResume = { listingId: null, uploaded: {}, thumbs: {} };
 
 export type PublishProgress =
   { step: 'listing' } | { step: 'photos'; done: number; total: number } | { step: 'activating' };
@@ -61,6 +74,7 @@ export async function publishListing(
 ): Promise<PublishResult> {
   let listingId = resume.listingId;
   const uploaded: Record<string, string> = { ...resume.uploaded };
+  const thumbs: Record<string, string> = { ...resume.thumbs };
 
   try {
     onProgress({ step: 'listing' });
@@ -79,14 +93,25 @@ export async function publishListing(
       const path = `${input.userId}/${listingId}/${Date.now()}_${index}.jpg`;
       await api.uploadImage(path, uri);
       uploaded[uri] = path;
+      // Best effort: without a thumbnail, cards show the full photo.
+      const thumbPath = thumbPathFor(path);
+      try {
+        await api.uploadThumbnail(thumbPath, uri);
+        thumbs[path] = thumbPath;
+      } catch {
+        // Kept without a thumbnail.
+      }
       done += 1;
       onProgress({ step: 'photos', done, total });
     }
     const kept = input.images.map((uri) => uploaded[uri]);
-    await api.setImages(listingId, kept);
+    await api.setImages(listingId, kept, thumbs);
     // Files of photos removed since (a failed attempt, or the original photos
-    // when editing). Best effort: an orphan file is harmless, a failed publish is not.
-    const removed = Object.values(uploaded).filter((path) => !kept.includes(path));
+    // when editing), with their thumbnails. Best effort: an orphan file is
+    // harmless, a failed publish is not.
+    const removed = Object.values(uploaded)
+      .filter((path) => !kept.includes(path))
+      .flatMap((path) => (thumbs[path] ? [path, thumbs[path]] : [path]));
     if (removed.length > 0) await api.removeFiles(removed).catch(() => {});
 
     if (activate) {
@@ -95,7 +120,7 @@ export async function publishListing(
     }
     return { ok: true, listingId };
   } catch (error) {
-    return { ok: false, resume: { listingId, uploaded }, error };
+    return { ok: false, resume: { listingId, uploaded, thumbs }, error };
   }
 }
 
@@ -123,7 +148,15 @@ export function createSupabasePublishApi(supabase: SupabaseClient): PublishApi {
         .upload(storagePath, blob, { contentType: 'image/jpeg', upsert: false });
       if (error) throw error;
     },
-    async setImages(listingId, storagePaths) {
+    async uploadThumbnail(thumbPath, uri) {
+      const thumbUri = await makeThumbnail(uri);
+      const blob = await (await fetch(thumbUri)).blob();
+      const { error } = await supabase.storage
+        .from(LISTING_IMAGES_BUCKET)
+        .upload(thumbPath, blob, { contentType: 'image/jpeg', upsert: false });
+      if (error) throw error;
+    },
+    async setImages(listingId, storagePaths, thumbs) {
       // Delete first: (listing_id, sort_order) is unique and at most 8 rows are allowed.
       const { error: deleteError } = await supabase
         .from('listing_images')
@@ -135,6 +168,7 @@ export function createSupabasePublishApi(supabase: SupabaseClient): PublishApi {
         storagePaths.map((storagePath, sortOrder) => ({
           listing_id: listingId,
           storage_path: storagePath,
+          thumb_path: thumbs[storagePath] ?? null,
           sort_order: sortOrder,
         })),
       );

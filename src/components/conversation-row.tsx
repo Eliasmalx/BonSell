@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ListingImagePlaceholder } from '@/components/listing-image-placeholder';
 import { UserAvatar } from '@/components/user-avatar';
@@ -60,7 +61,7 @@ export function ConversationRow({ conversation, timeLabel, onPress }: Conversati
           <Image
             source={{ uri: conversation.listingImageUrl }}
             style={styles.thumb}
-            resizeMode="cover"
+            contentFit="cover"
             onError={() => setImageFailed(true)}
             accessibilityIgnoresInvertColors
           />

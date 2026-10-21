@@ -1,10 +1,10 @@
-import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard } from 'react-native';
 
 import { useAuth } from '@/lib/auth-provider';
+import { compressPhoto } from '@/lib/listing-photos';
 import {
   emptyListingForm,
   firstErrorField,
@@ -26,8 +26,6 @@ import { useSupabase } from '@/lib/supabase';
 import { reportError } from '@/lib/monitoring';
 
 export const MAX_IMAGES = 8;
-const COMPRESSION_QUALITY = 0.7;
-const MAX_DIMENSION = 1600;
 
 /** The error each form value can have, cleared as soon as it is edited. */
 const VALUE_FIELD: Partial<Record<keyof ListingFormValues, ListingFormField>> = {
@@ -110,21 +108,13 @@ export function useListingEditor(mode: Mode, onSaved: (listingId: string) => voi
     // Some pickers (web) ignore selectionLimit.
     const picked = result.assets
       .filter((asset) => asset.type === 'image')
-      .slice(0, remaining)
-      .map((asset) => asset.uri);
+      .slice(0, remaining);
 
     setAddingImages(true);
     try {
       // Re-encoding as JPEG also strips EXIF data such as the GPS location.
       const compressed = await Promise.all(
-        picked.map(async (uri) => {
-          const image = await ImageManipulator.manipulateAsync(
-            uri,
-            [{ resize: { width: MAX_DIMENSION } }],
-            { compress: COMPRESSION_QUALITY, format: ImageManipulator.SaveFormat.JPEG },
-          );
-          return image.uri;
-        }),
+        picked.map((asset) => compressPhoto(asset.uri, asset.width, asset.height)),
       );
       setImages((prev) => [...prev, ...compressed].slice(0, MAX_IMAGES));
       setMessage(null);

@@ -1,3 +1,5 @@
+import { coverImagePath } from '@/lib/listing-images';
+
 /** Statuses an owner sees in "My listings" (`deleted` and `removed` listings are hidden). */
 export type OwnListingStatus = 'active' | 'paused' | 'sold' | 'expired';
 
@@ -10,7 +12,7 @@ export type OwnListingRow = {
   price_cents: number;
   status: string;
   created_at: string;
-  listing_images: { storage_path: string; sort_order: number }[] | null;
+  listing_images: { storage_path: string; thumb_path?: string | null; sort_order: number }[] | null;
 };
 
 export type OwnListing = {
@@ -31,14 +33,14 @@ export function toOwnListings(
   return rows
     .filter((row) => KNOWN.includes(row.status))
     .map((row) => {
-      const cover = [...(row.listing_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
+      const cover = coverImagePath(row.listing_images);
       return {
         id: String(row.id),
         title: row.title,
         priceCents: row.price_cents,
         status: row.status as OwnListingStatus,
         createdAt: row.created_at,
-        coverUrl: cover ? getPublicUrl(cover.storage_path) : null,
+        coverUrl: cover ? getPublicUrl(cover) : null,
       };
     });
 }

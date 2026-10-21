@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 import { FullscreenImageViewer } from '@/components/fullscreen-image-viewer';
@@ -34,7 +35,7 @@ function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: 
         <Image
           source={{ uri }}
           style={[StyleSheet.absoluteFill, thumbnail ? styles.thumbnailImage : styles.image]}
-          resizeMode={thumbnail ? 'cover' : 'contain'}
+          contentFit={thumbnail ? 'cover' : 'contain'}
           onLoad={() => setLoaded(true)}
           onError={() => { setFailed(true); setLoaded(true); }}
           accessibilityLabel={title}

@@ -16,10 +16,18 @@ const fields: ListingFields = {
 };
 
 /** In-memory PublishApi that records calls and can fail an upload once. */
-function fakeApi({ failUploadOf }: { failUploadOf?: string } = {}) {
+function fakeApi({
+  failUploadOf,
+  failThumbnails = false,
+}: { failUploadOf?: string; failThumbnails?: boolean } = {}) {
   const calls: string[] = [];
   let failing = failUploadOf;
-  const state = { status: null as string | null, images: [] as string[], uploads: [] as string[] };
+  const state = {
+    status: null as string | null,
+    images: [] as string[],
+    thumbs: {} as Readonly<Record<string, string>>,
+    uploads: [] as string[],
+  };
   const api: PublishApi = {
     createListing: jest.fn(async () => {
       calls.push('create');
@@ -37,9 +45,14 @@ function fakeApi({ failUploadOf }: { failUploadOf?: string } = {}) {
       calls.push(`upload ${uri}`);
       state.uploads.push(path);
     }),
-    setImages: jest.fn(async (_id: string, paths: string[]) => {
+    uploadThumbnail: jest.fn(async (path: string) => {
+      if (failThumbnails) throw new Error('manipulator');
+      state.uploads.push(path);
+    }),
+    setImages: jest.fn(async (_id: string, paths: string[], thumbs) => {
       calls.push('setImages');
       state.images = paths;
+      state.thumbs = thumbs;
     }),
     activate: jest.fn(async () => {
       calls.push('activate');
@@ -53,6 +66,33 @@ function fakeApi({ failUploadOf }: { failUploadOf?: string } = {}) {
 }
 
 const input = (images: string[]) => ({ userId: 'U1', fields, images });
+
+describe('publishListing thumbnails', () => {
+  it('uploads a thumbnail next to each photo and saves it with the rows', async () => {
+    const { api, state } = fakeApi();
+    await publishListing(api, input(['a']));
+    const [photo] = state.images;
+    expect(api.uploadThumbnail).toHaveBeenCalledWith(photo.replace(/\.jpg$/, '_thumb.jpg'), 'a');
+    expect(state.thumbs).toEqual({ [photo]: photo.replace(/\.jpg$/, '_thumb.jpg') });
+  });
+
+  it('still publishes, without thumbnails, when making them fails', async () => {
+    const { api, state } = fakeApi({ failThumbnails: true });
+    const result = await publishListing(api, input(['a', 'b']));
+    expect(result.ok).toBe(true);
+    expect(state.images).toHaveLength(2);
+    expect(state.thumbs).toEqual({});
+  });
+
+  it('keeps the thumbnails of a failed attempt for the retry', async () => {
+    const { api, state } = fakeApi({ failUploadOf: 'b' });
+    const first = await publishListing(api, input(['a', 'b']));
+    if (first.ok) throw new Error('expected a failure');
+    expect(Object.keys(first.resume.thumbs)).toEqual([first.resume.uploaded.a]);
+    await publishListing(api, input(['a', 'b']), first.resume);
+    expect(Object.keys(state.thumbs)).toHaveLength(2);
+  });
+});
 
 describe('publishListing', () => {
   it('creates hidden, uploads in order, then activates', async () => {
@@ -140,7 +180,11 @@ describe('cleanup and editing', () => {
     const first = await publishListing(api, input(['a', 'b', 'c']));
     if (first.ok) throw new Error('expected a failure');
     await publishListing(api, input(['b', 'c']), first.resume);
-    expect(api.removeFiles).toHaveBeenCalledWith([first.resume.uploaded.a]);
+    // The photo and its thumbnail.
+    expect(api.removeFiles).toHaveBeenCalledWith([
+      first.resume.uploaded.a,
+      first.resume.thumbs[first.resume.uploaded.a],
+    ]);
   });
 
   it('edits without re-uploading existing photos or changing the status', async () => {
@@ -149,6 +193,7 @@ describe('cleanup and editing', () => {
     const resume = {
       listingId: 'L9',
       uploaded: { 'https/a': 'U1/L9/a.jpg', 'https/b': 'U1/L9/b.jpg' },
+      thumbs: { 'U1/L9/a.jpg': 'U1/L9/a_thumb.jpg' },
     };
     const result = await publishListing(api, input(['https/b', 'new-local']), resume, undefined, {
       activate: false,
@@ -157,7 +202,12 @@ describe('cleanup and editing', () => {
     expect(result).toEqual({ ok: true, listingId: 'L9' });
     expect(api.createListing).not.toHaveBeenCalled();
     expect(api.activate).not.toHaveBeenCalled();
-    expect(calls).toEqual(['update', 'upload new-local', 'setImages', 'remove U1/L9/a.jpg']);
+    expect(calls).toEqual([
+      'update',
+      'upload new-local',
+      'setImages',
+      'remove U1/L9/a.jpg,U1/L9/a_thumb.jpg',
+    ]);
     expect(state.images[0]).toBe('U1/L9/b.jpg');
     expect(state.images[1]).toMatch(/^U1\/L9\/\d+_1\.jpg$/);
   });
@@ -165,7 +215,7 @@ describe('cleanup and editing', () => {
   it('still succeeds when deleting old files fails', async () => {
     const { api } = fakeApi();
     (api.removeFiles as jest.Mock).mockRejectedValueOnce(new Error('storage'));
-    const resume = { listingId: 'L9', uploaded: { 'https/a': 'U1/L9/a.jpg' } };
+    const resume = { listingId: 'L9', uploaded: { 'https/a': 'U1/L9/a.jpg' }, thumbs: {} };
     const result = await publishListing(api, input([]), resume, undefined, { activate: false });
     expect(result.ok).toBe(true);
   });

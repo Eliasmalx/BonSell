@@ -21,7 +21,7 @@ type ListingRow = {
   is_negotiable: boolean;
   category_id: number;
   area_id: number;
-  listing_images: { storage_path: string; sort_order: number }[] | null;
+  listing_images: { storage_path: string; thumb_path: string | null; sort_order: number }[] | null;
 };
 
 /** Edit a listing's photos, text, category, area and price. Status is changed from the listing or "My listings". */
@@ -44,7 +44,7 @@ export default function EditListingScreen() {
       const { data, error } = await supabase
         .from('listings')
         .select(
-          'title, description, price_cents, condition, is_negotiable, category_id, area_id, listing_images (storage_path, sort_order)',
+          'title, description, price_cents, condition, is_negotiable, category_id, area_id, listing_images (storage_path, thumb_path, sort_order)',
         )
         .eq('id', id)
         .eq('user_id', userId)
@@ -66,10 +66,12 @@ export default function EditListingScreen() {
         (a, b) => a.sort_order - b.sort_order,
       );
       const uploaded: Record<string, string> = {};
+      const thumbs: Record<string, string> = {};
       const images = photos.map((photo) => {
         const url = supabase.storage.from(LISTING_IMAGES_BUCKET).getPublicUrl(photo.storage_path)
           .data.publicUrl;
         uploaded[url] = photo.storage_path;
+        if (photo.thumb_path) thumbs[photo.storage_path] = photo.thumb_path;
         return url;
       });
       load({
@@ -83,7 +85,7 @@ export default function EditListingScreen() {
           isNegotiable: listing.is_negotiable,
         },
         images,
-        resume: { listingId: String(id), uploaded },
+        resume: { listingId: String(id), uploaded, thumbs },
       });
       setLoadState('ready');
     };

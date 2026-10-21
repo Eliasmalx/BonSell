@@ -1,3 +1,5 @@
+import { coverImagePath } from '@/lib/listing-images';
+
 /** Columns selected for the favorites screen (favorites → listings join). */
 export const FAVORITE_LISTING_SELECT = `
   listing_id,
@@ -6,7 +8,7 @@ export const FAVORITE_LISTING_SELECT = `
     id, title, price_cents, status, created_at,
     categories (slug),
     areas (slug),
-    listing_images (storage_path, sort_order)
+    listing_images (storage_path, thumb_path, sort_order)
   )
 `;
 
@@ -18,7 +20,7 @@ type FavoriteListingRow = {
   created_at: string;
   categories: { slug: string } | null;
   areas: { slug: string } | null;
-  listing_images: { storage_path: string; sort_order: number }[] | null;
+  listing_images: { storage_path: string; thumb_path?: string | null; sort_order: number }[] | null;
 };
 
 export type FavoriteRow = {
@@ -39,7 +41,7 @@ export type FavoriteListing = {
 /**
  * Turns favorite rows into cards. Listings that are no longer active are
  * dropped: RLS hides other users' inactive listings, so they arrive as null.
- * The cover is the image with the lowest sort_order.
+ * The cover is the image with the lowest sort_order (its thumbnail when it has one).
  */
 export function toFavoriteListings(
   rows: readonly FavoriteRow[],
@@ -48,9 +50,7 @@ export function toFavoriteListings(
   return rows.flatMap((row) => {
     const listing = row.listings;
     if (!listing || listing.status !== 'active') return [];
-    const cover = [...(listing.listing_images ?? [])].sort(
-      (a, b) => a.sort_order - b.sort_order,
-    )[0];
+    const cover = coverImagePath(listing.listing_images);
     return [
       {
         id: String(listing.id),
@@ -59,7 +59,7 @@ export function toFavoriteListings(
         createdAt: listing.created_at,
         categorySlug: listing.categories?.slug,
         areaSlug: listing.areas?.slug,
-        imageUrl: cover ? getPublicUrl(cover.storage_path) : null,
+        imageUrl: cover ? getPublicUrl(cover) : null,
       },
     ];
   });
