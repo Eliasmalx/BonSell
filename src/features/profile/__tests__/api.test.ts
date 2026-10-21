@@ -1,6 +1,12 @@
 import { ZodError } from 'zod';
 
-import { fetchOwnProfile, setPhoneRevealed } from '@/features/profile/api';
+import {
+  fetchOwnProfile,
+  fetchProfileForm,
+  markOnboarded,
+  setPhoneRevealed,
+} from '@/features/profile/api';
+import { formatPhoneForInput } from '@/lib/phone';
 import { createFakeSupabase } from '@/test-utils/fake-supabase';
 
 const profile = {
@@ -69,5 +75,45 @@ describe('setPhoneRevealed', () => {
     const error = { message: 'denied' };
     fake.respond('profile_contact', { error });
     await expect(setPhoneRevealed(fake.client as never, 'u1', true)).rejects.toBe(error);
+  });
+});
+
+describe('fetchProfileForm', () => {
+  it('turns the stored profile and contact into form values', async () => {
+    const fake = createFakeSupabase();
+    fake.respond('profiles', { data: { display_name: 'Ana', area_id: 3, bio: null } });
+    fake.respond('profile_contact', { data: { phone_e164: '+5997000001', phone_revealed: true } });
+    await expect(fetchProfileForm(fake.client as never, 'u1')).resolves.toEqual({
+      displayName: 'Ana',
+      areaId: '3',
+      bio: '',
+      phone: formatPhoneForInput('+5997000001'),
+      phoneRevealed: true,
+    });
+  });
+
+  it('has an empty phone without a contact row', async () => {
+    const fake = createFakeSupabase();
+    fake.respond('profiles', { data: { display_name: 'Ana', area_id: null, bio: 'Hi' } });
+    fake.respond('profile_contact', { data: null });
+    const values = await fetchProfileForm(fake.client as never, 'u1');
+    expect(values).toMatchObject({ areaId: null, bio: 'Hi', phone: '', phoneRevealed: false });
+  });
+
+  it('throws when the contact cannot be loaded (never saves over it with blanks)', async () => {
+    const fake = createFakeSupabase();
+    const error = { message: 'offline' };
+    fake.respond('profiles', { data: { display_name: 'Ana', area_id: null, bio: null } });
+    fake.respond('profile_contact', { error });
+    await expect(fetchProfileForm(fake.client as never, 'u1')).rejects.toBe(error);
+  });
+});
+
+describe('markOnboarded', () => {
+  it('throws when the profile cannot be updated', async () => {
+    const fake = createFakeSupabase();
+    const error = { message: 'denied' };
+    fake.respond('profiles', { error });
+    await expect(markOnboarded(fake.client as never, 'u1')).rejects.toBe(error);
   });
 });

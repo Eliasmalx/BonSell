@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { FormError } from '@/components/form-error';
 import { FormScrollView } from '@/components/form-scroll-view';
 import { ThemedButton } from '@/components/themed-button';
 import { ThemedSelect } from '@/components/themed-select';
@@ -66,15 +67,7 @@ export function ReportForm({ targetType, report }: ReportFormProps) {
 
       <ThemedText variant="bodySmall">{t('report.privacy')}</ThemedText>
 
-      {report.sendFailed ? (
-        <View
-          style={[styles.message, { borderColor: colors.error }]}
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-        >
-          <ThemedText style={{ color: colors.error }}>{t('report.submitError')}</ThemedText>
-        </View>
-      ) : null}
+      <FormError message={report.sendFailed ? t('report.submitError') : null} />
 
       <ThemedButton
         title={report.sending ? t('common.loading') : t('report.submit')}
@@ -91,5 +84,4 @@ const styles = StyleSheet.create({
   target: { borderWidth: 1, borderRadius: radius.md, padding: spacing.three, gap: spacing.one },
   group: { gap: spacing.two },
   details: { minHeight: 112, textAlignVertical: 'top' },
-  message: { borderWidth: 1, borderRadius: radius.md, padding: spacing.three },
 });

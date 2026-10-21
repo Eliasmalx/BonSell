@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { FormError } from '@/components/form-error';
 import { PasswordInput } from '@/components/password-input';
 import { ResendConfirmation } from '@/components/resend-confirmation';
 import { ThemedButton } from '@/components/themed-button';
@@ -15,7 +16,7 @@ import {
   authLimits,
   type AuthMode,
 } from '@/lib/auth-validation';
-import { radius, spacing, useTheme } from '@/theme/tokens';
+import { spacing, useTheme } from '@/theme/tokens';
 
 type EmailAuthFormProps = {
   mode: AuthMode;
@@ -75,16 +76,9 @@ export function EmailAuthForm({ mode, onModeChange, auth }: EmailAuthFormProps) 
         />
       ) : null}
 
-      {auth.serverError ? (
-        <View
-          style={[styles.message, { borderColor: colors.error }]}
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-        >
-          <ThemedText style={{ color: colors.error }}>{auth.serverError}</ThemedText>
-          {auth.unconfirmed ? <ResendConfirmation email={auth.email.trim()} /> : null}
-        </View>
-      ) : null}
+      <FormError message={auth.serverError}>
+        {auth.unconfirmed ? <ResendConfirmation email={auth.email.trim()} /> : null}
+      </FormError>
 
       <ThemedButton
         title={
@@ -114,6 +108,5 @@ export function EmailAuthForm({ mode, onModeChange, auth }: EmailAuthFormProps) 
 
 const styles = StyleSheet.create({
   hint: { marginTop: spacing.one },
-  message: { borderWidth: 1, borderRadius: radius.md, padding: spacing.three, gap: spacing.two },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

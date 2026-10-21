@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
+import { formatPhoneForInput } from '@/lib/phone';
+import type { ProfileFormValues } from '@/lib/profile-form';
 import {
   PUBLIC_PROFILE_FIELDS,
   publicProfileSchema,
@@ -58,5 +60,46 @@ export async function setPhoneRevealed(
   const { error } = await supabase
     .from('profile_contact')
     .upsert({ user_id: userId, phone_revealed: revealed });
+  if (error) throw error;
+}
+
+const profileFormSchema = z.object({
+  display_name: z.string().nullable(),
+  area_id: z.number().nullable(),
+  bio: z.string().nullable(),
+});
+
+/** The stored profile and contact as form values (for "Edit profile"). */
+export async function fetchProfileForm(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<ProfileFormValues> {
+  const [profileRes, contactRes] = await Promise.all([
+    supabase.from('profiles').select('display_name, area_id, bio').eq('id', userId).single(),
+    supabase
+      .from('profile_contact')
+      .select('phone_e164, phone_revealed')
+      .eq('user_id', userId)
+      .maybeSingle(),
+  ]);
+  if (profileRes.error) throw profileRes.error;
+  if (contactRes.error) throw contactRes.error;
+  const profile = profileFormSchema.parse(profileRes.data);
+  const contact = contactSchema.parse(contactRes.data);
+  return {
+    displayName: profile.display_name ?? '',
+    areaId: profile.area_id ? String(profile.area_id) : null,
+    bio: profile.bio ?? '',
+    phone: formatPhoneForInput(contact?.phone_e164),
+    phoneRevealed: Boolean(contact?.phone_revealed),
+  };
+}
+
+/** Marks onboarding as done without saving a profile ("Skip"). */
+export async function markOnboarded(supabase: SupabaseClient, userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ onboarded_at: new Date().toISOString() })
+    .eq('id', userId);
   if (error) throw error;
 }
