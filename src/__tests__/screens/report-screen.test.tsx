@@ -1,9 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 
 import '@/i18n';
 import ReportScreen from '../../../app/report/[id]';
-import { ThemeProvider } from '@/contexts/theme-context';
 import { createFakeSupabase } from '@/test-utils/fake-supabase';
+import { renderWithProviders } from '@/test-utils/render';
 
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'listing-1', type: 'listing' }),
@@ -26,11 +26,7 @@ let mockFake = createFakeSupabase();
 jest.mock('@/lib/supabase', () => ({ useSupabase: () => mockFake.client }));
 
 async function renderReport() {
-  await render(
-    <ThemeProvider>
-      <ReportScreen />
-    </ThemeProvider>,
-  );
+  await renderWithProviders(<ReportScreen />);
 }
 
 beforeEach(() => {
