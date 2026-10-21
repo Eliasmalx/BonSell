@@ -154,11 +154,12 @@ export default function ListingDetailScreen() {
   const sellerId: string | undefined = listing?.user_id;
   const viewerId = user?.id;
 
-  // One view per visit of this screen (not per refocus), never from the seller
-  // (the database ignores the owner too).
+  // One view per visit of this screen (not per refocus), only from signed-in
+  // visitors (anon cannot call the RPC) and never from the seller (the database
+  // ignores the owner too).
   const countedViewFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!supabase || !id || !sellerId || viewerId === sellerId) return;
+    if (!supabase || !id || !sellerId || !viewerId || viewerId === sellerId) return;
     if (countedViewFor.current === String(id)) return;
     countedViewFor.current = String(id);
     void supabase.rpc('increment_listing_views', { p_listing: id });

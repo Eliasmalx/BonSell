@@ -47,7 +47,9 @@ export async function findOrCreateConversation(
 /**
  * The seller's WhatsApp number (digits only) when they opted in to share it,
  * otherwise null. The get_seller_contact RPC only returns a row for signed-in
- * non-owners of an active listing whose seller enabled phone_revealed.
+ * non-owners of an active listing whose seller enabled phone_revealed. After 100
+ * different listings in 24 h it raises RATE_LIMIT_CONTACT_DAILY, which is
+ * treated like "no number" here.
  */
 export async function fetchSellerWhatsApp(
   supabase: SupabaseClient,

@@ -42,7 +42,8 @@ languages are implemented. What follows is what is still missing.
 
 - **Supabase (hosted project)**
   - `supabase db push` for the migrations not yet applied remotely (chat
-    integrity, upload and rate limits, reports integrity, listing views).
+    integrity, upload and rate limits, reports integrity, listing views,
+    security hardening).
   - Authentication → URL Configuration → Redirect URLs: `bonsell://callback`
     and the web URLs (`http://localhost:8081/callback` in development).
   - Authentication → Providers → Email: minimum password length **8** (matches
@@ -72,8 +73,7 @@ languages are implemented. What follows is what is still missing.
 - **Camera when publishing.** Needs the `expo-image-picker` config plugin with
   the camera permission text and a new native build.
 - **Small items.** Unread badge on the Chat tab (`get_my_conversations` already
-  returns unread counts); `reports.resolved_by` has no `on delete`, so deleting a
-  moderator's profile would fail.
+  returns unread counts).
 
 ---
 
