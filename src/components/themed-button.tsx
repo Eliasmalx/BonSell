@@ -55,15 +55,19 @@ export function ThemedButton({
         { backgroundColor, borderColor },
         fullWidth && styles.fullWidth,
         disabled && styles.disabled,
-        Platform.OS === 'web' && hovered && !disabled && {
-          shadowColor: theme.primary,
-          shadowOpacity: 0.18,
-          shadowRadius: 5,
-        },
-        Platform.OS === 'web' && focused && !disabled && {
-          borderColor: theme.primary,
-          borderWidth: 2,
-        },
+        Platform.OS === 'web' &&
+          hovered &&
+          !disabled && {
+            shadowColor: theme.primary,
+            shadowOpacity: 0.18,
+            shadowRadius: 5,
+          },
+        Platform.OS === 'web' &&
+          focused &&
+          !disabled && {
+            borderColor: theme.primary,
+            borderWidth: 2,
+          },
         pressed && !disabled && { opacity: 0.78 },
       ]}
     >

@@ -19,7 +19,14 @@ export type ScreenProps = ViewProps & {
 };
 
 /** Base screen container: themed background, safe area and max content width. */
-export function Screen({ title, showBack, fullBleed = false, style, children, ...rest }: ScreenProps) {
+export function Screen({
+  title,
+  showBack,
+  fullBleed = false,
+  style,
+  children,
+  ...rest
+}: ScreenProps) {
   const segments = useSegments();
   const route = segments[1];
   const rootTabs = ['index', 'favorites', 'chat', 'profile', 'publish'];

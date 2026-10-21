@@ -35,14 +35,7 @@ export function useMyListings(userId: string | undefined) {
 
   const rows = query.data;
   const listings = useMemo(
-    () =>
-      supabase && rows
-        ? toOwnListings(
-            rows,
-            (path) =>
-              publicImageUrl(supabase, path),
-          )
-        : [],
+    () => (supabase && rows ? toOwnListings(rows, (path) => publicImageUrl(supabase, path)) : []),
     [supabase, rows],
   );
 

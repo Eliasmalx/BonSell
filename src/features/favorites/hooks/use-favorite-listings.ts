@@ -35,13 +35,7 @@ export function useFavoriteListings(userId: string | undefined, onLoad: () => Pr
   const rows = query.data;
   const favorites = useMemo(
     () =>
-      supabase && rows
-        ? toFavoriteListings(
-            rows,
-            (path) =>
-              publicImageUrl(supabase, path),
-          )
-        : [],
+      supabase && rows ? toFavoriteListings(rows, (path) => publicImageUrl(supabase, path)) : [],
     [supabase, rows],
   );
 

@@ -24,7 +24,10 @@ const PEEK_FRACTION = 0.4;
 export function computeTileGap(viewportWidth: number): number {
   const available = viewportWidth - EDGE_PADDING;
   if (available <= CATEGORY_TILE_WIDTH) return MIN_GAP;
-  const fullTiles = Math.max(1, Math.floor(available / (CATEGORY_TILE_WIDTH + MIN_GAP) - PEEK_FRACTION));
+  const fullTiles = Math.max(
+    1,
+    Math.floor(available / (CATEGORY_TILE_WIDTH + MIN_GAP) - PEEK_FRACTION),
+  );
   const gap = available / (fullTiles + PEEK_FRACTION) - CATEGORY_TILE_WIDTH;
   return Math.min(MAX_GAP, Math.max(MIN_GAP, Math.round(gap)));
 }

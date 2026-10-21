@@ -2,7 +2,6 @@ import { ReactNode, useState } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 import { radius, spacing, type ThemeColors } from '@/theme/tokens';
 
-
 type Theme = ThemeColors;
 
 type HeaderActionProps = {
@@ -14,7 +13,14 @@ type HeaderActionProps = {
   children: ReactNode;
 };
 
-export function HeaderAction({ accessibilityLabel, active = false, emphasis = false, onPress, theme, children }: HeaderActionProps) {
+export function HeaderAction({
+  accessibilityLabel,
+  active = false,
+  emphasis = false,
+  onPress,
+  theme,
+  children,
+}: HeaderActionProps) {
   const [focused, setFocused] = useState(false);
 
   return (
@@ -27,7 +33,8 @@ export function HeaderAction({ accessibilityLabel, active = false, emphasis = fa
       style={({ pressed, hovered }) => [
         styles.action,
         active && { backgroundColor: emphasis ? theme.primary : theme.primarySoft },
-        Platform.OS === 'web' && hovered && { shadowColor: theme.primary, shadowOpacity: 0.18, shadowRadius: 5 },
+        Platform.OS === 'web' &&
+          hovered && { shadowColor: theme.primary, shadowOpacity: 0.18, shadowRadius: 5 },
         Platform.OS === 'web' && focused && { borderColor: theme.primary, borderWidth: 2 },
         pressed && { opacity: 0.78 },
       ]}

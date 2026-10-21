@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import { spacing } from '@/theme/tokens';
 
-
 type FormScrollViewProps = ScrollViewProps & { ref?: Ref<ScrollView> };
 
 export function FormScrollView({

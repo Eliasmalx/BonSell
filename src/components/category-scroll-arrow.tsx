@@ -25,7 +25,8 @@ export function CategoryScrollArrow({ direction, label, onPress }: CategoryScrol
       style={({ pressed, hovered }) => [
         styles.arrow,
         { backgroundColor: colors.surface, borderColor: colors.border },
-        Platform.OS === 'web' && hovered && { shadowColor: colors.primary, shadowOpacity: 0.16, shadowRadius: 5 },
+        Platform.OS === 'web' &&
+          hovered && { shadowColor: colors.primary, shadowOpacity: 0.16, shadowRadius: 5 },
         Platform.OS === 'web' && focused && { borderColor: colors.primary, borderWidth: 2 },
         pressed && { opacity: 0.8 },
       ]}

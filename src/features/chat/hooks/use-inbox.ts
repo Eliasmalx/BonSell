@@ -41,12 +41,7 @@ export function useInbox(userId: string | undefined) {
   const conversations = useMemo(
     () =>
       supabase && userId && rows
-        ? toConversationItems(
-            rows,
-            userId,
-            (path) =>
-              publicImageUrl(supabase, path),
-          )
+        ? toConversationItems(rows, userId, (path) => publicImageUrl(supabase, path))
         : [],
     [supabase, userId, rows],
   );

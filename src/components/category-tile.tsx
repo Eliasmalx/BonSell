@@ -13,9 +13,15 @@ const DOT_SIZE = 12;
 const isWeb = Platform.OS === 'web';
 
 // Web-only style props (react-native-web) that are not part of the RN style types.
-const webInteractive = (isWeb
-  ? { cursor: 'pointer', transitionProperty: 'transform, box-shadow', transitionDuration: '150ms' }
-  : {}) as ViewStyle;
+const webInteractive = (
+  isWeb
+    ? {
+        cursor: 'pointer',
+        transitionProperty: 'transform, box-shadow',
+        transitionDuration: '150ms',
+      }
+    : {}
+) as ViewStyle;
 
 type CategoryTileProps = {
   label: string;
@@ -98,7 +104,10 @@ export function CategoryTile({
             {selected ? (
               <View
                 testID="category-tile-selected-dot"
-                style={[styles.dot, { backgroundColor: colors.accent, borderColor: colors.background }]}
+                style={[
+                  styles.dot,
+                  { backgroundColor: colors.accent, borderColor: colors.background },
+                ]}
               />
             ) : null}
           </View>

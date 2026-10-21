@@ -61,8 +61,6 @@ export function withCoverUrls<T extends { coverPath?: string }>(
 ): (T & { coverUrl: string | null })[] {
   return cards.map((card) => ({
     ...card,
-    coverUrl: card.coverPath
-      ? publicImageUrl(supabase, card.coverPath)
-      : null,
+    coverUrl: card.coverPath ? publicImageUrl(supabase, card.coverPath) : null,
   }));
 }

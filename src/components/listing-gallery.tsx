@@ -17,18 +17,36 @@ type ListingGalleryProps = {
   maxHeight?: number;
 };
 
-function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: string; thumbnail?: boolean }) {
+function GalleryImage({
+  uri,
+  title,
+  thumbnail = false,
+}: {
+  uri?: string;
+  title: string;
+  thumbnail?: boolean;
+}) {
   const { colors: theme } = useTheme();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(!uri);
   return (
-    <View style={[styles.imageFrame, { backgroundColor: theme.surface }, thumbnail && styles.thumbnailFrame]}>
+    <View
+      style={[
+        styles.imageFrame,
+        { backgroundColor: theme.surface },
+        thumbnail && styles.thumbnailFrame,
+      ]}
+    >
       {!loaded && !failed && <ActivityIndicator color={theme.primary} />}
       {failed ? (
         <ListingImagePlaceholder
           markSize={thumbnail ? 24 : 64}
           // Keep the frame's surface color: the gallery sits on the page background.
-          style={[StyleSheet.absoluteFill, thumbnail ? styles.thumbnailImage : styles.image, { backgroundColor: theme.surface }]}
+          style={[
+            StyleSheet.absoluteFill,
+            thumbnail ? styles.thumbnailImage : styles.image,
+            { backgroundColor: theme.surface },
+          ]}
         />
       ) : (
         <Image
@@ -36,7 +54,10 @@ function GalleryImage({ uri, title, thumbnail = false }: { uri?: string; title: 
           style={[StyleSheet.absoluteFill, thumbnail ? styles.thumbnailImage : styles.image]}
           contentFit={thumbnail ? 'cover' : 'contain'}
           onLoad={() => setLoaded(true)}
-          onError={() => { setFailed(true); setLoaded(true); }}
+          onError={() => {
+            setFailed(true);
+            setLoaded(true);
+          }}
           accessibilityLabel={title}
         />
       )}
@@ -57,7 +78,8 @@ export function ListingGallery({ images, title, maxHeight }: ListingGalleryProps
   const goTo = (nextIndex: number) => {
     const targetIndex = Math.max(0, Math.min(nextIndex, galleryImages.length - 1));
     setIndex(targetIndex);
-    if (galleryWidth > 0) scrollRef.current?.scrollTo({ x: targetIndex * galleryWidth, animated: true });
+    if (galleryWidth > 0)
+      scrollRef.current?.scrollTo({ x: targetIndex * galleryWidth, animated: true });
   };
 
   return (
@@ -75,7 +97,14 @@ export function ListingGallery({ images, title, maxHeight }: ListingGalleryProps
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           scrollEventThrottle={16}
-          onMomentumScrollEnd={(event) => goTo(Math.round(event.nativeEvent.contentOffset.x / Math.max(1, event.nativeEvent.layoutMeasurement.width)))}
+          onMomentumScrollEnd={(event) =>
+            goTo(
+              Math.round(
+                event.nativeEvent.contentOffset.x /
+                  Math.max(1, event.nativeEvent.layoutMeasurement.width),
+              ),
+            )
+          }
           contentContainerStyle={styles.scrollContent}
         >
           {galleryImages.map((uri, imageIndex) => (
@@ -94,16 +123,51 @@ export function ListingGallery({ images, title, maxHeight }: ListingGalleryProps
         </ScrollView>
         {galleryImages.length > 1 && Platform.OS === 'web' && (
           <>
-            {index > 0 && <Pressable onPress={() => goTo(index - 1)} style={[styles.arrow, styles.leftArrow, { backgroundColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={t('common.previous')}><Ionicons name="chevron-back" size={24} color={theme.primaryContrast} /></Pressable>}
-            {index < galleryImages.length - 1 && <Pressable onPress={() => goTo(index + 1)} style={[styles.arrow, styles.rightArrow, { backgroundColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={t('common.next')}><Ionicons name="chevron-forward" size={24} color={theme.primaryContrast} /></Pressable>}
+            {index > 0 && (
+              <Pressable
+                onPress={() => goTo(index - 1)}
+                style={[styles.arrow, styles.leftArrow, { backgroundColor: theme.primary }]}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.previous')}
+              >
+                <Ionicons name="chevron-back" size={24} color={theme.primaryContrast} />
+              </Pressable>
+            )}
+            {index < galleryImages.length - 1 && (
+              <Pressable
+                onPress={() => goTo(index + 1)}
+                style={[styles.arrow, styles.rightArrow, { backgroundColor: theme.primary }]}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.next')}
+              >
+                <Ionicons name="chevron-forward" size={24} color={theme.primaryContrast} />
+              </Pressable>
+            )}
           </>
         )}
-        {galleryImages.length > 1 && <ThemedText style={[styles.counter, { backgroundColor: theme.primary, color: theme.primaryContrast }]}>{`${index + 1}/${galleryImages.length}`}</ThemedText>}
+        {galleryImages.length > 1 && (
+          <ThemedText
+            style={[
+              styles.counter,
+              { backgroundColor: theme.primary, color: theme.primaryContrast },
+            ]}
+          >{`${index + 1}/${galleryImages.length}`}</ThemedText>
+        )}
       </View>
       {isDesktop && galleryImages.length > 1 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbnails}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.thumbnails}
+        >
           {galleryImages.map((uri, imageIndex) => (
-            <Pressable key={`thumb-${imageIndex}`} onPress={() => goTo(imageIndex)} style={[styles.thumbnail, imageIndex === index && { borderColor: theme.primary }]} accessibilityRole="button" accessibilityLabel={t('listing.thumbnailN', { number: imageIndex + 1 })}>
+            <Pressable
+              key={`thumb-${imageIndex}`}
+              onPress={() => goTo(imageIndex)}
+              style={[styles.thumbnail, imageIndex === index && { borderColor: theme.primary }]}
+              accessibilityRole="button"
+              accessibilityLabel={t('listing.thumbnailN', { number: imageIndex + 1 })}
+            >
               <GalleryImage uri={uri} title={title} thumbnail />
             </Pressable>
           ))}
@@ -132,12 +196,35 @@ const styles = StyleSheet.create({
   page: {},
   imageFrame: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
-  counter: { position: 'absolute', bottom: spacing.two, alignSelf: 'center', paddingHorizontal: spacing.two, paddingVertical: spacing.one, borderRadius: radius.pill },
-  arrow: { position: 'absolute', top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  counter: {
+    position: 'absolute',
+    bottom: spacing.two,
+    alignSelf: 'center',
+    paddingHorizontal: spacing.two,
+    paddingVertical: spacing.one,
+    borderRadius: radius.pill,
+  },
+  arrow: {
+    position: 'absolute',
+    top: '50%',
+    marginTop: -22,
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   leftArrow: { left: spacing.two },
   rightArrow: { right: spacing.two },
   thumbnails: { gap: spacing.two, paddingHorizontal: spacing.one },
-  thumbnail: { width: 88, height: 66, borderWidth: 2, borderColor: 'transparent', borderRadius: radius.sm, overflow: 'hidden' },
+  thumbnail: {
+    width: 88,
+    height: 66,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    borderRadius: radius.sm,
+    overflow: 'hidden',
+  },
   thumbnailFrame: { width: '100%', height: '100%' },
   thumbnailImage: { width: '100%', height: '100%' },
 });

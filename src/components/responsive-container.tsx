@@ -8,7 +8,11 @@ export function ResponsiveContainer({ style, ...props }: ViewProps) {
   return (
     <View
       {...props}
-      style={[styles.container, { maxWidth: maxContentWidth, paddingHorizontal: horizontalPadding }, style]}
+      style={[
+        styles.container,
+        { maxWidth: maxContentWidth, paddingHorizontal: horizontalPadding },
+        style,
+      ]}
     />
   );
 }

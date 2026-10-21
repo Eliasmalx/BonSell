@@ -106,7 +106,12 @@ export const typeScale = {
   /** Price on listing cards. */
   price: { fontFamily: fontFamily.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.25 },
   /** Price on the listing detail. */
-  priceLarge: { fontFamily: fontFamily.extrabold, fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
+  priceLarge: {
+    fontFamily: fontFamily.extrabold,
+    fontSize: 30,
+    lineHeight: 36,
+    letterSpacing: -0.5,
+  },
 } as const satisfies Record<TypeScaleName, TextStyle>;
 
 export function useTheme() {

@@ -41,13 +41,7 @@ export function useListingDetail(id: string | undefined) {
 
   const imagePaths = query.data?.imagePaths;
   const images = useMemo(
-    () =>
-      supabase && imagePaths
-        ? imagePaths.map(
-            (path) =>
-              publicImageUrl(supabase, path),
-          )
-        : [],
+    () => (supabase && imagePaths ? imagePaths.map((path) => publicImageUrl(supabase, path)) : []),
     [supabase, imagePaths],
   );
 

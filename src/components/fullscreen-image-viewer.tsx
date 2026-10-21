@@ -1,14 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Image,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Image, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing, typeScale, useTheme } from '@/theme/tokens';
@@ -83,10 +75,31 @@ export function FullscreenImageViewer({
   const canGoNext = index < images.length - 1;
 
   return (
-    <Modal visible={visible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
-      <View style={[styles.overlay, { backgroundColor: theme.background }]} accessibilityViewIsModal>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduceMotion ? 'none' : 'fade'}
+      onRequestClose={onClose}
+    >
+      <View
+        style={[styles.overlay, { backgroundColor: theme.background }]}
+        accessibilityViewIsModal
+      >
         {/* Icons instead of "×"/"‹"/"›" glyphs: font glyphs sit off-center in round buttons. */}
-        <Pressable ref={closeRef} onPress={onClose} style={[styles.closeButton, { top: insets.top + spacing.three, right: insets.right + spacing.three, backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={closeLabel}>
+        <Pressable
+          ref={closeRef}
+          onPress={onClose}
+          style={[
+            styles.closeButton,
+            {
+              top: insets.top + spacing.three,
+              right: insets.right + spacing.three,
+              backgroundColor: theme.primarySoft,
+            },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={closeLabel}
+        >
           <Ionicons name="close" size={26} color={theme.text} />
         </Pressable>
         <View style={styles.imageFrame}>
@@ -103,18 +116,39 @@ export function FullscreenImageViewer({
           )}
         </View>
         {canGoPrevious && (
-          <Pressable ref={previousRef} onPress={onPrevious} style={[styles.navButton, styles.leftButton, { backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={previousLabel}>
+          <Pressable
+            ref={previousRef}
+            onPress={onPrevious}
+            style={[styles.navButton, styles.leftButton, { backgroundColor: theme.primarySoft }]}
+            accessibilityRole="button"
+            accessibilityLabel={previousLabel}
+          >
             <Ionicons name="chevron-back" size={26} color={theme.text} />
           </Pressable>
         )}
         {canGoNext && (
-          <Pressable ref={nextRef} onPress={onNext} style={[styles.navButton, styles.rightButton, { backgroundColor: theme.primarySoft }]} accessibilityRole="button" accessibilityLabel={nextLabel}>
+          <Pressable
+            ref={nextRef}
+            onPress={onNext}
+            style={[styles.navButton, styles.rightButton, { backgroundColor: theme.primarySoft }]}
+            accessibilityRole="button"
+            accessibilityLabel={nextLabel}
+          >
             <Ionicons name="chevron-forward" size={26} color={theme.text} />
           </Pressable>
         )}
         {images.length > 1 && (
           // Own background: the counter can overlap the photo.
-          <Text style={[styles.counter, { bottom: insets.bottom + spacing.four, color: theme.text, backgroundColor: theme.primarySoft }]}>{`${index + 1}/${images.length}`}</Text>
+          <Text
+            style={[
+              styles.counter,
+              {
+                bottom: insets.bottom + spacing.four,
+                color: theme.text,
+                backgroundColor: theme.primarySoft,
+              },
+            ]}
+          >{`${index + 1}/${images.length}`}</Text>
         )}
       </View>
     </Modal>
@@ -125,9 +159,33 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   imageFrame: { width: '100%', height: '100%', padding: spacing.five },
   image: { width: '100%', height: '100%' },
-  closeButton: { position: 'absolute', zIndex: 2, width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  navButton: { position: 'absolute', top: '50%', width: 48, height: 48, marginTop: -24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  closeButton: {
+    position: 'absolute',
+    zIndex: 2,
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navButton: {
+    position: 'absolute',
+    top: '50%',
+    width: 48,
+    height: 48,
+    marginTop: -24,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   leftButton: { left: spacing.two },
   rightButton: { right: spacing.two },
-  counter: { position: 'absolute', ...typeScale.body, paddingHorizontal: spacing.two, paddingVertical: spacing.one, borderRadius: radius.pill, overflow: 'hidden' },
+  counter: {
+    position: 'absolute',
+    ...typeScale.body,
+    paddingHorizontal: spacing.two,
+    paddingVertical: spacing.one,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
 });
