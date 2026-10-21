@@ -1,4 +1,4 @@
-import { usePathname, useRouter, useSegments, type Href } from 'expo-router';
+import { usePathname, useRouter, useSegments } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -59,7 +59,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
     if (inAuth) {
       // Back to where the visitor was asked to sign in, or the home feed.
-      router.replace((takePendingReturnTo() as Href | null) ?? '/(tabs)');
+      router.replace(takePendingReturnTo() ?? '/(tabs)');
     }
   }, [loading, user, onboardingCompleted, recoveryMode, segments, pathname, router]);
 

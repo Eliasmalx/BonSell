@@ -159,8 +159,8 @@ export default function MyListingsScreen() {
             priceLabel={formatPrice(item.priceCents)}
             dateLabel={formatDate(item.createdAt)}
             busy={busyId === item.id}
-            onOpen={() => router.push(`/listing/${item.id}` as any)}
-            onEdit={() => router.push(`/profile/edit/${item.id}` as any)}
+            onOpen={() => router.push(`/listing/${item.id}`)}
+            onEdit={() => router.push(`/profile/edit/${item.id}`)}
             onChangeStatus={(status) => void changeStatus(item, status)}
             onDelete={() => confirmDelete(item)}
           />
@@ -182,7 +182,7 @@ export default function MyListingsScreen() {
             title={t('myListings.empty.title')}
             description={t('myListings.empty.description')}
             actionLabel={t('publish.title')}
-            onAction={() => router.navigate('/publish' as any)}
+            onAction={() => router.navigate('/publish')}
           />
         }
         contentContainerStyle={[styles.list, listings.length === 0 && styles.listEmpty]}

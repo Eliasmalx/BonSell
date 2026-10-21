@@ -35,6 +35,19 @@ import { useFormatDate } from '@/hooks/use-format-date';
 import { areaLabel } from '@/hooks/use-areas';
 
 /** Public seller profile: who they are, their rating and their active listings. */
+/** The columns the seller's listings query selects. */
+type SellerListingRow = {
+  id: string;
+  title: string;
+  price_cents: number;
+  created_at: string;
+  categories: { slug: string } | null;
+  areas: { slug: string } | null;
+  listing_images: { storage_path: string; thumb_path: string | null; sort_order: number }[] | null;
+};
+
+type SellerListing = SellerListingRow & { coverUrl: string | undefined };
+
 export default function UserProfileScreen() {
   const supabase = useSupabase();
   const { t } = useTranslation();
@@ -55,7 +68,7 @@ export default function UserProfileScreen() {
     signedIn,
   } = useFavoriteIds();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
-  const [listings, setListings] = useState<any[]>([]);
+  const [listings, setListings] = useState<SellerListing[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -95,7 +108,7 @@ export default function UserProfileScreen() {
         if (listingsError) throw listingsError;
         if (!active) return;
         setListings(
-          (data || []).map((listing: any) => {
+          ((data ?? []) as unknown as SellerListingRow[]).map((listing) => {
             const cover = coverImagePath(listing.listing_images);
             return {
               ...listing,
@@ -154,13 +167,13 @@ export default function UserProfileScreen() {
 
   const handleToggleFavorite = (listingId: string) => {
     if (!signedIn) {
-      router.push(signInHref(`/user/${id}`) as any);
+      router.push(signInHref(`/user/${id}`));
       return;
     }
     void toggleFavorite(listingId);
   };
 
-  const renderItem = ({ item }: { item: any }) => {
+  const renderItem = ({ item }: { item: SellerListing }) => {
     const categorySlug = item.categories ? String(item.categories.slug) : undefined;
     const areaSlug = item.areas ? String(item.areas.slug) : undefined;
     const priceLabel = formatPrice(item.price_cents);
@@ -172,12 +185,10 @@ export default function UserProfileScreen() {
           priceLabel={priceLabel}
           categoryLabel={categorySlug ? t(`categories.${categorySlug}`) : undefined}
           categoryIcon={getCategoryIcon(categorySlug)}
-          areaLabel={
-            areaSlug ? areaLabel(t, areaSlug) : undefined
-          }
+          areaLabel={areaSlug ? areaLabel(t, areaSlug) : undefined}
           dateLabel={formatDate(item.created_at)}
           imageUrl={item.coverUrl}
-          onPress={() => router.push(`/listing/${listingId}` as any)}
+          onPress={() => router.push(`/listing/${listingId}`)}
           accessibilityLabel={t('listing.cardLabel', { title: item.title, price: priceLabel })}
           isFavorite={favoriteIds.has(listingId)}
           onToggleFavorite={() => handleToggleFavorite(listingId)}
@@ -251,7 +262,7 @@ export default function UserProfileScreen() {
             <Pressable
               onPress={() => {
                 const href = reportHref({ type: 'user', id: String(id) });
-                router.push((viewerId ? href : signInHref(href)) as any);
+                router.push(viewerId ? href : signInHref(href));
               }}
               accessibilityRole="button"
               style={({ pressed }) => [styles.reportLink, pressed && styles.pressed]}

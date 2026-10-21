@@ -28,7 +28,7 @@ export function SignInRequired({ title, description }: SignInRequiredProps) {
         </ThemedText>
         <ThemedButton
           title={t('auth.signInAction')}
-          onPress={() => router.push(signInHref(pathname) as any)}
+          onPress={() => router.push(signInHref(pathname))}
           fullWidth
         />
       </View>

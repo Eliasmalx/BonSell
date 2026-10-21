@@ -91,7 +91,7 @@ export default function ChatScreen() {
     <ConversationRow
       conversation={item}
       timeLabel={formatChatTime(item.activityAt, now, locale, t('chat.yesterday'))}
-      onPress={() => router.push(`/chat/${item.id}` as any)}
+      onPress={() => router.push(`/chat/${item.id}`)}
     />
   );
 

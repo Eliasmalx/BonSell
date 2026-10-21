@@ -82,9 +82,7 @@ export default function CallbackScreen() {
           }
           onPress={() =>
             router.replace(
-              (expired && type === 'recovery'
-                ? '/(auth)/forgot-password'
-                : '/(auth)/signin') as any,
+              expired && type === 'recovery' ? '/(auth)/forgot-password' : '/(auth)/signin',
             )
           }
           fullWidth

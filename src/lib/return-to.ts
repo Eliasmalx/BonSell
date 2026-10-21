@@ -1,3 +1,5 @@
+import type { Href } from 'expo-router';
+
 /**
  * Where to go after signing in, so tapping "Chat" on a listing, signing in and
  * finishing onboarding lands back on that listing instead of the home feed.
@@ -33,9 +35,12 @@ export function setPendingReturnTo(value: unknown): void {
   pending = sanitizeReturnTo(value);
 }
 
-/** Returns the pending destination once, then forgets it. */
-export function takePendingReturnTo(): string | null {
+/**
+ * Returns the pending destination once, then forgets it. It went through
+ * sanitizeReturnTo, so it is an in-app path the router can open.
+ */
+export function takePendingReturnTo(): Href | null {
   const next = pending;
   pending = null;
-  return next;
+  return next as Href | null;
 }

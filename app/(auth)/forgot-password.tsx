@@ -41,7 +41,7 @@ export default function ForgotPasswordScreen() {
     setSent(true);
   };
 
-  const backToSignIn = () => router.replace('/(auth)/signin' as any);
+  const backToSignIn = () => router.replace('/(auth)/signin');
 
   if (sent) {
     return (

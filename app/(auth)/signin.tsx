@@ -282,7 +282,7 @@ export default function SignInScreen() {
 
             {!isSignUp ? (
               <Pressable
-                onPress={() => router.push('/(auth)/forgot-password' as any)}
+                onPress={() => router.push('/(auth)/forgot-password')}
                 accessibilityRole="button"
                 style={styles.link}
               >

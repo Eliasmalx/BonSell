@@ -266,7 +266,7 @@ export default function ChatThread() {
           onRetry={() => retry(item)}
           onReport={
             item.sender_id !== userId && item.status === 'sent'
-              ? () => router.push(reportHref({ type: 'message', id: item.id }) as any)
+              ? () => router.push(reportHref({ type: 'message', id: item.id }))
               : undefined
           }
         />
@@ -281,12 +281,12 @@ export default function ChatThread() {
           person={otherPerson}
           listingTitle={conversation.listings?.title}
           onOpenProfile={() => {
-            if (otherPerson) router.push(`/user/${otherPerson.id}` as any);
+            if (otherPerson) router.push(`/user/${otherPerson.id}`);
           }}
-          onOpenListing={() => router.push(`/listing/${conversation.listing_id}` as any)}
+          onOpenListing={() => router.push(`/listing/${conversation.listing_id}`)}
           onReport={
             otherPerson
-              ? () => router.push(reportHref({ type: 'user', id: otherPerson.id }) as any)
+              ? () => router.push(reportHref({ type: 'user', id: otherPerson.id }))
               : undefined
           }
         />

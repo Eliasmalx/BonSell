@@ -21,7 +21,11 @@ import { SafetyTips } from '@/components/safety-tips';
 import { Screen } from '@/components/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { ThemedButton } from '@/components/themed-button';
-import { PUBLIC_PROFILE_FIELDS, SellerSummary } from '@/components/seller-summary';
+import {
+  PUBLIC_PROFILE_FIELDS,
+  SellerSummary,
+  type PublicProfile,
+} from '@/components/seller-summary';
 import { ThemedText } from '@/components/themed-text';
 import { LEGAL_CONTACT_EMAIL } from '@/constants/legal';
 import { getCategoryIcon } from '@/hooks/use-categories';
@@ -65,6 +69,23 @@ const stickySidebar = (Platform.OS === 'web'
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type ListingStatus = 'active' | 'paused' | 'sold';
 
+/** The columns this screen selects from `listings`, with its joins. */
+type ListingDetail = {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  price_cents: number;
+  status: ListingStatus | 'expired' | 'removed' | 'deleted';
+  condition: string | null;
+  is_negotiable: boolean;
+  views_count: number | null;
+  created_at: string;
+  categories: { slug: string; sort_order: number } | null;
+  areas: { slug: string; sort_order: number } | null;
+  profiles: PublicProfile | null;
+};
+
 export default function ListingDetailScreen() {
   const supabase = useSupabase();
   const { t, i18n } = useTranslation();
@@ -83,7 +104,7 @@ export default function ListingDetailScreen() {
     toggleFailed: favoriteToggleFailed,
     signedIn,
   } = useFavoriteIds();
-  const [listing, setListing] = useState<any>(null);
+  const [listing, setListing] = useState<ListingDetail | null>(null);
   const [images, setImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -137,7 +158,7 @@ export default function ListingDetailScreen() {
         }),
       );
 
-      setListing(listingData);
+      setListing(listingData as unknown as ListingDetail);
       setImages(imageUrls);
       shownListingId.current = String(id);
     } catch (err) {
@@ -191,7 +212,7 @@ export default function ListingDetailScreen() {
     return null;
   }
 
-  const goToSignIn = () => router.push(signInHref(`/listing/${id}`) as any);
+  const goToSignIn = () => router.push(signInHref(`/listing/${id}`));
 
   const handleToggleFavorite = () => {
     if (!signedIn) {
@@ -215,7 +236,7 @@ export default function ListingDetailScreen() {
         buyerId: user.id,
         sellerId: listing.user_id,
       });
-      router.push(`/chat/${conversationId}` as any);
+      router.push(`/chat/${conversationId}`);
     } catch (err) {
       reportError('Open chat', err);
       const limit = getRateLimit(err);
@@ -250,7 +271,7 @@ export default function ListingDetailScreen() {
     if (statusError) {
       setActionError(t('listing.statusError'));
     } else {
-      setListing((current: any) => ({ ...current, status }));
+      setListing((current) => (current ? { ...current, status } : current));
     }
     setBusy(false);
   };
@@ -290,7 +311,7 @@ export default function ListingDetailScreen() {
       goToSignIn();
       return;
     }
-    router.push(`/report/${id}` as any);
+    router.push(`/report/${id}`);
   };
 
   if (loading) {
@@ -346,7 +367,7 @@ export default function ListingDetailScreen() {
     removed ? null : (
       <ThemedButton
         title={t('listing.edit')}
-        onPress={() => router.push(`/profile/edit/${id}` as any)}
+        onPress={() => router.push(`/profile/edit/${id}`)}
         fullWidth
         icon={<Ionicons name="create-outline" size={20} color={colors.primaryContrast} />}
       />
@@ -508,7 +529,7 @@ export default function ListingDetailScreen() {
     <SellerSummary
       profile={listing.profiles}
       label={t('listing.sellerInfo')}
-      onPress={() => router.push(`/user/${listing.user_id}` as any)}
+      onPress={() => router.push(`/user/${listing.user_id}`)}
     />
   );
 

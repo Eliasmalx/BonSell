@@ -17,7 +17,7 @@ export const REPORT_TARGET_COLUMN = {
 } as const satisfies Record<ReportTargetType, string>;
 
 /** Route to the report screen; listings keep the short `/report/<id>` form. */
-export function reportHref(target: ReportTarget): string {
+export function reportHref(target: ReportTarget): `/report/${string}` {
   return target.type === 'listing'
     ? `/report/${target.id}`
     : `/report/${target.id}?type=${target.type}`;

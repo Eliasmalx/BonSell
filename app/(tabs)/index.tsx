@@ -261,7 +261,7 @@ export default function HomeScreen() {
 
   const handleToggleFavorite = (listingId: string) => {
     if (!signedIn) {
-      router.push(signInHref('/') as any);
+      router.push(signInHref('/'));
       return;
     }
     void toggleFavorite(listingId);
@@ -319,14 +319,10 @@ export default function HomeScreen() {
           priceLabel={itemPrice}
           categoryLabel={item.categorySlug ? t(`categories.${item.categorySlug}`) : undefined}
           categoryIcon={getCategoryIcon(item.categorySlug)}
-          areaLabel={
-            item.areaSlug
-              ? areaLabel(t, item.areaSlug)
-              : undefined
-          }
+          areaLabel={item.areaSlug ? areaLabel(t, item.areaSlug) : undefined}
           dateLabel={formatDate(item.createdAt)}
           imageUrl={item.coverUrl}
-          onPress={() => router.push(`/listing/${item.id}` as any)}
+          onPress={() => router.push(`/listing/${item.id}`)}
           accessibilityLabel={t('listing.cardLabel', { title: item.title, price: itemPrice })}
           isFavorite={favoriteIds.has(item.id)}
           onToggleFavorite={() => handleToggleFavorite(item.id)}

@@ -18,7 +18,7 @@ export default function ResetPasswordScreen() {
   const handleCancel = async () => {
     await signOut();
     endRecovery();
-    router.replace('/(auth)/signin' as any);
+    router.replace('/(auth)/signin');
   };
 
   return (

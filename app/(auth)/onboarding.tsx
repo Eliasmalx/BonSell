@@ -53,7 +53,7 @@ export default function OnboardingScreen() {
   const finish = () => {
     completeOnboarding();
     // Back to where the visitor was asked to sign in, or the home feed.
-    router.replace((takePendingReturnTo() ?? '/(tabs)') as any);
+    router.replace(takePendingReturnTo() ?? '/(tabs)');
   };
 
   const handleSave = async () => {

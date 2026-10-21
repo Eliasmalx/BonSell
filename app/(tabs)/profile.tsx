@@ -28,7 +28,6 @@ import { formatPhoneForInput } from '@/lib/phone';
 import { useSupabase } from '@/lib/supabase';
 import { spacing, useTheme } from '@/theme/tokens';
 
-
 type LoadState = 'loading' | 'ready' | 'error';
 
 /** Own profile hub: public summary, activity, privacy, preferences and account. */
@@ -123,7 +122,7 @@ export default function ProfileScreen() {
   const handleSignOut = () => {
     const completeSignOut = async () => {
       await signOut();
-      router.replace('/(auth)/signin' as any);
+      router.replace('/(auth)/signin');
     };
 
     if (Platform.OS === 'web') {
@@ -179,7 +178,7 @@ export default function ProfileScreen() {
             <View style={styles.headerAction}>
               <ThemedButton
                 title={t('profile.edit')}
-                onPress={() => router.push('/profile/edit' as any)}
+                onPress={() => router.push('/profile/edit')}
                 variant="outline"
                 fullWidth
               />
@@ -187,7 +186,7 @@ export default function ProfileScreen() {
             <View style={styles.headerAction}>
               <ThemedButton
                 title={t('profile.viewPublic')}
-                onPress={() => user && router.push(`/user/${user.id}` as any)}
+                onPress={() => user && router.push(`/user/${user.id}`)}
                 variant="outline"
                 fullWidth
               />
@@ -202,13 +201,13 @@ export default function ProfileScreen() {
             value={
               activeCount === null ? undefined : t('profile.activeListings', { count: activeCount })
             }
-            onPress={() => router.push('/(tabs)/my-listings' as any)}
+            onPress={() => router.push('/(tabs)/my-listings')}
             divider={false}
           />
           <SettingsRow
             icon="heart-outline"
             label={t('profile.favorites')}
-            onPress={() => router.push('/(tabs)/favorites' as any)}
+            onPress={() => router.push('/(tabs)/favorites')}
           />
         </SettingsSection>
 
@@ -224,7 +223,7 @@ export default function ProfileScreen() {
                   : t('profile.phoneRevealedNeedsPhone')
             }
             // Without a number there is nothing to show: send them to add one.
-            onPress={hasPhone ? undefined : () => router.push('/profile/edit' as any)}
+            onPress={hasPhone ? undefined : () => router.push('/profile/edit')}
             divider={false}
             trailing={
               <Switch
@@ -309,7 +308,7 @@ export default function ProfileScreen() {
             <SettingsRow
               icon="key-outline"
               label={t('profile.changePassword')}
-              onPress={() => router.push('/profile/change-password' as any)}
+              onPress={() => router.push('/profile/change-password')}
             />
           ) : null}
           <SettingsRow
