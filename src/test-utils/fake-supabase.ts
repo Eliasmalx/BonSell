@@ -5,7 +5,21 @@
  */
 type Result = { data?: unknown; error?: unknown };
 
-const CHAIN = ['select', 'eq', 'neq', 'in', 'not', 'order', 'limit', 'range', 'update', 'delete'];
+const CHAIN = [
+  'select',
+  'eq',
+  'neq',
+  'in',
+  'not',
+  'gte',
+  'lte',
+  'textSearch',
+  'order',
+  'limit',
+  'range',
+  'update',
+  'delete',
+];
 
 export function createFakeSupabase() {
   const queued = new Map<string, Result[]>();
