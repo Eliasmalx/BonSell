@@ -36,6 +36,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "132be257-a077-407e-9fd4-c00827e88cc3"
+      }
+    },
+    "owner": "bon-trato"
   }
 }
